@@ -475,8 +475,11 @@ feeding action and no retraining in this change.
   hatches a hungry male and female two turns later. See
   [LIFECYCLE.md](experiments/LIFECYCLE.md) for current sensory and readiness rules.
 * **Defend:** any actual incoming attack damage while wrapping, feeding or approaching a meal interrupts food handling. Fight the identified visible attacker; retain the meal commitment and return to food when the threat is defeated or no longer observed for four turns. This takes priority over the critical-HP rule. The rule uses private damage feedback and measured attacker positions, not remote world state.
-* **Survive:** otherwise below 35% HP, interrupt feeding/search and withdraw from the nearest
-  visible contact; with no visible threat, wait. This is an authored precaution.
+* **Survive:** otherwise below 35% HP, withdraw from a perceived potential threat.
+  When usable food is perceived without incoming damage or non-conspecific
+  contacts, approach/wrap/feed instead of waiting indefinitely. Ongoing defense
+  remains the first priority. This is the corrected teacher; learned lifecycle
+  models must learn the choice from examples.
 
 Hunger is bounded from 0 (full) to 1 (very hungry), starts at 0.8 and increases
 0.01 (one percentage point) per six-second round, including waiting. Feeding reduces it by the amount

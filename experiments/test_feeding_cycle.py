@@ -194,3 +194,35 @@ def test_unknown_attack_interrupts_mating_without_blaming_mate(previous_goal):
         'incoming_damage':[{'damage_hp':1,'attacker':None}]}
     assert policy.choose(obs)=={'action':'wait'} and policy.goal=='defend'
     assert policy.defense_track is None
+
+
+@pytest.mark.parametrize('wrapped,range_ft,expected',[(False,4,'wrap'),(True,4,'feed'),(False,12,'approach_meal')])
+def test_wounded_spider_uses_perceived_food_when_no_threat_is_sensed(wrapped,range_ft,expected):
+    from spider_sim.recovery_advisor import LabelOnlyHunter
+    policy=FeedingPolicy(LabelOnlyHunter());policy.seeking_mate=True
+    obs={'self':{'hp_fraction':5/26,'hunger':.875},'contacts':[],
+         'food_in_view':[{'track':'meal','range_ft':range_ft,'relative_position_ft':[range_ft,0,0],
+                          'wrapped':wrapped,'remaining':2.5}]}
+    cmd=policy.choose(obs)
+    assert policy.goal==expected
+    assert cmd['action']==('move' if expected=='approach_meal' else expected)
+
+
+@pytest.mark.parametrize('modality',['vision','web'])
+def test_wounded_food_recovery_does_not_ignore_unknown_contacts(modality):
+    from spider_sim.recovery_advisor import LabelOnlyHunter
+    policy=FeedingPolicy(LabelOnlyHunter())
+    obs={'self':{'hp_fraction':5/26,'hunger':.875},'contacts':[
+        {'track':'unknown','modality':modality,'range_ft':4,'bearing_deg':0}],
+        'food_in_view':[{'track':'meal','range_ft':4,'wrapped':False,'remaining':2.5}]}
+    policy.choose(obs)
+    assert policy.goal=='survive'
+
+
+def test_wounded_food_recovery_still_interrupts_for_actual_damage():
+    from spider_sim.recovery_advisor import LabelOnlyHunter
+    policy=FeedingPolicy(LabelOnlyHunter());policy.goal='wrap'
+    obs={'self':{'hp_fraction':5/26,'hunger':.875},'contacts':[],
+         'incoming_damage':[{'damage_hp':2,'attacker':None}],
+         'food_in_view':[{'track':'meal','range_ft':4,'wrapped':False,'remaining':2.5}]}
+    assert policy.choose(obs)['action']=='wait' and policy.goal=='defend'

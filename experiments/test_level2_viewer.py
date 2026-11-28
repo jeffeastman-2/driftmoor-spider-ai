@@ -12,7 +12,7 @@ def test_live_control_steps_real_world_and_publishes_native_checkpoints(tmp_path
         await client.start_server()
         try:
             page=await (await client.get('/')).text()
-            assert 'Run / resume' in page and 'Restart from beginning' in page and 'One round' in page and '__CONTROLS__' not in page
+            assert 'Run / resume' in page and 'Restart with new seed' in page and 'One round' in page and '__CONTROLS__' not in page
             state=await (await client.get('/simulation/status')).json()
             assert state['round']==0 and not state['running']
             state=await (await client.post('/simulation/step')).json()
@@ -41,7 +41,10 @@ def test_live_control_steps_real_world_and_publishes_native_checkpoints(tmp_path
             assert not json.loads((run.output/'day1_00000.json').read_text())['ecology_decisions']
             await client.post('/simulation/step')
             new=json.loads((run.output/'day1_00001.json').read_text())
-            assert new['ecology_decisions']==old['ecology_decisions']
+            assert state['seed']!=42 and new['seed']==state['seed']
+            fresh=LiveRun(tmp_path/'fresh',state['seed'],3);fresh.step()
+            assert new['ecology_decisions']==json.loads((fresh.output/'day1_00001.json').read_text())['ecology_decisions']
+            assert json.loads((run.output/'previous_episodes/episode-0001/day1_00001.json').read_text())==old
         finally:
             await client.close()
     asyncio.run(check())

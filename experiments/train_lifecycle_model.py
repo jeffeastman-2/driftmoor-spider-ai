@@ -2,6 +2,7 @@
 import argparse
 from collections import defaultdict
 import gzip
+import hashlib
 import json
 from pathlib import Path
 import random
@@ -88,9 +89,16 @@ def evaluate(model,sequences):
     return {**classification(conf),'per_seed':{str(k):classification(v) for k,v in per_seed.items()}}
 
 
-def train(splits,output,recurrent,epochs,seed=2026,feature_version='v1'):
+def train(splits,output,recurrent,epochs,seed=2026,feature_version='v1',initialize=None):
     torch.manual_seed(seed);random.seed(seed)
-    model=LifecycleModel(recurrent,feature_version=feature_version);opt=torch.optim.AdamW(model.parameters(),lr=.001,weight_decay=.0001)
+    model=LifecycleModel(recurrent,feature_version=feature_version)
+    if initialize:
+        from spider_sim.learned_lifecycle import load
+        prior=load(initialize)
+        if prior.feature_version!=feature_version or prior.recurrent!=recurrent:
+            raise ValueError('Warm start requires the same feature version and recurrence')
+        model.load_state_dict(prior.state_dict())
+    opt=torch.optim.AdamW(model.parameters(),lr=.001,weight_decay=.0001)
     counts=torch.bincount(torch.cat([s['y'] for s in splits['train']]),minlength=len(GOALS)).float()
     weights=(counts.sum()/counts.clamp_min(1)).sqrt();weights/=weights.mean()
     loss_fn=nn.CrossEntropyLoss(weight=weights,ignore_index=-100)
@@ -119,9 +127,11 @@ def main():
     parser.add_argument('--recovery-corpus',type=Path)
     parser.add_argument('--recovery-repeat',type=int,default=4)
     parser.add_argument('--gru-only',action='store_true')
+    parser.add_argument('--initialize',type=Path,help='Fine-tune a compatible existing checkpoint; requires --gru-only')
     parser.add_argument('--defer-test',action='store_true',help='Fit and select using train/validation; assess frozen checkpoint separately')
     args=parser.parse_args()
     if args.epochs<1 or args.recovery_repeat<1:parser.error('Positive epochs and recovery repeat required')
+    if args.initialize and not args.gru_only:parser.error('--initialize requires --gru-only')
     torch.set_num_threads(1);args.output.mkdir(parents=True,exist_ok=True)
     splits=load_corpus(args.corpus,args.feature_version,only_splits=('train','validation') if args.defer_test else None)
     extra_count=0
@@ -134,13 +144,15 @@ def main():
     for sequences in splits.values():
         for sequence in sequences:sequence.pop('rows',None)  # Encoded actor training does not need raw object graphs.
     result={'schema':'lifecycle-imitation-v1','corpus':str(args.corpus),'feature_names':feature_names(args.feature_version),'feature_version':args.feature_version,
+        'initial_checkpoint':str(args.initialize) if args.initialize else None,
+        'initial_sha256':hashlib.sha256(args.initialize.read_bytes()).hexdigest() if args.initialize else None,
         'recovery_corpus':str(args.recovery_corpus) if args.recovery_corpus else None,'recovery_repeat':args.recovery_repeat if args.recovery_corpus else 0,'unique_recovery_decisions':extra_count,'goals':GOALS,
         'architecture':f'{len(feature_names(args.feature_version))} -> 128 ReLU -> 64 ReLU -> optional GRU(64) -> 64 ReLU -> 9 logits',
         'selection':f'validation macro F1 on goals present in validation; fixed {args.epochs} epoch budget; whole seed splits',
         'epochs':args.epochs,'class_weight':'inverse square root training frequency, normalized mean 1',
         'counts':{k:{'actors':len(v),'decisions':sum(len(s['y']) for s in v),'seeds':sorted({s['seed'] for s in v})} for k,v in splits.items()},'models':{}}
     for recurrent in ((True,) if args.gru_only else (False,True)):
-        result['models']['gru' if recurrent else 'snapshot']=train(splits,args.output,recurrent,args.epochs,feature_version=args.feature_version)
+        result['models']['gru' if recurrent else 'snapshot']=train(splits,args.output,recurrent,args.epochs,feature_version=args.feature_version,initialize=args.initialize)
         (args.output/'results.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps({k:{'best_epoch':v['best_epoch'],'test_accuracy':v['test']['accuracy'] if v['test'] else None,'test_macro_f1':v['test']['macro_f1_present'] if v['test'] else None} for k,v in result['models'].items()},indent=2))
 

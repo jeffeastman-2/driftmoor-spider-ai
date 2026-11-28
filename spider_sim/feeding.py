@@ -21,6 +21,20 @@ def food_value(actor, body):
     return max(.2,min(3.,body.width*body.depth*body.height/10))
 
 
+def safe_recovery_meal(obs):
+    """Food can support recovery when wounded and no potential threat is sensed.
+
+    Unknown non-conspecific contacts (including web-only contacts) remain a
+    precaution. This uses current private senses, never hidden world safety.
+    Recent damage must be handled before starting an unguarded meal.
+    """
+    conspecific_tracks={c['track'] for c in obs['contacts'] if c.get('conspecific')}
+    return (obs['self']['hp_fraction'] < .35
+            and any(m.get('remaining',0)>0 for m in obs.get('food_in_view',[]))
+            and not obs.get('incoming_damage')
+            and not any(c['track'] not in conspecific_tracks for c in obs['contacts']))
+
+
 class FeedingPolicy:
     neural = True
     controller_kind = 'pursuit'
@@ -86,7 +100,7 @@ class FeedingPolicy:
                     if self.hunter.locomotion:proposal,_=self.hunter.locomotion.pursue(obs,proposal)
             else:
                 proposal={'action':'wait'}  # Alert, without inventing an attacker.
-        elif obs['self']['hp_fraction'] < .35:
+        elif obs['self']['hp_fraction'] < .35 and not safe_recovery_meal(obs):
             self.goal = 'survive'
             visible = [c for c in obs['contacts'] if c['modality'] == 'vision']
             if visible:
@@ -97,7 +111,7 @@ class FeedingPolicy:
                     proposal, _ = self.hunter.locomotion.pursue(obs, proposal)
             else:
                 proposal = {'action':'wait'}
-        elif self.seeking_mate or response:
+        elif (self.seeking_mate or response) and not safe_recovery_meal(obs):
             self.goal = 'seek_mate'
             self.search_turns+=1
             candidates=list(partners.values()) if ready else []

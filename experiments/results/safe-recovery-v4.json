@@ -1,0 +1,331 @@
+{
+  "schema": "safe-recovery-v4",
+  "change": "Teacher allows low-HP food recovery without sensed non-conspecific threats or incoming damage; network learns from examples, no runtime goal override.",
+  "architecture": "152 -> 128 ReLU -> 64 ReLU -> optional GRU(64) -> 64 ReLU -> 9 logits",
+  "initial_sha256": "45c031f0b8cdbcec158ce70e528dc2935958c6aa18b8da0307666200603265ea",
+  "training": {
+    "corpus": "/Users/jeff/Documents/ChatGPT/White Fang/experiments/safe-recovery-corpus-v4",
+    "counts": {
+      "train": {
+        "actors": 1470,
+        "decisions": 196175,
+        "seeds": [
+          11,
+          23,
+          37,
+          42,
+          53,
+          67,
+          79,
+          83
+        ]
+      },
+      "validation": {
+        "actors": 174,
+        "decisions": 16243,
+        "seeds": [
+          97,
+          109
+        ]
+      }
+    },
+    "unique_student_correction_decisions": 30494,
+    "correction_repeat": 4,
+    "epochs": 30,
+    "selected_epoch": 29,
+    "selection": "validation macro F1 on goals present in validation; fixed 30 epoch budget; whole seed splits",
+    "updated": "encoder, GRU and goal head; fixed pursuit motor"
+  },
+  "heldout_copying": {
+    "previous": {
+      "accuracy": 0.9708863889232291,
+      "macro_f1_present": 0.9179721889546519
+    },
+    "corrected": {
+      "accuracy": 0.9781184324391149,
+      "macro_f1_present": 0.9220210438666167
+    }
+  },
+  "focused_seeds": [
+    503,
+    521,
+    541,
+    557
+  ],
+  "focused": {
+    "teacher": {
+      "cases": 192,
+      "safe_cases": 144,
+      "safe_cases_fed": 132,
+      "safe_initial_food_choice": 144,
+      "safe_critical_waits": 0,
+      "safe_alive": 132,
+      "threat_cases": 48,
+      "threat_initial_retreat": 48,
+      "sha256": null
+    },
+    "previous": {
+      "cases": 192,
+      "safe_cases": 144,
+      "safe_cases_fed": 96,
+      "safe_initial_food_choice": 144,
+      "safe_critical_waits": 274,
+      "safe_alive": 99,
+      "threat_cases": 48,
+      "threat_initial_retreat": 0,
+      "recorded_turn140_probe": {
+        "turn": 140,
+        "goal": "survive",
+        "probabilities": {
+          "hunt": 0.000779791094828397,
+          "approach_meal": 6.602703797398135e-05,
+          "wrap": 2.2561903278983664e-06,
+          "feed": 3.2123892879099e-08,
+          "seek_mate": 5.589857664745068e-06,
+          "approach_mate": 3.95336385849987e-08,
+          "court": 9.86405401803836e-10,
+          "defend": 0.00011462542170193046,
+          "survive": 0.999031662940979
+        },
+        "recorded_probabilities": {
+          "hunt": 0.000779791094828397,
+          "approach_meal": 6.602703797398135e-05,
+          "wrap": 2.2561903278983664e-06,
+          "feed": 3.2123892879099e-08,
+          "seek_mate": 5.589857664745068e-06,
+          "approach_mate": 3.95336385849987e-08,
+          "court": 9.86405401803836e-10,
+          "defend": 0.00011462542170193046,
+          "survive": 0.999031662940979
+        }
+      },
+      "sha256": "45c031f0b8cdbcec158ce70e528dc2935958c6aa18b8da0307666200603265ea"
+    },
+    "corrected": {
+      "cases": 192,
+      "safe_cases": 144,
+      "safe_cases_fed": 132,
+      "safe_initial_food_choice": 144,
+      "safe_critical_waits": 0,
+      "safe_alive": 132,
+      "threat_cases": 48,
+      "threat_initial_retreat": 48,
+      "recorded_turn140_probe": {
+        "turn": 140,
+        "goal": "wrap",
+        "probabilities": {
+          "hunt": 0.0013106553815305233,
+          "approach_meal": 0.0002180370211135596,
+          "wrap": 0.9955567717552185,
+          "feed": 3.8295111153274775e-05,
+          "seek_mate": 2.3318421881413087e-05,
+          "approach_mate": 6.42448071630497e-07,
+          "court": 2.592511094690053e-09,
+          "defend": 1.6295376781272353e-07,
+          "survive": 0.0028521029744297266
+        },
+        "recorded_probabilities": {
+          "hunt": 0.000779791094828397,
+          "approach_meal": 6.602703797398135e-05,
+          "wrap": 2.2561903278983664e-06,
+          "feed": 3.2123892879099e-08,
+          "seek_mate": 5.589857664745068e-06,
+          "approach_mate": 3.95336385849987e-08,
+          "court": 9.86405401803836e-10,
+          "defend": 0.00011462542170193046,
+          "survive": 0.999031662940979
+        }
+      },
+      "sha256": "a40bf7847429b5bde4665c69a73dc42803f46d5d84e356827e0fd9ab785ca4dd"
+    }
+  },
+  "closed_loop": {
+    "seeds": [
+      571,
+      587,
+      601,
+      613
+    ],
+    "turns": 500,
+    "trials": [
+      {
+        "seed": 571,
+        "mode": "corrected",
+        "turns": 500,
+        "living_spiders": 57,
+        "eggs": 44,
+        "deaths": 31,
+        "starvation_deaths": 30,
+        "food_consumed": 132.05499999999677,
+        "safe_critical_food_decisions": 45,
+        "safe_critical_waits": 10,
+        "safe_critical_survive_choices": 1
+      },
+      {
+        "seed": 587,
+        "mode": "corrected",
+        "turns": 500,
+        "living_spiders": 0,
+        "eggs": 0,
+        "deaths": 2,
+        "starvation_deaths": 2,
+        "food_consumed": 3.6400000000000032,
+        "safe_critical_food_decisions": 49,
+        "safe_critical_waits": 48,
+        "safe_critical_survive_choices": 49
+      },
+      {
+        "seed": 601,
+        "mode": "corrected",
+        "turns": 500,
+        "living_spiders": 1,
+        "eggs": 0,
+        "deaths": 1,
+        "starvation_deaths": 1,
+        "food_consumed": 5.55
+      },
+      {
+        "seed": 613,
+        "mode": "corrected",
+        "turns": 500,
+        "living_spiders": 0,
+        "eggs": 0,
+        "deaths": 2,
+        "starvation_deaths": 1,
+        "food_consumed": 1.4000000000000001
+      },
+      {
+        "seed": 571,
+        "mode": "previous",
+        "turns": 500,
+        "living_spiders": 0,
+        "eggs": 0,
+        "deaths": 2,
+        "starvation_deaths": 2,
+        "food_consumed": 3.6900000000000035,
+        "safe_critical_food_decisions": 60,
+        "safe_critical_waits": 56,
+        "safe_critical_survive_choices": 60
+      },
+      {
+        "seed": 587,
+        "mode": "previous",
+        "turns": 500,
+        "living_spiders": 63,
+        "eggs": 33,
+        "deaths": 5,
+        "starvation_deaths": 4,
+        "food_consumed": 76.00499999999992,
+        "safe_critical_food_decisions": 71,
+        "safe_critical_waits": 49,
+        "safe_critical_survive_choices": 22
+      },
+      {
+        "seed": 601,
+        "mode": "previous",
+        "turns": 500,
+        "living_spiders": 1,
+        "eggs": 0,
+        "deaths": 1,
+        "starvation_deaths": 1,
+        "food_consumed": 5.5600000000000005
+      },
+      {
+        "seed": 613,
+        "mode": "previous",
+        "turns": 500,
+        "living_spiders": 0,
+        "eggs": 0,
+        "deaths": 2,
+        "starvation_deaths": 2,
+        "food_consumed": 2.110000000000002,
+        "safe_critical_food_decisions": 68,
+        "safe_critical_waits": 68,
+        "safe_critical_survive_choices": 68
+      },
+      {
+        "seed": 571,
+        "mode": "teacher",
+        "turns": 500,
+        "living_spiders": 50,
+        "eggs": 54,
+        "deaths": 56,
+        "starvation_deaths": 56,
+        "food_consumed": 137.22499999999647,
+        "safe_critical_food_decisions": 32,
+        "safe_critical_waits": 0,
+        "safe_critical_survive_choices": 0
+      },
+      {
+        "seed": 587,
+        "mode": "teacher",
+        "turns": 500,
+        "living_spiders": 43,
+        "eggs": 49,
+        "deaths": 53,
+        "starvation_deaths": 52,
+        "food_consumed": 152.92499999999558,
+        "safe_critical_food_decisions": 46,
+        "safe_critical_waits": 0,
+        "safe_critical_survive_choices": 0
+      },
+      {
+        "seed": 601,
+        "mode": "teacher",
+        "turns": 500,
+        "living_spiders": 1,
+        "eggs": 0,
+        "deaths": 1,
+        "starvation_deaths": 1,
+        "food_consumed": 5.599999999999996
+      },
+      {
+        "seed": 613,
+        "mode": "teacher",
+        "turns": 500,
+        "living_spiders": 1,
+        "eggs": 0,
+        "deaths": 1,
+        "starvation_deaths": 1,
+        "food_consumed": 5.699999999999996
+      }
+    ],
+    "aggregate": {
+      "teacher": {
+        "runs": 4,
+        "established_groups": 2,
+        "living_spiders": 95,
+        "eggs": 103,
+        "safe_critical_food_decisions": 78,
+        "safe_critical_waits": 0,
+        "safe_critical_survive_choices": 0
+      },
+      "previous": {
+        "runs": 4,
+        "established_groups": 1,
+        "living_spiders": 64,
+        "eggs": 33,
+        "safe_critical_food_decisions": 199,
+        "safe_critical_waits": 173,
+        "safe_critical_survive_choices": 150
+      },
+      "corrected": {
+        "runs": 4,
+        "established_groups": 1,
+        "living_spiders": 58,
+        "eggs": 44,
+        "safe_critical_food_decisions": 94,
+        "safe_critical_waits": 58,
+        "safe_critical_survive_choices": 50
+      }
+    }
+  },
+  "limitations": [
+    "Recorded turn-140 replay fixes past actions; it is a decision probe, not a rescued live encounter.",
+    "Focused cases share scenario families with training and vary seed-derived placements; they are mechanism checks, not broad landscape generalization.",
+    "Twelve already-starving cases cannot finish approaching/wrapping before starvation with their starting HP; teacher and corrected model both lose them.",
+    "The corrected model still waits in some post-combat recovery contexts; the focused success does not eliminate this failure generally.",
+    "One training initialization and four short population seeds do not establish general superiority or long-run equilibrium.",
+    "This is corrective imitation, not reward learning or an operational JEPA world-model planner."
+  ]
+}

@@ -9,13 +9,14 @@ from contextlib import suppress
 import json
 import shutil
 import hashlib
+import secrets
 from pathlib import Path
 from aiohttp import web
 from experiments.game_runtime import game_root
 
 CONTROLS = """<span style='font-weight:normal;margin-left:1em'>
 <button onclick="control('play')">Run / resume</button>
-<button onclick="control('restart')">Restart from beginning</button>
+<button onclick="control('restart')">Restart with new seed</button>
 <button onclick="control('pause')">Pause</button>
 <button onclick="control('step')">One round</button>
 <span id='simstate'>Paused · scripted baseline</span>
@@ -52,7 +53,8 @@ def life_explanation(events,names):
     for event in events:
         actor=names.get(event.get('actor'),event.get('actor',''))
         kind=event['event']
-        if kind=='egg_sac_laid':text.append(f"{actor} produced an egg sac; it will hatch in two rounds.")
+        if kind=='nutrition_recovery':text.append(f"{actor} recovered {event['healed_hp']} HP with nutritional support.")
+        elif kind=='egg_sac_laid':text.append(f"{actor} produced an egg sac; it will hatch in two rounds.")
         elif kind=='egg_sac_hatched':text.append('An egg sac hatched into '+ ' and '.join(names.get(c,c) for c in event['children'])+'; both are hungry.')
         elif kind=='shadowbeast_replaced':text.append(f"{actor} appeared elsewhere after a Shadowbeast died.")
         elif kind=='starvation_damage':text.append(f"{actor} lost {event['damage_hp']} HP to starvation.")
@@ -74,10 +76,13 @@ def explanation(row,names=None,tracks=None):
     goal=row['goal']
     if row.get('controller_kind')=='pursuit':
         plan=row['plan'];target=plan.get('goal_track')
-        text=(f"[Learned pursuit] {names.get(row['actor'],row['actor'])}: own health {own:.0%}; "
-              f"{len(visual)} visual and {len(silk)} silk contacts. "
-              +(f"Pursuing {label(target)} (memory age {plan['goal_age']} turns). " if target else 'No committed prey contact. ')
-              +("No pursuit task is active; rest." if plan.get('selection_reason')=='no_pursuit_goal' else "Authored motor: "+plan['selection_reason']+"." if plan.get('selection_reason')!='learned_actor' else f"Neural actor chose {command['action']} from {len(plan['candidates'])} candidates."))
+        if plan.get('selection_reason')=='learned_lifecycle_goal':
+            text=f"[Learned lifecycle] {names.get(row['actor'],row['actor'])}: goal {goal}; own health {own:.0%}."
+        else:
+            text=(f"[Learned pursuit] {names.get(row['actor'],row['actor'])}: own health {own:.0%}; "
+                  f"{len(visual)} visual and {len(silk)} silk contacts. "
+                  +(f"Pursuing {label(target)} (memory age {plan['goal_age']} turns). " if target else 'No committed prey contact. ')
+                  +("No pursuit task is active; rest." if plan.get('selection_reason')=='no_pursuit_goal' else "Authored motor: "+plan['selection_reason']+"." if plan.get('selection_reason')!='learned_actor' else f"Neural actor chose {command['action']} from {len(plan['candidates'])} candidates."))
         if 'hunger' in obs['self']:text+=f" Goal {goal}; hunger {obs['self']['hunger']:.0%}."
         if command['action'] in ('wrap','feed','court'):
             text+=f" {goal.title()} {label(command['target'])}: {result['status']}."
@@ -85,7 +90,7 @@ def explanation(row,names=None,tracks=None):
         if command['action']=='vibrate_web':text+=' Sends a patterned courtship vibration through the web.'
         if goal=='defend':
             threat=plan.get('defense_track')
-            text+=' Interrupted meal to fight back against '+label(threat)+'.' if threat else ' Damage interrupted the meal; attacker not identified.'
+            text+=' Interrupted activity to fight back against '+label(threat)+'.' if threat else ' Damage interrupted the activity; attacker not identified.'
         if goal=='seek_mate':text+=' Searching for a receptive mate using local contacts.'
         if command['action']=='move':
             text+=f" Travel direction {command['heading_deg']:.1f} degrees; moved {result['distance_ft']:.1f} ft ({result['status']})."
@@ -243,13 +248,19 @@ class LiveRun:
     def status(self):
         mode='Failed' if self.error else 'Complete' if self.round>=self.limit else 'Running' if self.running else 'Paused'
         return {'episode':self.episode,'seed':self.seed,'round':self.round,'limit':self.limit,'running':self.running,'error':self.error,
-                'message':f'{mode} · episode {self.episode} · round {self.round}/{self.limit} · {self.mode}'+(f' · {self.error}' if self.error else '')}
+                'message':f'{mode} · episode {self.episode} · seed {self.seed} · round {self.round}/{self.limit} · {self.mode}'+(f' · {self.error}' if self.error else '')}
 
-    def restart(self):
+    def restart(self,seed=None):
         """Reset world, RNG and policy memory, preserving the previous episode."""
         from spider_sim.ecology import EcologyEncounter,baseline_policies
-        world=EcologyEncounter(self.seed,replenish_prey=self.replenish_prey,feeding_cycle=self.feeding_cycle,random_prey=self.random_prey,spider_pair=self.spider_pair,lifecycle=self.lifecycle)
-        policies=self.make_policies(world)
+        next_seed=self.seed if seed is None else seed
+        world=EcologyEncounter(next_seed,replenish_prey=self.replenish_prey,feeding_cycle=self.feeding_cycle,random_prey=self.random_prey,spider_pair=self.spider_pair,lifecycle=self.lifecycle)
+        previous_seed=self.seed
+        self.seed=next_seed
+        try:policies=self.make_policies(world)
+        except Exception:
+            self.seed=previous_seed
+            raise
         archive=self.output/'previous_episodes'/f'episode-{self.episode:04d}'
         archive.mkdir(parents=True,exist_ok=False)
         self.running=False
@@ -344,7 +355,9 @@ def create_app(run,interval=2.):
         if action=='play':
             run.running=run.round<run.limit and not run.error
         elif action=='pause':run.running=False
-        elif action=='restart':run.restart()
+        elif action=='restart':
+            seed=(run.seed+1+secrets.randbelow(2**31-1)) % 2**31
+            run.restart(seed=seed)
         elif action=='step':
             run.running=False
             try:run.step()

@@ -402,3 +402,115 @@ python3 -m experiments.train_lifecycle_model "$ARTIFACT_ROOT/recovery-teacher-co
 python3 -m experiments.evaluate_learned_lifecycle --output "$ARTIFACT_ROOT/target-binding-closed-loop-v3" --pursuit "$PURSUIT_WEIGHTS" --models "previous=$ARTIFACT_ROOT/recovery-corrected-v2/gru.pt" "bound=$ARTIFACT_ROOT/target-bound-model-v3/gru.pt" --current-rules --turns 1000 --workers 6 --seeds 383 397 419 433 449 461
 MPLCONFIGDIR=/tmp/driftmoor-mpl python3 -m experiments.report_target_binding "$ARTIFACT_ROOT" --summary experiments/results/target-binding-v3.json
 ```
+
+### Interactive learned-lifecycle viewer
+
+`experiments.watch_learned_lifecycle` serves an explicitly selected lifecycle
+checkpoint, starts paused, and applies the current food-supported healing / 30%
+mating-cutoff profile. The banner names the checkpoint's feature version and
+marks it experimental. Spiders use learned lifecycle goals plus learned pursuit;
+other residents retain their scripted controllers. Newly hatched spiders get the
+same frozen weights and their own fresh memories. Replay/resume checks include
+the lifecycle checkpoint hash and rule profile; Restart archives the previous
+episode and resets memories. This is separate from the existing viewer defaults.
+
+```sh
+python3 -m experiments.watch_learned_lifecycle --output "$ARTIFACT_ROOT/new-live-episode" --model "$ARTIFACT_ROOT/target-bound-model-v3/gru.pt" --pursuit "$PURSUIT_WEIGHTS" --seed 42 --rounds 1000 --interval 1 --port 8082
+```
+
+Open `http://localhost:8082/?view=spiders` and click Run / resume. The November 21
+live episode uses `level2-djepa-target-bound-live-20261121` under the artifact root.
+The viewer's pause, deterministic resume and restart are regression-tested.
+
+
+### Corrective recovery training (v4 checkpoint; unchanged v3 feature schema)
+
+Live seed 490616875 exposed a teacher error at turn 140: Mr Spider had 5/26 HP,
+87.5% hunger, no perceived living contacts, and two unwrapped Shadowbeasts at
+4.0 and 5.8 feet. The teacher's unconditional critical-HP rule would wait rather
+than handle food. The v3 student selected `survive` with a 99.90% softmax score.
+
+`FeedingPolicy` now permits approaching/wrapping/feeding food below 35% HP when
+there is no incoming damage or perceived non-conspecific contact. Its existing
+active-defense memory still takes priority. Visual identification and web
+vibration for the same fellow spider are matched by private track; an additional
+unknown web contact remains a precaution. No hidden engine safety query is used.
+The learned executor and goal logits have no new rule override or feasibility mask.
+
+Data were collected again with this corrected teacher: twelve ordinary 500-turn
+seed episodes (94,440 decisions), plus 48 focused engine initial conditions per
+seed (12,180 decisions). Focused cases vary HP, hunger, wrapping, food range,
+seed-derived positions/bearings, and presence of a perceived living contact.
+Initial conditions are interventions; all subsequent senses, movement, wrapping,
+food, healing and starvation use the real engine. Another 30,494 decisions were
+collected with the old student acting on the eight training seeds and the new
+teacher supplying nonexecuted corrections. Separate whole-seed train, validation
+and test sets are retained. The discarded preliminary `safe-recovery-teacher-v4`
+corpus preceded the duplicate-contact fix; fitting uses `safe-recovery-teacher-v4b`
+and its combined `safe-recovery-corpus-v4` successor.
+
+The current v3 checkpoint initializes all weights. Encoder, GRU and goal head
+are fine-tuned together; the pursuit motor remains frozen. The architecture
+stays 152 → 128 → 64 → GRU(64) → 64 → 9 goals. Training uses the existing
+30-epoch recipe and fourfold correction sampling, with epoch 29 chosen by
+validation macro F1. There are 196,175 training decisions after correction
+repetition, not 196,175 unique decisions. Validation accuracy is 97.53%; the
+frozen corrected model scores 97.81% copying accuracy / 0.922 macro F1 on the
+whole-seed test set, versus 97.09% / 0.918 for the previous model on these same
+new labels. These are teacher-copying measures, not combat success probabilities.
+
+Replaying the recorded sensory history through turn 140 reproduces the old
+model's probabilities exactly. With that same fixed past, the corrected model
+selects `wrap` with a 99.56% score. This is an action probe, not an executed rescue.
+
+Fresh focused seeds 503, 521, 541 and 557 give:
+
+| Measure | Previous model | Corrected model | Corrected teacher |
+|---|---:|---:|---:|
+| Safe initial-condition cases that actually feed | 96/144 | 132/144 | 132/144 |
+| Wait turns with critical HP, food and no current sensed threat | 274 | 0 | 0 |
+| Initial retreat choices in perceived-threat cases | 0/48 | 48/48 | 48/48 |
+
+The twelve remaining food cases start at maximum hunger with too little HP to
+finish approaching/wrapping before starvation, even for the teacher. Focused
+checks share scenario families with training; they test the mechanism, not
+generalization across varied landscapes or arbitrary recurrent histories.
+
+Four fresh, matched 500-turn population seeds (571, 587, 601, 613) give:
+
+| Measure | Previous model | Corrected model | Corrected teacher |
+|---|---:|---:|---:|
+| Runs ending above two living spiders | 1/4 | 1/4 | 2/4 |
+| Total living spiders at turn 500 | 64 | 58 | 95 |
+| Egg sacs | 33 | 44 | 103 |
+| Waits during critical-HP food perception without a current sensed threat | 173/199 decisions | 58/94 decisions | 0/78 decisions |
+
+The corrected model gains a group in seed 571 but loses the previous model's
+seed-587 group. It is not a general population improvement. In seed 587 the
+corrected female still waits by food after combat (48 `survive` waits starting
+at 3 HP after a `defend` history). Another ten waits select `defend` with distant
+food. Thus the original teacher bug is corrected and the observed turn-140
+choice is repaired, but recurrent post-combat recovery remains imperfect.
+No tuning was performed after reviewing these fresh assessments. A next pass
+should collect corrective examples specifically on those recurrent histories
+and reserve another fresh assessment set.
+
+Weights and raw data stay outside Git under the artifact root. The corrected
+checkpoint is `safe-recovery-model-v4/gru.pt`; its feature schema remains v3.
+The live viewer can queue it with `--next-model` while resuming the current
+episode under its original checkpoint. Only Restart archives the old episode,
+chooses a new seed and installs the queued weights with fresh creature memories.
+Run/resume continues the current original-weight encounter. The banner and
+status endpoint identify both current and pending checkpoints.
+
+[Compact corrective-training evidence](results/safe-recovery-v4.json).
+
+```sh
+python3 -m experiments.collect_lifecycle_experience --output "$ARTIFACT_ROOT/safe-recovery-teacher-v4b" --spider-model "$PURSUIT_WEIGHTS" --turns 500 --workers 4 --current-rules
+python3 -m experiments.safe_recovery_cases --ordinary "$ARTIFACT_ROOT/safe-recovery-teacher-v4b" --output "$ARTIFACT_ROOT/safe-recovery-corpus-v4" --pursuit "$PURSUIT_WEIGHTS"
+python3 -m experiments.collect_recovery_experience --output "$ARTIFACT_ROOT/safe-recovery-student-v4" --pursuit "$PURSUIT_WEIGHTS" --model "$ARTIFACT_ROOT/target-bound-model-v3/gru.pt" --turns 500 --workers 3
+python3 -m experiments.train_lifecycle_model "$ARTIFACT_ROOT/safe-recovery-corpus-v4" --output "$ARTIFACT_ROOT/safe-recovery-model-v4" --feature-version v3 --epochs 30 --gru-only --defer-test --initialize "$ARTIFACT_ROOT/target-bound-model-v3/gru.pt" --recovery-corpus "$ARTIFACT_ROOT/safe-recovery-student-v4" --recovery-repeat 4
+python3 -m experiments.evaluate_safe_recovery --models "previous=$ARTIFACT_ROOT/target-bound-model-v3/gru.pt" "corrected=$ARTIFACT_ROOT/safe-recovery-model-v4/gru.pt" --pursuit "$PURSUIT_WEIGHTS" --output "$ARTIFACT_ROOT/safe-recovery-probes-v4.json" --recording "$ARTIFACT_ROOT/level2-djepa-target-bound-live-seed43-20261121"
+python3 -m experiments.evaluate_learned_lifecycle --output "$ARTIFACT_ROOT/safe-recovery-closed-loop-v4" --pursuit "$PURSUIT_WEIGHTS" --models "previous=$ARTIFACT_ROOT/target-bound-model-v3/gru.pt" "corrected=$ARTIFACT_ROOT/safe-recovery-model-v4/gru.pt" --current-rules --turns 500 --workers 4 --seeds 571 587 601 613
+python3 -m experiments.report_safe_recovery "$ARTIFACT_ROOT" --output experiments/results/safe-recovery-v4.json
+```

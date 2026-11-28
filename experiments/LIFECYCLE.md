@@ -243,3 +243,22 @@ egg sac on turn 74. The full 1,000-turn run ends with 50 living spiders (peak 52
 and 78 egg sacs, versus no reproduction and extinction before this interruption
 change. This is a single-seed regression result, not a new twelve-seed benchmark.
 [Compact replay comparison](results/mating-defense-seed23-v1.json).
+
+
+## Wounded spiders can recover through food
+
+The teacher no longer treats low HP as a reason to wait beside usable food.
+Below 35% HP, a spider can approach, wrap and feed on a perceived carcass when
+there is no recent incoming damage and no sensed non-conspecific contact.
+Both vision and web contacts matter; a visually identified fellow spider's web
+vibration is recognized by the same private track rather than counted as an
+unknown threat. This is perceived safety, not a query of hidden world state.
+
+An ongoing defensive response still takes priority. Unknown contacts and fresh
+damage retain the existing survival/defense behavior. Nutrition, wrapping time,
+healing, hunger growth and starvation damage are unchanged. With the opt-in
+recovery profile, eating supports up to one recovered HP per round.
+
+This correction supplies teacher demonstrations. Learned lifecycle controllers
+continue to select their own goals without a feeding override; see
+[LEARNED_LIFECYCLE.md](LEARNED_LIFECYCLE.md) for the corrective-training experiment.
