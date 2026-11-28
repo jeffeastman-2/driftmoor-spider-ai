@@ -367,13 +367,17 @@ class EcologyEncounter:
         return result
 
 
+SHADOWBEAST_MIN_PREY_VOLUME_FT3 = 3.0
+
+
 class GoalBaseline:
     """Explicit scripted goals for a baseline; does not read the world object.
 
     Appetite is an episode preference, not new nutritional depletion mechanics.
     Feed currently means pursue/attack, not corpse consumption or metabolism.
     """
-    def __init__(self, appetite=1., seed=0):
+    def __init__(self, appetite=1., seed=0, min_prey_volume_ft3=0.):
+        self.min_prey_volume_ft3=min_prey_volume_ft3
         self.appetite = appetite
         self.random = random.Random(seed)
         self.goal = "rest"
@@ -386,10 +390,17 @@ class GoalBaseline:
         contacts = {c["track"]:c for c in obs["contacts"] if c["modality"]!="vision"}
         contacts.update({c["track"]:c for c in obs["contacts"] if c["modality"]=="vision"})
         nearest = min(contacts.values(),key=lambda c:c["range_ft"],default=None)
+        # Diet uses perceived body measurements, never creature IDs. Unknown
+        # shapes are not eligible prey for a size-selective predator. Keep all
+        # contacts available for low-health threat avoidance.
+        prey=[c for c in contacts.values() if not self.min_prey_volume_ft3 or
+              (c.get('modality')=='vision' and c.get('body_dimensions_ft') and
+               math.prod(c['body_dimensions_ft'])>=self.min_prey_volume_ft3)]
+        nearest_prey=min(prey,key=lambda c:c['range_ft'],default=None)
         previous = self.goal
         if obs["self"]["hp_fraction"]<.35:
             self.goal = "survive" if nearest else "rest"
-        elif self.appetite>.5 and nearest:
+        elif self.appetite>.5 and nearest_prey:
             self.goal = "feed"
         elif any(w["integrity"]<1 for w in obs["own_webs_in_view"]):
             self.goal = "maintain_web"
@@ -402,6 +413,7 @@ class GoalBaseline:
                 heading = obs["self"]["heading_deg"]
             return {"action":"move","heading_deg":heading+180,"distance_ft":15}
         if self.goal=="feed":
+            nearest=nearest_prey
             if nearest["modality"]=="vision":
                 dx,dy,_ = nearest["relative_position_ft"]
                 distance = math.hypot(dx,dy)
@@ -440,7 +452,7 @@ def baseline_policies(world,seed):
     # Preserve existing active-policy seeds; dormant controllers wait unused
     # until the native activation trigger fires.
     ordered=sorted(world.active)+sorted(set(world.config.characters)-world.active)
-    return {cid:(GoalBaseline(seed=seed+n) if cid in (SPIDER,"freight_shadowbeast")
+    return {cid:(GoalBaseline(seed=seed+n,min_prey_volume_ft3=SHADOWBEAST_MIN_PREY_VOLUME_FT3 if cid=="freight_shadowbeast" else 0.) if cid in (SPIDER,"freight_shadowbeast")
                  else ForagerBaseline(seed+n)) for n,cid in enumerate(ordered)}
 
 

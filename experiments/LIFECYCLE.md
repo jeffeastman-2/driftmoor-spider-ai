@@ -262,3 +262,22 @@ recovery profile, eating supports up to one recovered HP per round.
 This correction supplies teacher demonstrations. Learned lifecycle controllers
 continue to select their own goals without a feeding override; see
 [LEARNED_LIFECYCLE.md](LEARNED_LIFECYCLE.md) for the corrective-training experiment.
+
+
+## Shadowbeasts ignore small prey
+
+Scripted Shadowbeasts no longer hunt rats or crickets. Their hunt target filter
+requires a visually measured body volume of at least 3 cubic feet. Current rats
+measure 0.25 and crickets 2; spiders measure 32, lizards 36, and the goblin 5.25.
+This is an explicit tunable prey preference, not inferred biology. It uses
+perceived dimensions rather than hidden creature IDs. Unidentified shapes are
+not eligible hunting targets; all contacts remain available to injured-beast
+avoidance. Replacement beasts inherit the same preference.
+
+Shadowbeast feeding is still out of scope. Small prey respawn and corpse food
+values are unchanged; removing these attacks prevents the beast from continually
+creating extra spider food. Existing carcasses are not deleted. New viewer
+histories record the diet in their controller signature, so old episodes cannot
+be silently resumed under changed opponent behavior. Earlier training and
+population benchmarks used the old unrestricted beast and are not directly
+comparable to new runs. Spider weights have not been retrained for this change.

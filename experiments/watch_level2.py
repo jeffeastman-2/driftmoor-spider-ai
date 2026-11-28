@@ -169,6 +169,8 @@ class LiveRun:
         if random_prey:self.controller_signature['random_prey']='valid-floor-v1';self.mode+=' · random prey spawns'
         if spider_pair:self.controller_signature['spider_pair']='fed-courtship-web-signals-v1';self.mode+=' · Mr & Ms Spider'
         if lifecycle:self.controller_signature['lifecycle']='eggs-starvation-shadowbeast-v1';self.mode+=' · eggs, births and starvation'
+        from spider_sim.ecology import SHADOWBEAST_MIN_PREY_VOLUME_FT3
+        self.controller_signature['scripted_shadowbeast_min_prey_volume_ft3']=SHADOWBEAST_MIN_PREY_VOLUME_FT3
         self.seed=seed;self.episode=1
         self.world=EcologyEncounter(seed,replenish_prey=self.replenish_prey,feeding_cycle=self.feeding_cycle,random_prey=self.random_prey,spider_pair=self.spider_pair,lifecycle=self.lifecycle)
         self.policies=self.make_policies(self.world)

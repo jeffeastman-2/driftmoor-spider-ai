@@ -96,7 +96,7 @@ def recover(world):
 
 
 def finish_round(world,policies):
-    from spider_sim.ecology import GoalBaseline
+    from spider_sim.ecology import GoalBaseline,SHADOWBEAST_MIN_PREY_VOLUME_FT3
     from spider_sim.feeding import FeedingPolicy,INITIAL_HUNGER
     from spider_sim.pursuit import PursuitPolicy
     spider_source=next(iter(world.spiders))
@@ -126,7 +126,7 @@ def finish_round(world,policies):
         cid=new_id(world,BEAST+'_')
         position=world.random_floor_position(world.bodies[BEAST])
         clone_actor(world,BEAST,cid,'Shadowbeast '+cid.rsplit('_',1)[1],position)
-        policies[cid]=GoalBaseline(seed=world.seed+len(world.contact_ids));world.replaced_beasts.add(parent)
+        policies[cid]=GoalBaseline(seed=world.seed+len(world.contact_ids),min_prey_volume_ft3=SHADOWBEAST_MIN_PREY_VOLUME_FT3);world.replaced_beasts.add(parent)
         world.lifecycle_events.append({'event':'shadowbeast_replaced','actor':cid,'replaces':parent})
     for sac in world.egg_sacs.values():
         if sac['hatched'] or world.elapsed_seconds+6<sac['hatch_at']:continue
@@ -144,7 +144,7 @@ def finish_round(world,policies):
                 hunter=PursuitPolicy(template.model,approach=template.approach,facing=template.facing,
                                rest_without_goal=True,local_motion=True,seed=world.seed+len(world.contact_ids))
                 policies[cid]=parent_policy.spawn(hunter,sex) if hasattr(parent_policy,'spawn') else FeedingPolicy(hunter)
-            else:policies[cid]=GoalBaseline(seed=world.seed+len(world.contact_ids))
+            else:policies[cid]=GoalBaseline(seed=world.seed+len(world.contact_ids),min_prey_volume_ft3=SHADOWBEAST_MIN_PREY_VOLUME_FT3)
             positions.append(cid)
         sac['hatched']=True;sac['children']=positions
         world.config.items[sac['id']].state['egg_sac']='hatched'
