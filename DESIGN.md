@@ -1,30 +1,168 @@
-# Current spider controller — design reference
+# dJEPA creature controller — current design
 
-Start here for the improved **learned pursuit spider**. Older experiments have
-other action sets; this page describes the imitation-trained pursuit model.
+Audited December 6, 2026. This page describes the current experimental **learned
+lifecycle controller plus learned pursuit motor**, not production Driftmoor's
+LLM-controlled session. [README](README.md) has setup and launch commands;
+[DRIFTMOOR_INTEGRATION.md](DRIFTMOOR_INTEGRATION.md) describes that remaining bridge.
 
-Quick navigation: [diagram](#the-mental-model) ·
-[commands](#everything-the-pursuit-network-can-choose) ·
-[36 observation values](#observation-vector-36-numbers) ·
-[GRU explained](#gru-inputs-memory-and-learned-parameters) ·
-[21 candidate values](#candidate-vector-21-numbers) ·
-[example turn](#one-concrete-turn) ·
-[parameter counts](#how-many-learned-parameters-altogether)
+## Complete mental model
 
-An offline **learned lifecycle goal selector** now sits in a separate experiment.
-It has a 99-input encoder and a 64-value GRU; it is **not installed** in the viewer.
-See [lifecycle learning](experiments/LIFECYCLE_LEARNING.md) for its diagram, coverage,
-comparison with memory-free imitation, and frozen-context forecasts. The design
-below still describes the installed pursuit motor.
-The next [closed-loop experiment](experiments/LEARNED_LIFECYCLE.md) retrains this
-selector and lets it choose goals in actual engine encounters; its copying score
-is high, but independent survival still falls short of the teacher.
+```text
+Private sensory observations + own body state + own previous goal
+                         │
+               152 numeric lifecycle inputs
+                         │
+              Encoder MLP: 152 → 128 → 64
+                         │
+                  GRU: 64-value memory
+                         │
+                 Goal MLP: 64 → 64 → 9
+                         │
+                   Select argmax goal
+                         │
+           Sensory target selection and motor execution
+               ├── hunt → separate learned pursuit motor
+               │          36 → 64 → 32 → GRU(48)
+               │          memory + 21-value candidate → score
+               └── other goals → procedural motor command
+                         │
+              Driftmoor-backed experiment executor
+                         │
+       movement / legality / combat dice / food / births / death
+                         │
+              Actual feedback for next observation
+```
 
-The [recovery-learning follow-up](experiments/LEARNED_LIFECYCLE.md#recovery-learning-revised-experiment) adds a versioned 145-input lifecycle encoder with explicit engine feedback and own previous intent. It keeps 99-input checkpoints loadable and remains separate from the installed pursuit motor.
+ReLU follows each hidden MLP layer. The lifecycle head outputs nine logits,
+not nine engine forecasts. Their softmax gives imitation-policy scores; argmax
+selects one goal. No sampling, beam search or cost-based reranking is active.
+Both recurrent memories advance once per decision, including non-hunting turns;
+they are separate networks, not a single GRU fed into two consecutive heads.
 
-The next [selected-meal binding fix](experiments/LEARNED_LIFECYCLE.md#selected-meal-binding-v3) adds seven measurements of the exact meal the motor will use, for 152 lifecycle inputs. The actor and executor share one target snapshot; this is a separate, versioned model, not a change to the installed pursuit model.
+Weights are shared across spiders and fixed during live play. Each spider owns
+its 64 lifecycle memory values, 48 pursuit memory values, target/meal/attacker
+bookkeeping and movement state. Memories are not additional learned parameters.
+Hatched spiders receive fresh memories. The lifecycle network has 57,545 learned
+parameters; the 21-value-candidate pursuit model has 22,849.
 
-## The mental model
+## Lifecycle inputs and goals
+
+| Schema | Length | Contents |
+|---|---:|---|
+| v1 | 99 | Own hunger/HP, sex/cooldown/body, previous action/result, local clearance, two non-conspecific contacts, two mate contacts and two nearby foods |
+| v2 | 145 | v1 plus previous goal, explicit engine-status flags, defeated-target feedback, interaction margins and current incoming-attacker measurements |
+| v3 | 152 | v2 plus seven fields for the exact meal selected before inference |
+
+`lifecycle_model.feature_names(version)` is the authoritative ordered list;
+`features_v3()` and `encode_observation()` implement the contract. Version is
+checked when weights load. The local `safe-recovery-model-v4` checkpoint has
+schema **v3**, not a new 4th observation contract. Older 99/145-input weights
+remain loadable; do not mix a checkpoint with a different feature ordering.
+
+The seven selected-meal values are presence, range, relative-bearing sine/cosine,
+wrapped state, remaining food and six-foot interaction margin. Selection occurs
+once before inference and the executor uses that same snapshot. This prevents
+the actor from describing one carcass while its motor attempts another.
+
+Observations use private opaque tracks and perceived relative measurements.
+Global creature IDs/names, hidden positions, opponent HP, teacher labels,
+audit flags and future results are not numeric model inputs. Screen names are
+observer annotations. The remaining target-choice and local-motion logic is
+procedural, not learned. Hearing/vibration does not imply visual certainty.
+
+| Goal | Motor behavior |
+|---|---|
+| `hunt` | Learned pursuit chooses among constructed move/bite/wait candidates |
+| `approach_meal` | Move toward selected perceived food |
+| `wrap` | Wrap selected reachable carcass |
+| `feed` | Consume selected wrapped carcass |
+| `seek_mate` | Roam and periodically send a web invitation |
+| `approach_mate` | Approach a perceived receptive partner |
+| `court` | Attempt courtship with that partner |
+| `defend` | Engage the identified perceived attacker; otherwise alert wait |
+| `survive` | Withdraw from a visible contact, or wait if none is visible |
+
+`LearnedLifecyclePolicy.choose()` never calls the teacher's `choose()` and does
+not substitute the teacher's preferred goal. A missing motor target may yield
+wait; a distant target may yield an engine rejection. There is no feasibility
+mask. The teacher's corrected low-health recovery priorities are training
+labels, not an override of learned inference. An unlucky loss is not by itself
+an incorrect action label.
+
+## Which parts learn, and which parts are rules?
+
+| Component | Current responsibility |
+|---|---|
+| Lifecycle encoder, GRU and goal head | Offline imitation and corrective fine-tuning |
+| Pursuit encoder, GRU and candidate scorer | Separately trained motor policy; fixed during lifecycle fitting |
+| Target commitment, shared meal snapshot, local obstacle detours | Procedural sensory-only motor logic |
+| Physics, bite legality, dice and HP changes | Driftmoor-backed experiment execution |
+| Food quantities, wrapping, healing, mating, hatching and respawns | Explicit experiment rules |
+| Rats/crickets/lizards/goblin | Scripted forage/flee controllers |
+| Shadowbeasts | Scripted size-selective pursuit; no corpse consumption/metabolism |
+
+The diet requires visually perceived body volume of at least 3 cubic feet;
+current rats (0.25) and crickets (2) do not qualify. Spiders (32), lizards (36)
+and the goblin (5.25) do. Replacement Shadowbeasts inherit the same preference.
+All contacts remain available for injured-beast avoidance.
+
+## Current timing, nutrition and measured baseline
+
+One ecology round is six seconds; actors resolve sequentially in that round.
+The default founders and adult-proxy hatchlings start at 80% hunger. Hunger
+increases one percentage point per round; at maximum hunger a living spider
+loses 1 HP per round. Feeding consumes at most 0.1 food units per turn and
+reduces hunger by that amount. Food is finite and shared between eaters.
+
+The learned viewer's explicit profile adds capped 1-HP recovery after actual
+feeding or while hunger is below 10%. It allows mate searching to begin below
+10% and courtship below 30%, subject to health, cooldown, reach and partner
+readiness. The network sees these states but still selects its own goals.
+Three accepted court actions, a 20-turn cooldown, and two-turn hatching are
+accelerated experiment mechanics. Both hatchlings use full 26-HP adult proxies;
+there is no juvenile growth or explicit reproductive energy cost.
+
+The 50%-founder and 50%-hatchling sweeps were isolated batch interventions;
+no live/default constant was changed. With the same ten seeds and fixed weights:
+
+| Initial hunger: founders / hatchlings | Established groups at turn 1,000 | Total living spiders | Egg sacs |
+|---|---:|---:|---:|
+| 80% / 80% | 7/10 | 308 | 630 |
+| 50% / 80% | 8/10 | 314 | 700 |
+| 50% / 50% | 8/10 | 484 | 890 |
+
+All eight established groups persisted through turn 1,000 in the 50%-founder
+conditions; the other two runs retained one spider each. Founding predation
+risk is accepted: no Shadowbeast grace period or guarantee of reproduction was
+added. These small batches do not establish long-run equilibrium or neural
+forecast accuracy. [Population evidence](experiments/POPULATION_BASELINE.md)
+separates this ecological parameter study from model training.
+
+## JEPA-like status and next research step
+
+Private perception, recurrent context and a shallow goal/motor hierarchy are
+active. Separately trained action-conditioned predictors exist, including
+`LatentPredictor` (64-value context + 24 action descriptors → 128 → 66 deltas).
+They predict next context and own HP/hunger changes on recorded actions, with
+terminal context targets masked. They are **offline experiments**, not the
+live actor's world model or cost component. Earlier explicit-cost planners
+and 44-input meal-defense predictors are separate historical architectures.
+
+There is no operational latent rollout planner, beam of action sequences,
+learned configurator, online weight update or learned web-building policy in
+this viewer. The next learning milestone is to update outcome prediction on
+current private experience, evaluate unseen encounter seeds and stochastic
+outcomes, and compare candidate choices in shadow mode before delegating control.
+Production integration is separately staged in the integration plan.
+
+## Detailed pursuit motor reference
+
+The following sections retain the detailed 36-input motor explanation, GRU
+math, 21-value candidates and earlier research notes. They describe the **lower
+pursuit network** in the diagram above; they are not the lifecycle encoder's
+152 inputs or nine-goal head.
+
+## Pursuit motor: the mental model
 
 ```text
 Private senses + an explicitly selected prey contact
@@ -455,12 +593,14 @@ four unseen turns, adjusting for actual own movement, then expires it. No
 hidden opponent position or HP enters inference. Learned weights are fixed
 during live play; the GRU's individual memory changes each turn.
 
-## Body state, goals and local movement
+## Authored teacher, body state and local movement
 
-The live feeding experiment uses the same trained 36-input encoder, 48-number
-GRU and candidate scorer. Hunger and carcass measurements go to an **authored
-goal controller**, not into those trained weights. There is no new learned
-feeding action and no retraining in this change.
+In the authored-teacher mode, `FeedingPolicy` selects lifecycle goals and the
+36-input pursuit network handles hunting. In the learned-lifecycle viewer,
+`LearnedLifecyclePolicy` replaces that teacher's goal choice with the 152-input
+network described above. Hunger and food enter the lifecycle encoder; they do
+not become extra inputs to the unchanged 36-input pursuit motor. Both modes
+use the same sensory target/motor and engine interfaces.
 
 `FeedingPolicy` in `spider_sim/feeding.py` configures the following tasks:
 
@@ -469,8 +609,9 @@ feeding action and no retraining in this change.
 * **Wrap:** three reachable turns to secure a carcass (18 simulated seconds).
 * **Feed:** consume at most 0.1 food units per turn until full or food is exhausted.
 * **Seek mate:** start below 10% hunger, roam or follow receptive partner cues,
-  and return to food at 20%. In the current paired lifecycle mode, both partners
-  must be below 20% hunger, at least 35% HP, visible and within six feet. Three
+  and return to food at the configured cutoff. The ordinary paired teacher
+  defaults to 20%; the learned viewer and current experimental profile use 30%.
+  Both partners must be below that cutoff, at least 35% HP, visible and within six feet. Three
   admitted courtship actions produce an egg sac and a 20-turn cooldown. The sac
   hatches a hungry male and female two turns later. See
   [LIFECYCLE.md](experiments/LIFECYCLE.md) for current sensory and readiness rules.
@@ -484,9 +625,12 @@ feeding action and no retraining in this change.
 Hunger is bounded from 0 (full) to 1 (very hungry), starts at 0.8 and increases
 0.01 (one percentage point) per six-second round, including waiting. Feeding reduces it by the amount
 actually consumed. In lifecycle mode, maximum hunger causes 1 HP starvation
-damage per turn. Feeding does not heal injuries. The constants are tunable
-experimental pacing, not biological measurements. A full spider reaches the
-20% food-seeking threshold in 20 unfed turns; search does not burn extra energy.
+damage per turn. Ordinary lifecycle runs have no automatic recovery unless
+configured. The learned viewer/current headless profile recover up to 1 HP per
+round after actual feeding or while post-round hunger is below 10%, capped at
+maximum HP. The constants are accelerated experimental pacing, not production
+Driftmoor needs rates or biological measurements. A full spider reaches a 20%
+cutoff in 20 unfed rounds or a 30% cutoff in 30; search has no added energy fee.
 
 A cricket supplies 0.2 units, a rat 0.5, and a Shadowbeast 2.5. Other prey use a
 bounded body-volume proxy. These food values are explicit rules: the authored
@@ -511,9 +655,9 @@ replacement at round end. With `--random-prey`, a separate seeded placement RNG 
 old contact tokens and dead carcasses remain. This is a population-maintenance
 rule, not learned reproduction or a model of maturation.
 
-Installed on localhost:8082 on November 17, 2026, in a fresh paused episode;
-localhost:8081 remains the unchanged scripted control. The old 8082 episode
-is preserved in its previous output directory.
+Port 8082 is conventionally used for the learned viewer and 8081 for a
+scripted comparison. Processes and checkpoint choices change; inspect the live
+banner/status instead of treating a dated port assignment as persistent state.
 
 Run the optional mode with `--spider-model PATH --spider-local-motion
 --replenish-prey --feeding-cycle`. Existing scripted baselines retain their old
@@ -536,8 +680,8 @@ which implementation a running process has loaded.
 | Viewer mode and readable decision annotations | `experiments/watch_level2.py`: `LiveRun`, `explanation()` |
 
 The earlier eight-action encounter model and the three-species ecology model
-are separate experiments. For the active pursuit design, use this page rather
-than combining their action lists. Results and training details are in
+are separate experiments. For pursuit motor details, use this section rather than combining the
+historical models' action lists. Results and training details are in
 `experiments/PURSUIT_MOTOR_PARITY.md`.
 
 ## Two-spider and web-signal experiment
@@ -548,11 +692,13 @@ state, hunger, meal commitments and reproductive cooldowns. Ms Spider is a
 simulation resident cloned from the current species template, with her own
 random valid starting position; the authored game scene is unchanged.
 
-During mate search, a spider touching silk can spend one action every five
-search turns sending a patterned courtship vibration. For twelve seconds,
-another web-sensing spider touching the same connected intact web network
-can sense that pattern, coarse bearing/range, and the sender's advertised
-readiness. Breaking silk, losing contact or expiry removes the signal. The
+Current paired lifecycle runs use implicit silk sensing within each zone.
+During mate search, a spider touching that silk can spend one action every five
+search turns sending a patterned courtship vibration. Another spider in the
+same zone can sense the pattern, coarse bearing/range and advertised readiness
+for twelve seconds. The earlier explicit connected-web mode remains available
+for historical experiments; current sensing does not require the old blue web
+boxes to be drawn. Leaving sensory reach or signal expiry removes the cue. The
 signal offers no remote coordinates or exact hunger/HP. Following a signal
 still uses local movement; acceptance requires visual contact at close range.
 These are experiment-side rules using the game's existing web geometry and
@@ -596,14 +742,16 @@ These predictors remain offline; they are not the live spider controller.
 
 [MEAL_FORECAST_44.md](experiments/MEAL_FORECAST_44.md) describes a separate
 trainable encoder/GRU copy. All eight body/meal values enter its first MLP,
-then its memory. There is no context bypass to the predictor. The live actor
-still uses the original 36 inputs. Training the 44-input history model did
-not improve on the context-only predictor; a snapshot ablation was stronger
+then its memory. There is no context bypass to the predictor. This predictor
+experiment uses its own representation; the pursuit motor still uses 36 inputs
+and the active learned lifecycle selector uses 152. Training the 44-input history
+model did not improve on the context-only predictor; a snapshot ablation was stronger
 on attack risk. These weights remain offline.
 
 ## Optional live lifecycle
 
 [LIFECYCLE.md](experiments/LIFECYCLE.md) describes egg sacs, two-round paired
 hatching, one-for-one Shadowbeast replacement and starvation. New spiders get
-fresh memories and hunger state; they share the existing pursuit weights.
-These world rules do not install the experimental 44-input predictor.
+fresh memories and hunger state; in the learned viewer they share both frozen
+lifecycle and pursuit weights. These world rules do not install the experimental
+44-input predictor.

@@ -1,6 +1,9 @@
 # Learning lifecycle intentions: first offline checkpoint
 
-This experiment records the current teacher, learns its goal choices, and then
+Historical 99-input checkpoint. For the active 152-input lifecycle controller,
+see [DESIGN.md](../DESIGN.md) and [LEARNED_LIFECYCLE.md](LEARNED_LIFECYCLE.md).
+
+This experiment recorded the teacher at that stage, learned its goal choices, and then
 learns one-step consequences of its demonstrated engine commands. It does not
 replace the live controller, change the ecology, or establish improved survival.
 

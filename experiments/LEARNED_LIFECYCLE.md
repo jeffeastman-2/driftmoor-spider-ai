@@ -1,8 +1,17 @@
 # Learned lifecycle goals in actual engine encounters
 
-Steps 3 and 4 are now exercised: retrain on the response teacher's recordings,
-then let the network choose goals while the real engine runs. This experiment
-is **not installed in the viewer** and does not replace the teacher by default.
+Current status, December 6, 2026: the explicit learned viewer is
+`experiments.watch_learned_lifecycle`, using the local corrected v4 checkpoint
+with 152-input v3 features. The ordinary `watch_level2` launcher still uses its
+configured authored baseline; selecting a pursuit checkpoint alone does not
+install the learned lifecycle head. See the root [design](../DESIGN.md) for the
+complete active architecture and [population baselines](POPULATION_BASELINE.md)
+for subsequent fixed-weight hunger experiments.
+
+This file preserves the successive experiments. The first retraining section
+below describes the original 99-input version; later sections cover 145/152-input
+features, recovery corrections and live viewer deployment. Historical metrics
+are not measurements of today's controller under today's changed ecology.
 
 ## Retraining
 

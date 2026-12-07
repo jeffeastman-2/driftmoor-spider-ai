@@ -1,0 +1,295 @@
+{
+  "intervention": "Hatchlings start at 50% rather than 80%; founding pair held at 50%",
+  "founder_initial_worlds_match": true,
+  "first_egg_turns_match": true,
+  "unchanged_no_hatch_controls": [
+    647,
+    773
+  ],
+  "conditions": {
+    "Founders 80%, hatchlings 80%": {
+      "runs": 10,
+      "turns_per_run": 1000,
+      "runs_with_egg_sacs": 7,
+      "extinct_runs": 3,
+      "single_survivor_runs": 0,
+      "two_survivor_runs": 0,
+      "runs_above_two_survivors": 7,
+      "final_population_total": 308,
+      "final_population_median": 37.0,
+      "mean_population_final200_across_all_runs": 35.943,
+      "eggs": 630,
+      "hatches": 623,
+      "deaths": 958,
+      "starvation_deaths": 947,
+      "food_consumed": 2168.92500000001,
+      "maximum_peak_population": 77,
+      "all_spider_policies_learned": true,
+      "food_consumed_by_prey_kind": {
+        "cricket": 164.60000000000042,
+        "rat": 377.8800000000034,
+        "other": 70.13499999999985,
+        "shadowbeast": 1556.309999999942
+      }
+    },
+    "Founders 50%, hatchlings 80%": {
+      "runs": 10,
+      "turns_per_run": 1000,
+      "runs_with_egg_sacs": 8,
+      "extinct_runs": 0,
+      "single_survivor_runs": 2,
+      "two_survivor_runs": 0,
+      "runs_above_two_survivors": 8,
+      "final_population_total": 314,
+      "final_population_median": 35.5,
+      "mean_population_final200_across_all_runs": 37.124,
+      "eggs": 700,
+      "hatches": 697,
+      "deaths": 1100,
+      "starvation_deaths": 1093,
+      "food_consumed": 2613.7900000000404,
+      "maximum_peak_population": 81,
+      "all_spider_policies_learned": true,
+      "food_consumed_by_prey_kind": {
+        "cricket": 191.40000000000055,
+        "shadowbeast": 1869.1699999999291,
+        "rat": 473.96000000000436,
+        "other": 79.25999999999982
+      }
+    },
+    "Founders 50%, hatchlings 50%": {
+      "runs": 10,
+      "turns_per_run": 1000,
+      "runs_with_egg_sacs": 8,
+      "extinct_runs": 0,
+      "single_survivor_runs": 2,
+      "two_survivor_runs": 0,
+      "runs_above_two_survivors": 8,
+      "final_population_total": 484,
+      "final_population_median": 54.5,
+      "mean_population_final200_across_all_runs": 48.068,
+      "eggs": 890,
+      "hatches": 889,
+      "deaths": 1314,
+      "starvation_deaths": 1303,
+      "food_consumed": 2757.0800000000727,
+      "maximum_peak_population": 117,
+      "all_spider_policies_learned": true,
+      "food_consumed_by_prey_kind": {
+        "cricket": 199.80000000000064,
+        "shadowbeast": 1984.7899999999327,
+        "rat": 493.23000000000377,
+        "other": 79.25999999999982
+      }
+    }
+  },
+  "paired_runs": [
+    {
+      "seed": 631,
+      "hatchlings80": {
+        "living_spiders": 47,
+        "peak_spiders": 80,
+        "eggs": 92,
+        "first_egg_turn": 100,
+        "mean_final_200_turns": 46.305
+      },
+      "hatchlings50": {
+        "living_spiders": 47,
+        "peak_spiders": 90,
+        "eggs": 102,
+        "first_egg_turn": 100,
+        "mean_final_200_turns": 44.99,
+        "hatchlings_verified_at_birth": 204
+      }
+    },
+    {
+      "seed": 647,
+      "hatchlings80": {
+        "living_spiders": 1,
+        "peak_spiders": 2,
+        "eggs": 0,
+        "first_egg_turn": null,
+        "mean_final_200_turns": 1
+      },
+      "hatchlings50": {
+        "living_spiders": 1,
+        "peak_spiders": 2,
+        "eggs": 0,
+        "first_egg_turn": null,
+        "mean_final_200_turns": 1,
+        "hatchlings_verified_at_birth": 0
+      }
+    },
+    {
+      "seed": 659,
+      "hatchlings80": {
+        "living_spiders": 30,
+        "peak_spiders": 59,
+        "eggs": 61,
+        "first_egg_turn": 40,
+        "mean_final_200_turns": 38.53
+      },
+      "hatchlings50": {
+        "living_spiders": 36,
+        "peak_spiders": 84,
+        "eggs": 102,
+        "first_egg_turn": 40,
+        "mean_final_200_turns": 59.775,
+        "hatchlings_verified_at_birth": 204
+      }
+    },
+    {
+      "seed": 673,
+      "hatchlings80": {
+        "living_spiders": 45,
+        "peak_spiders": 70,
+        "eggs": 93,
+        "first_egg_turn": 26,
+        "mean_final_200_turns": 50.95
+      },
+      "hatchlings50": {
+        "living_spiders": 55,
+        "peak_spiders": 99,
+        "eggs": 110,
+        "first_egg_turn": 26,
+        "mean_final_200_turns": 58.53,
+        "hatchlings_verified_at_birth": 218
+      }
+    },
+    {
+      "seed": 691,
+      "hatchlings80": {
+        "living_spiders": 59,
+        "peak_spiders": 80,
+        "eggs": 97,
+        "first_egg_turn": 100,
+        "mean_final_200_turns": 62.805
+      },
+      "hatchlings50": {
+        "living_spiders": 100,
+        "peak_spiders": 100,
+        "eggs": 113,
+        "first_egg_turn": 100,
+        "mean_final_200_turns": 74,
+        "hatchlings_verified_at_birth": 226
+      }
+    },
+    {
+      "seed": 709,
+      "hatchlings80": {
+        "living_spiders": 56,
+        "peak_spiders": 70,
+        "eggs": 93,
+        "first_egg_turn": 27,
+        "mean_final_200_turns": 55.83
+      },
+      "hatchlings50": {
+        "living_spiders": 63,
+        "peak_spiders": 72,
+        "eggs": 90,
+        "first_egg_turn": 27,
+        "mean_final_200_turns": 58.85,
+        "hatchlings_verified_at_birth": 180
+      }
+    },
+    {
+      "seed": 727,
+      "hatchlings80": {
+        "living_spiders": 41,
+        "peak_spiders": 74,
+        "eggs": 100,
+        "first_egg_turn": 93,
+        "mean_final_200_turns": 61.045
+      },
+      "hatchlings50": {
+        "living_spiders": 71,
+        "peak_spiders": 111,
+        "eggs": 126,
+        "first_egg_turn": 93,
+        "mean_final_200_turns": 68.33,
+        "hatchlings_verified_at_birth": 252
+      }
+    },
+    {
+      "seed": 743,
+      "hatchlings80": {
+        "living_spiders": 19,
+        "peak_spiders": 66,
+        "eggs": 77,
+        "first_egg_turn": 39,
+        "mean_final_200_turns": 20.065
+      },
+      "hatchlings50": {
+        "living_spiders": 54,
+        "peak_spiders": 117,
+        "eggs": 132,
+        "first_egg_turn": 39,
+        "mean_final_200_turns": 51.865,
+        "hatchlings_verified_at_birth": 264
+      }
+    },
+    {
+      "seed": 761,
+      "hatchlings80": {
+        "living_spiders": 15,
+        "peak_spiders": 81,
+        "eggs": 87,
+        "first_egg_turn": 53,
+        "mean_final_200_turns": 33.71
+      },
+      "hatchlings50": {
+        "living_spiders": 56,
+        "peak_spiders": 91,
+        "eggs": 115,
+        "first_egg_turn": 53,
+        "mean_final_200_turns": 62.34,
+        "hatchlings_verified_at_birth": 230
+      }
+    },
+    {
+      "seed": 773,
+      "hatchlings80": {
+        "living_spiders": 1,
+        "peak_spiders": 2,
+        "eggs": 0,
+        "first_egg_turn": null,
+        "mean_final_200_turns": 1
+      },
+      "hatchlings50": {
+        "living_spiders": 1,
+        "peak_spiders": 2,
+        "eggs": 0,
+        "first_egg_turn": null,
+        "mean_final_200_turns": 1,
+        "hatchlings_verified_at_birth": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Ten matched seeds, fixed model, no retraining; later random-event consumption diverges after changed actions.",
+    "Accelerated adult-sized hatchlings and free reproduction are existing experimental mechanics; lower hunger grants every birth extra energy reserves.",
+    "One thousand turns cannot establish long-run equilibrium; live/default settings remain unchanged."
+  ],
+  "schema": "starting-hunger-10x1000-v1",
+  "code_checkpoint": "6eb383e",
+  "seeds": [
+    631,
+    647,
+    659,
+    673,
+    691,
+    709,
+    727,
+    743,
+    761,
+    773
+  ],
+  "turns_per_run": 1000,
+  "model_sha256": "a40bf7847429b5bde4665c69a73dc42803f46d5d84e356827e0fd9ab785ca4dd",
+  "artifact_directories": [
+    "large-prey-10x1000-20261128",
+    "founder-hunger50-10x1000-20261128",
+    "all-spider-hunger50-10x1000-20261128"
+  ],
+  "adoption": "Experiment only. Live/default founder and hatchling hunger remain 0.8. No activation grace period or model retraining."
+}

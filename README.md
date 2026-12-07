@@ -1,146 +1,152 @@
-# Driftmoor Spider Agent Experiments
+# Driftmoor creature-controller experiments (dJEPA)
 
-**Start with [the current controller design](DESIGN.md)** for the network,
-complete candidate-command list, goal/motor distinction, and code pointers.
+This project owns the learned spider controllers, encounter harnesses, training,
+experiments and live ecology viewer. Driftmoor supplies the world, geometry,
+movement, combat dice and map renderer through a separate compatible checkout.
+There is no video pipeline, V-JEPA dependency or LLM call in creature inference.
 
-Open this directory in VS Code. It contains the encounter environments,
-controllers, rule teachers, neural networks, training, diagnostics, and tests.
-Driftmoor supplies the game mechanics and authored world as an external
-dependency; you do not need to open a second VS Code project.
+Current reference, audited December 6, 2026:
 
-## Feeding-cycle experiment
+- [DESIGN.md](DESIGN.md): active lifecycle network, pursuit motor, observations,
+  goals, memory, engine boundary and what is still procedural.
+- [Experiment index](experiments/README.md): current runners and historical work.
+- [Population baselines](experiments/POPULATION_BASELINE.md): three matched
+  10 × 1,000-turn hunger experiments and their limits.
+- [Driftmoor integration plan](DRIFTMOOR_INTEGRATION.md): production boundaries,
+  missing dependencies, database migration and incremental acceptance criteria.
 
-The optional live mode adds hunger, wrapping, finite carcass consumption and
-mate-seeking exploration around the learned pursuit controller. See
-[body state and goals](DESIGN.md#body-state-goals-and-local-movement) for the
-constants, limitations and distinction between authored and learned behavior.
-Use `--feeding-cycle --spider-local-motion --replenish-prey` with `--spider-model`.
+## What currently runs
 
-## Code map
+The experimental learned viewer uses two networks per spider: a **152-input
+lifecycle encoder → GRU(64) → nine-goal head**, and a separate learned pursuit
+motor with 36 observations, GRU(48) and a scorer for 21-value motor candidates.
+Each creature has its own two memories and target bookkeeping; weights are
+shared and fixed during a run. The current local lifecycle checkpoint is
+`safe-recovery-model-v4/gru.pt` (feature schema **v3**, despite the v4 run name).
 
-| Location | Purpose |
-| --- | --- |
-| `spider_sim/dual_encounter.py` | Two-actor sensory fixture, demonstrations and neural rollouts |
-| `spider_sim/encounter_teacher.py` | Observation-only teachers, distinct retreat/flee behaviors |
-| `spider_sim/encounter_evaluation.py` | Matched encounter scoring and behavior-specific metrics |
-| `spider_sim/spider_experiment.py` | Scene adapter, observations, movement and combat execution |
-| `spider_sim/spider_controller.py` | Earlier observation-driven rules and candidate scoring |
-| `spider_sim/spider_learning.py` | Earlier scripted episodes and collection |
-| `spider_sim/spider_diagnostics.py`, `spider_v2.py` | Counterfactual diagnostics and two-step experiments |
-| `experiments/recurrent_agents.py` | Numeric encoder, GRU, output heads and checkpoint loading |
-| `experiments/run_recurrent_agents.py` | Training and evaluation |
-| `tests/`, `experiments/test_*.py` | Encounter and neural tests |
+The lifecycle network chooses hunt, approach meal, wrap, feed, seek mate,
+approach mate, court, defend or survive. Procedural motor controllers translate
+those goals into engine commands. Other residents are scripted: small creatures
+forage/flee; Shadowbeasts pursue sufficiently large perceived bodies. Rats and
+crickets are excluded from Shadowbeast prey choices; replacement beasts inherit
+that preference. Shadowbeast eating/metabolism is not implemented or planned in
+this checkpoint.
+
+The older `watch_level2` runner uses authored lifecycle goals unless explicitly
+configured otherwise. Choosing a neural pursuit checkpoint alone does **not**
+install the learned lifecycle selector. The banner and controller signature
+identify what a viewer actually loaded. Neither viewer is the normal Driftmoor
+player session; the neural controller is not yet integrated into that session.
 
 ## Setup
 
-Keep the experimental Driftmoor worktree at `../Driftmoor-spider-sim` on
-`codex/spider-world-model`. It contains the game-side sensing, body geometry,
-movement and combat mechanics. The normal `../Driftmoor` checkout stays separate.
+Run commands from this repository. The default engine dependency is the sibling
+`../Driftmoor-spider-sim` worktree, branch `codex/spider-world-model`. This is a
+Git worktree of Driftmoor, not another copy of this project's experiment code.
+The normal `../Driftmoor` main checkout is not yet a compatible replacement:
+it lacks the experimental sensing/body/web interfaces and has newer world-DB
+loading. Do not point these runners at it until the integration plan is applied.
 
-Use one Python environment with both sets of requirements:
-
-```bash
+```sh
 python3 -m pip install -r requirements.txt -r ../Driftmoor-spider-sim/requirements.txt
 python3 -m pytest -q tests experiments
 ```
 
-Test discovery and direct experiment imports use the sibling game worktree by
-default. Set `DRIFTMOOR_ROOT` to use another compatible game checkout. Command
-line runners retain their explicit `--driftmoor-root` option. A process uses
-one game checkout; changing it after game modules load requires a new process.
+Set `DRIFTMOOR_ROOT` before starting Python to select another compatible game
+checkout. Some older launchers also accept `--driftmoor-root`; the learned viewer
+uses the environment/default selection. One process loads one game checkout.
+VS Code's included settings expose both projects to reference resolution while
+keeping this repository as the workspace you edit.
 
-VS Code settings include the sibling game's modules for reference resolution
-and both test directories. Choose the Python interpreter with the dependencies
-installed. The Run and Debug panel includes baseline and neural-training
-launch configurations. Training outputs default to a temporary directory.
+## Watch the learned lifecycle model
 
-## Run
-
-```bash
-python3 experiments/run_cavern_baseline.py \
-  --driftmoor-root ../Driftmoor-spider-sim \
-  --mode encounters --seeds 5 --output /tmp/cavern-encounters.jsonl
-
-python3 -m experiments.run_recurrent_agents \
-  --driftmoor-root ../Driftmoor-spider-sim \
-  --output /tmp/driftmoor-recurrent-agents
-```
-
-See [neural agent training](experiments/RECURRENT_AGENTS.md) and the
-[earlier experiment instructions](experiments/README.md).
-Small measured reports are tracked in `experiments/results/`; generated
-datasets and trained checkpoints belong outside Git.
-
-The networks currently imitate private-observation rule teachers and learn
-memory and next-observation predictions. They are an experimental baseline,
-not the production spider controller or a complete JEPA planner. No images,
-LLMs, model downloads, or V-JEPA integration are required.
-
-## Refactor boundary
-
-The six experimental modules and five encounter test files formerly under
-Driftmoor's `engine/` and `tests/` now live here. Use `spider_sim.*` imports.
-Driftmoor retains generic sensing, body geometry and combat extensions and their
-tests. Both repositories' experimental branches must be updated together.
-Existing checkpoints and result formats are unchanged.
-
-Refactor verification: 67 tests pass here and 43 generic body/senses tests pass
-in Driftmoor. All 32 saved test demonstrations and all 16 trained-GRU rollout
-totals match the pre-refactor artifacts exactly. Baseline, v1 training, neural
-training, diagnostics, and v2 evaluation entry points were smoke-tested.
-
-## Improved teacher experiment
-
-See [teacher evaluation](experiments/TEACHER_EXPERIMENT.md) for the new reach/facing teacher, matched MLP/GRU comparisons, results, and review guide.
-
-## Retreat and flee
-
-The current teacher distinguishes maintaining focus while backing away from turning away to flee. See [behavior, training, and results](experiments/RETREAT_AND_FLEE.md). The network still has eight motor outputs. All current changes remain uncommitted pending review.
-
-## Corrected turn-and-move timing
-
-Retreat and flee now turn and move in one actor slot. See [current action semantics, results, and 5e considerations](experiments/TURN_AND_MOVE.md). Earlier turn-slot survival reports are historical.
-
-## 5e withdrawal and blocked flight
-
-The current experiment adds Disengage, Dash, opportunity reactions, a corrected round clock, and a cornered-spider counterattack. See [current mechanics and measured results](experiments/WITHDRAWAL_5E.md). These follow-up changes are pending review.
-
-The optional [JEPA-like planner](experiments/JEPA_PLANNING.md) evaluates all eight actions with learned one-step forecasts and health-sensitive costs. Initial comparison results and limitations are recorded there.
-
-Planner goals also receive private neurochemical condition snapshots; combat updates use Driftmoor’s numeric rules without LLM calls. See the planning notes for active mappings and evaluation limits.
-
-The [controlled JEPA audit](experiments/JEPA_AUDIT.md) isolates forecast-ranking failures from incomplete encounter objectives.
-
-The [combat experience learning loop](experiments/COMBAT_LEARNING.md) fine-tunes predictor checkpoints from batches of exploratory encounters, retains terminal experiences, and compares learned models with an untrained HP-change control.
-
-The [dJEPA focused curriculum experiment](experiments/CURRICULUM_LEARNING.md) mixes engine-generated close combat, elevation, boundary, and occlusion experiences with ordinary encounters, then separately measures forecasting, action ranking, and behavior.
-
-The [encoder/GRU capacity experiment](experiments/CAPACITY_LEARNING.md) compares predictor-only training, unfrozen representation learning, and a function-preserving deeper encoder on matched data and evaluation seeds.
-
-The [engine-outcome cost control](experiments/ENGINE_COST_CONTROL.md) tests the existing costs in closed-loop encounters using offline simulation forks, separating learned forecast failures from pursuit/objective limitations.
-
-The [approach motor experiment](experiments/APPROACH_CONTROL.md) restores pursuit in controlled engine-outcome tests by stopping advance near estimated reach, with costs and one-step horizon unchanged.
-
-The [short-approach learning experiment](experiments/APPROACH_LEARNING.md) uses separately versioned experience to teach the predictor the new motor action, then checks actual learned-controller bites and controlled pursuit.
-
-The [healthy-spider aggression sweep](experiments/AGGRESSION_CONTROL.md) tests bolder injury/reward settings while preserving wounded caution; the default stays neutral because general bite legality remains unreliable.
-
-The [accurate input experiment](experiments/ACCURATE_INPUTS.md) defines a separate 57-number private body/bite contract and tests bite-admission learning against the original coarse measurements.
-
-The [bite-advice experiment](experiments/BITE_ADVICE.md) tests that geometry classifier as a soft input to encounter decisions, with movement, damage forecasts and costs held fixed.
-
-The [Level-2 ecology and live viewer](experiments/LEVEL2_ECOLOGY.md) run the
-Freight Quarter's actual scene with small prey, functional webs and explicit
-scripted goal baselines. Watch and step it through the existing Driftmoor web map:
+Checkpoints are deliberately outside Git. On the development machine the
+artifact root is `~/Documents/ChatGPT/White Fang/experiments`. Set these paths to
+existing compatible weights; there is no automatic model download.
 
 ```sh
-python3 -m experiments.watch_level2 --output /tmp/driftmoor-level2-watch-1 --port 8081
+export DRIFTMOOR_ROOT="$HOME/Python/Driftmoor-spider-sim"
+export ARTIFACT_ROOT="$HOME/Documents/ChatGPT/White Fang/experiments"
+export PURSUIT_WEIGHTS="$ARTIFACT_ROOT/pursuit-imitation-v1/spider.pt"
+python3 -m experiments.watch_learned_lifecycle \
+  --output /tmp/driftmoor-learned-new-run \
+  --model "$ARTIFACT_ROOT/safe-recovery-model-v4/gru.pt" \
+  --pursuit "$PURSUIT_WEIGHTS" --seed 631 --rounds 1000 --interval 1 --port 8082
 ```
 
-The [three-species dJEPA experiment](experiments/ECOLOGY_DJEPA.md) adds separate rat, spider and Shadowbeast networks with private multi-contact observations and individual memory. The first trained models are experimental and do not replace the scripted baseline.
+Use a new output directory. Open <http://localhost:8082/?view=spiders>:
 
-The [balanced ecology curriculum and rat clearance experiment](experiments/ECOLOGY_CURRICULUM.md) improve attack training and test each species against fixed scripted opponents. The rat’s action-relative clearance input improves its isolated navigation, but the joint learned encounter remains experimental.
+- **Run / resume** continues the current encounter; **One round** advances once.
+- **Restart with new seed** archives the episode and begins a fresh paused one.
+- The status line displays the seed and current checkpoint.
+- `--resume` restores a saved episode with the same seed and controller signature;
+  it refuses divergent replay. Older histories may require their recorded code
+  revision as well as their original weights.
+- `--next-model PATH` queues compatible weights for the next Restart while
+  retaining the current encounter's original weights and memories.
 
-The [single-prey pursuit benchmark](experiments/SINGLE_PREY_PURSUIT.md) isolates one learned spider against scripted prey. Neither focused model meets the scripted baseline; independent catch counts, unreachable attacks and loop failures are retained without promoting a checkpoint.
+For an authored baseline viewer, use
+`python3 -m experiments.watch_level2 --output /tmp/driftmoor-scripted-new-run --port 8081`.
+This minimal command is the ordinary scripted ecology, not a matched paired
+lifecycle control; see [LEVEL2_ECOLOGY.md](experiments/LEVEL2_ECOLOGY.md) and
+[LIFECYCLE.md](experiments/LIFECYCLE.md) for the extra lifecycle flags.
+Ports are conventions, not persistent services; launching these commands starts
+local servers. A repository checkout does not itself start a viewer.
 
-The [motor-parity and pursuit-prior experiments](experiments/PURSUIT_MOTOR_PARITY.md) identify a motor-interface confound and train an imitation actor that matches scripted catches on stationary and ordinary fleeing prey in the focused test, while still trailing on cautious prey. It is a policy prior, not improved JEPA cost reasoning.
+## Batch runs, training and saved evidence
+
+[LEARNED_LIFECYCLE.md](experiments/LEARNED_LIFECYCLE.md) records dataset splits,
+corrective imitation, fine-tuning and matched evaluation commands.
+`experiments.evaluate_learned_lifecycle` runs the teacher **and** each supplied
+model on each seed; one model with ten seeds therefore launches twenty trials.
+The November hunger sweeps instead ran only the fixed learned controller.
+Their exact standalone drivers and artifact locations are documented in
+[POPULATION_BASELINE.md](experiments/POPULATION_BASELINE.md).
+
+Keep generated datasets, model weights and full histories outside Git. Small
+reports belong in `experiments/results/`. The original video-based prototype
+was removed; old historical checkpoints need not be downloaded to use current
+compatible local weights.
+
+## Current ecology decisions and limits
+
+The learned viewer uses six-second rounds, hunger +1 percentage point per round,
+80% initial hunger for founders and hatchlings, finite food, wrapping, feeding,
+food-supported recovery, mating and accelerated hatching. The 50% hunger variants
+were batch interventions; **they have not changed live/default rules**. See
+[LIFECYCLE.md](experiments/LIFECYCLE.md) for ordinary-run defaults versus the
+learned viewer's recovery/30% mating-cutoff profile.
+
+Eight of ten founding pairs established populations in the 50%-founder trials.
+Early losses to Shadowbeasts are accepted ecological outcomes; no initial grace
+period or guaranteed reproduction was added. Controllers can still make poor
+post-combat food choices. Population survival alone does not establish neural
+world-model accuracy or production readiness.
+
+This is JEPA-inspired work: private perception, recurrent state, shallow goal
+hierarchy and separately studied outcome predictors. The current live goal
+head imitates demonstrations; it does not use an operational world-model/cost
+planner, beam search, online learning or a learned configurator. The next research
+step is to improve and validate the existing offline action-conditioned
+prediction work before letting forecasts influence decisions.
+
+## Code map
+
+| Location | Responsibility |
+|---|---|
+| `spider_sim/lifecycle_model.py`, `learned_lifecycle.py` | Lifecycle features, network, inference and motor execution |
+| `spider_sim/pursuit.py`, `locomotion.py`, `meal_target.py` | Learned pursuit, local detours and shared meal selection |
+| `spider_sim/ecology.py`, `lifecycle.py`, `feeding.py` | Experiment world adapter, resources/births and authored teacher |
+| `experiments/watch_learned_lifecycle.py`, `watch_level2.py` | Learned and authored live viewers |
+| `experiments/collect_*`, `train_lifecycle_model.py` | Private experience recording, corrections and offline training |
+| `experiments/train_lifecycle_predictor.py` | Separate frozen-representation predictor experiment |
+| `spider_sim/runtime.py` | External Driftmoor checkout selection |
+| `tests/`, `experiments/test_*.py` | Engine-adapter, controller, model and viewer regression checks |
+
+## Last validation
+
+December 6, 2026: all 300 project regression tests passed against the compatible
+experimental engine worktree. Documentation links, learned-viewer CLI arguments,
+checkpoint loading, feature lengths (99/145/152) and both network parameter
+counts were checked. This does not certify compatibility with current Driftmoor
+main; its production integration gates are listed separately.
