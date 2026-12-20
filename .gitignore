@@ -1,4 +1,4 @@
-# Keep generated checkpoints local except for the verified November baseline.
+# Keep generated checkpoints local except for the verified November baseline and RL-1 release.
 /models/*
 !/models/original-v4/
 /models/original-v4/*
@@ -20,3 +20,9 @@ venv/
 
 # macOS metadata
 .DS_Store
+
+!/models/rl1/
+/models/rl1/*
+!/models/rl1/gru.pt
+!/models/rl1/training.pt
+!/models/rl1/SHA256SUMS

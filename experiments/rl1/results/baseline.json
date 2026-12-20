@@ -1,0 +1,25 @@
+{
+  "model_sha256": "a40bf7847429b5bde4665c69a73dc42803f46d5d84e356827e0fd9ab785ca4dd",
+  "pursuit_sha256": "6532baef7b99c64705347a490f9088c86e392b988af1c2d99c5960476a06b631",
+  "rules": {
+    "hunger_per_round": 0.01,
+    "healing_hp_per_round": 1,
+    "healing_hunger_limit": 0.1,
+    "mate_seek_below": 0.1,
+    "mate_cutoff": 0.3,
+    "mating_damage_interrupt": true
+  },
+  "seeds": [
+    631,
+    647,
+    659,
+    673,
+    691,
+    709,
+    727,
+    743,
+    761,
+    773
+  ],
+  "turns": 1000
+}

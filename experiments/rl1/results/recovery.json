@@ -1,0 +1,47 @@
+{
+  "schema": "safe-recovery-v4",
+  "seeds": [
+    503,
+    521,
+    541,
+    557
+  ],
+  "models": {
+    "teacher": {
+      "cases": 192,
+      "safe_cases": 144,
+      "safe_cases_fed": 132,
+      "safe_initial_food_choice": 144,
+      "safe_critical_waits": 0,
+      "safe_alive": 132,
+      "threat_cases": 48,
+      "threat_initial_retreat": 48,
+      "seconds": 3.599589791847393,
+      "sha256": null
+    },
+    "v4": {
+      "cases": 192,
+      "safe_cases": 144,
+      "safe_cases_fed": 132,
+      "safe_initial_food_choice": 144,
+      "safe_critical_waits": 0,
+      "safe_alive": 132,
+      "threat_cases": 48,
+      "threat_initial_retreat": 48,
+      "seconds": 3.8118280831258744,
+      "sha256": "a40bf7847429b5bde4665c69a73dc42803f46d5d84e356827e0fd9ab785ca4dd"
+    },
+    "rl1": {
+      "cases": 192,
+      "safe_cases": 144,
+      "safe_cases_fed": 132,
+      "safe_initial_food_choice": 144,
+      "safe_critical_waits": 0,
+      "safe_alive": 132,
+      "threat_cases": 48,
+      "threat_initial_retreat": 48,
+      "seconds": 3.8507510419003665,
+      "sha256": "383ef12a0171bf5cd970d592386fa6734efa471534e66767bedc36da4002b116"
+    }
+  }
+}
