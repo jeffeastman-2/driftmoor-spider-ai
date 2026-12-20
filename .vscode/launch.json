@@ -9,7 +9,7 @@
       "cwd": "${workspaceFolder}",
       "args": [
         "--driftmoor-root",
-        "${workspaceFolder}/../Driftmoor-spider-sim",
+        "${workspaceFolder}/../Driftmoor",
         "--output",
         "/tmp/cavern-baseline.jsonl"
       ]
@@ -22,7 +22,7 @@
       "cwd": "${workspaceFolder}",
       "args": [
         "--driftmoor-root",
-        "${workspaceFolder}/../Driftmoor-spider-sim",
+        "${workspaceFolder}/../Driftmoor",
         "--output",
         "/tmp/driftmoor-recurrent-agents"
       ]

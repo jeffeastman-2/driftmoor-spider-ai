@@ -13,10 +13,13 @@ def game_root(root=None):
     global _root
     if root is None and _root is not None:
         return _root
-    selected = Path(root or os.environ.get("DRIFTMOOR_ROOT", PROJECT_ROOT.parent / "Driftmoor-spider-sim")).expanduser().resolve()
+    default = PROJECT_ROOT.parent / "Driftmoor"
+    if not default.exists():
+        default = PROJECT_ROOT.parent / "Driftmoor-spider-sim"
+    selected = Path(root or os.environ.get("DRIFTMOOR_ROOT", default)).expanduser().resolve()
     required = ("engine/md_loader.py", "engine/sensory.py", "models/body_geometry.py", "scenes/echoing_caverns.md")
     if not all((selected / name).is_file() for name in required):
-        raise ValueError(f"{selected} is not the experimental Driftmoor worktree; set DRIFTMOOR_ROOT or --driftmoor-root")
+        raise ValueError(f"{selected} is not a compatible Driftmoor checkout; set DRIFTMOOR_ROOT or --driftmoor-root")
     if _root is not None and selected != _root and "engine.md_loader" in sys.modules:
         raise RuntimeError("Game modules already loaded; choose a checkout in a fresh process")
     _root = selected

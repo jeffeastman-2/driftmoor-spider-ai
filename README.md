@@ -40,15 +40,13 @@ player session; the neural controller is not yet integrated into that session.
 
 ## Setup
 
-Run commands from this repository. The default engine dependency is the sibling
-`../Driftmoor-spider-sim` worktree, branch `codex/spider-world-model`. This is a
-Git worktree of Driftmoor, not another copy of this project's experiment code.
-The normal `../Driftmoor` main checkout is not yet a compatible replacement:
-it lacks the experimental sensing/body/web interfaces and has newer world-DB
-loading. Do not point these runners at it until the integration plan is applied.
+Run commands from this repository. The simulator and VS Code use the sibling
+`../Driftmoor` checkout so gameplay and research share authored body dimensions.
+The simulator falls back to `../Driftmoor-spider-sim` when the sibling Driftmoor
+directory is absent. For historical runs, select the original engine explicitly.
 
 ```sh
-python3 -m pip install -r requirements.txt -r ../Driftmoor-spider-sim/requirements.txt
+python3 -m pip install -r requirements.txt -r ../Driftmoor/requirements.txt
 python3 -m pytest -q tests experiments
 ```
 
@@ -65,7 +63,7 @@ artifact root is `~/Documents/ChatGPT/White Fang/experiments`. Set these paths t
 existing compatible weights; there is no automatic model download.
 
 ```sh
-export DRIFTMOOR_ROOT="$HOME/Python/Driftmoor-spider-sim"
+export DRIFTMOOR_ROOT="$HOME/Python/Driftmoor"
 export ARTIFACT_ROOT="$HOME/Documents/ChatGPT/White Fang/experiments"
 export PURSUIT_WEIGHTS="$ARTIFACT_ROOT/pursuit-imitation-v1/spider.pt"
 python3 -m experiments.watch_learned_lifecycle \
