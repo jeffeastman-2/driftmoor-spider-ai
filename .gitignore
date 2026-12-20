@@ -1,5 +1,11 @@
-# Generated model checkpoints (keep weights outside Git)
-/models/
+# Keep generated checkpoints local except for the verified November baseline.
+/models/*
+!/models/original-v4/
+/models/original-v4/*
+!/models/original-v4/gru.pt
+!/models/original-v4/spider.pt
+!/models/original-v4/SHA256SUMS
+!/models/original-v4/README.md
 
 # Python-generated files
 __pycache__/
