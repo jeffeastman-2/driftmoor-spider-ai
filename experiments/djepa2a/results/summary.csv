@@ -1,0 +1,4 @@
+group,established,living,eggs,hatches,deaths,starvation,feeds,actions,touching,web_only,built,repairs,rejected,destroyed,live_sheets,median_living,touching_pct,feeds_per_100
+A,8,285,695,690,1115,1100,24423,288883,288883,282047,0,0,0,0,30,31.5,100.0,8.454
+B,8,364,713,699,1054,1043,25010,293486,739,0,0,0,0,28,2,41.5,0.252,8.522
+C,9,390,746,734,1098,1085,27236,318519,26908,0,503,0,0,180,353,42.5,8.448,8.551

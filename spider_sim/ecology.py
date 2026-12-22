@@ -26,6 +26,14 @@ OBSERVATION_SCHEMA = "ecology-private-contacts-v1"
 
 
 class EcologyEncounter:
+    # Leave the historical lifecycle profile intact when replacing zone sensing.
+    physical_silk = False
+    silk_teacher = None
+
+    @property
+    def implicit_webs(self):
+        return getattr(self, "zone_webs", False) and not self.physical_silk
+
     def __init__(self, seed=0, scene=SCENE,*,replenish_prey=False,feeding_cycle=False,random_prey=False,spider_pair=False,lifecycle=False):
         if lifecycle and not spider_pair:raise ValueError("Lifecycle requires paired feeding spiders")
         self.lifecycle=lifecycle
@@ -136,7 +144,7 @@ class EcologyEncounter:
                                   heights=self.heights,items=self.config.items,
                                   body_heights={cid:b.height for cid,b in self.bodies.items()})
         own = floor_relative_position(self.geometry,self.positions[actor],self.heights[actor])
-        if actor in self.spiders and getattr(self,'zone_webs',False):
+        if actor in self.spiders and self.implicit_webs:
             # Implicit silk carries coarse contact cues within this zone only.
             existing={e['track_id'] for e in sensed['contacts'] if e['modality']=='web'}
             for cid in sorted(self.active):
@@ -180,7 +188,7 @@ class EcologyEncounter:
                          "integrity":float(item.state["web_hp"])/float(item.state["web_max_hp"])})
         body = self.bodies[actor]
         from engine.webs import _touching
-        touching_web=(actor in self.spiders and getattr(self,'zone_webs',False)) or any(_touching(own,item,body.height) for item in live_webs(self.config.items).values())
+        touching_web=(actor in self.spiders and self.implicit_webs) or any(_touching(own,item,body.height) for item in live_webs(self.config.items).values())
         food=[]
         if self.feeding_cycle and actor in self.spiders:
             from spider_sim.feeding import WRAP_TURNS
@@ -205,7 +213,8 @@ class EcologyEncounter:
         if actor not in self.active or self.config.characters[actor].character.current_hp<=0:
             raise ValueError("Inactive or defeated actor")
         action = command.get("action")
-        if action not in ("wait","move","attack","repair_web","damage_web","wrap","feed","court","vibrate_web"):
+        spinning = action == "spin_web" and self.physical_silk and actor in self.spiders
+        if not spinning and action not in ("wait","move","attack","repair_web","damage_web","wrap","feed","court","vibrate_web"):
             raise ValueError("Unknown ecology motor action")
         if action!='court':
             for pair in list(self.courtship):
@@ -215,7 +224,21 @@ class EcologyEncounter:
         character = self.config.characters[actor].character
         origin = self.positions[actor]
         result = {"action":action,"status":"waited","admitted":False,"damage":0,"distance_ft":0.}
-        if action == "move":
+        if spinning:
+            from engine.webs import spin_web
+            condition = self.config.characters[actor].condition
+            condition.extensions["hunger"] = self.hunger[actor]
+            count = len(self.config.items)
+            try:
+                sheet = spin_web(actor, character, origin, command.get("direction"),
+                                 self.geometry, self.config.items, condition, height=self.heights[actor])
+            except ValueError as error:
+                result.update(status="spin_rejected", reason=str(error))
+            else:
+                self.hunger[actor] = condition.extensions["hunger"]
+                result.update(status="spun" if len(self.config.items) > count else "reinforced",
+                              admitted=True, web_hp=float(sheet.state["web_hp"]))
+        elif action == "move":
             heading = float(command["heading_deg"]);distance = float(command.get("distance_ft",10))
             if not math.isfinite(heading) or not math.isfinite(distance) or distance<0:
                 raise ValueError("Movement must be finite and nonnegative")
@@ -244,6 +267,14 @@ class EcologyEncounter:
                 self.positions[actor] = (target[0],target[1],zone)
             result["distance_ft"] = math.dist(origin[:2],self.positions[actor][:2])
             result["status"] = "moved" if result["distance_ft"]>1e-8 else "blocked"
+            if self.physical_silk and result["status"] == "moved":
+                from engine.webs import trample_webs
+                losses = trample_webs(self.config.characters[actor], origin, self.positions[actor],
+                                      self.geometry, self.config.items, height=self.heights[actor])
+                if losses:
+                    result["silk_damage"] = sum(losses.values())
+                    result["silk_destroyed"] = sum(float(self.config.items[k].state["web_hp"]) == 0
+                                                   for k in losses)
             if keep_facing or face_track:
                 turn_reason=None
                 # Aim only using an already visible measurement and actual own
@@ -474,7 +505,12 @@ def ecology_round(world,policies,turn):
             from spider_sim.djepa_ecology import senses
             obs=senses(world,cid)
         else:obs=world.observation_for(cid)
-        command=policy.choose(obs)
+        command = None
+        teacher = getattr(world, "silk_teacher", None)
+        if teacher is not None and cid in world.spiders:
+            command = teacher(world, cid, obs, turn)
+        if command is None:
+            command = policy.choose(obs)
         result=world.act(cid,command)
         records.append({"round":turn,"actor":cid,"observation":obs,"goal":getattr(policy,"goal","forage"),
                         "command":command,"result":result,
@@ -502,6 +538,9 @@ def ecology_round(world,policies,turn):
                 observer=next((r for r in records if r['actor'] in world.spiders),None)
                 if observer is not None:observer.setdefault('lifecycle_events',[]).append(event)
             else:row.setdefault('lifecycle_events',[]).append(event)
+    if getattr(world, "physical_silk", False):
+        from engine.webs import decay_webs
+        decay_webs(world.config.items, 6 / 60)
     world.elapsed_seconds+=6
     return records
 
