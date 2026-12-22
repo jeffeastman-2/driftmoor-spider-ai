@@ -32,6 +32,10 @@ def trial(group, seed, turns, folder):
     cache_static_geometry(w.geometry)
     w.physical_silk = group != "A"
     w.silk_teacher = SilkTeacher() if group == "C" else None
+    connected = group not in ("A", "B", "C")
+    if connected:
+        from experiments.djepa2b.strategies import ConnectedTeacher
+        w.silk_teacher = ConnectedTeacher(group)
     assert sorted(w.hunger.values()) == [.8, .8]
     stats = Counter()
     first = None
@@ -42,6 +46,8 @@ def trial(group, seed, turns, folder):
         assert w.zone_webs and w.hunger_per_round == .01
         before = set(w.spiders) & w.active
         records = ecology_round(w, run.policies, t)
+        if connected:
+            stats["steps"] += sum(bool(r["command"].get("silk_route")) for r in records)
         for event in w.lifecycle_events:
             stats[event["event"]] += 1
             if event["event"] == "egg_sac_laid" and first is None:
@@ -75,14 +81,19 @@ def trial(group, seed, turns, folder):
                actions=stats["actions"], touching=stats["touch"], web_only=stats["web_only"],
                built=stats["spun"], repairs=stats["reinforced"], rejected=stats["spin_rejected"],
                destroyed=stats["destroyed"], damage=round(stats["damage"], 5), live_sheets=live)
+    if connected:
+        metrics = w.silk_teacher.stats
+        assert stats["steps"] == metrics["moves"]
+        row.update(starts=metrics["starts"], completed=metrics["finished"], moves=metrics["moves"],
+                   long_starts=metrics["long_starts"])
     (out / "summary.json").write_text(json.dumps(dict(row, population=population, spins=builds)))
     return row
 
 
-def main():
+def main(groups="ABC", default_out=HERE/"runs"):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--workers", type=int, default=10)
-    p.add_argument("--out", type=Path, default=HERE/"runs")
+    p.add_argument("--out", type=Path, default=default_out)
     args = p.parse_args()
     folder = args.out.resolve()
     folder.mkdir(parents=True, exist_ok=False)
@@ -95,11 +106,11 @@ def main():
         if digest(path) != expected[path.name]:
             raise ValueError(f"Checksum mismatch for {path}")
     manifest = dict(engine=subprocess.check_output(["git","-C",engine,"rev-parse","HEAD"], text=True).strip(),
-                    seeds=SEEDS, turns=1000, model=digest(MODEL), pursuit=digest(MOTOR))
+                    groups=list(groups), seeds=SEEDS, turns=1000, model=digest(MODEL), pursuit=digest(MOTOR))
     (folder/"manifest.json").write_text(json.dumps(manifest, indent=2)+"\n")
     rows = []
     with ProcessPoolExecutor(args.workers) as pool:
-        jobs = [pool.submit(trial, group, seed, 1000, folder) for seed in SEEDS for group in "ABC"]
+        jobs = [pool.submit(trial, group, seed, 1000, folder) for seed in SEEDS for group in groups]
         for job in as_completed(jobs):
             row = job.result()
             rows.append(row)

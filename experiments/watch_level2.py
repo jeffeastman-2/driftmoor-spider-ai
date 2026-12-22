@@ -73,6 +73,11 @@ def explanation(row,names=None,tracks=None):
     births=' '.join(f"{names.get(b['actor'],b['actor'])} spawned, replacing {names.get(b['replaces'],b['replaces'])}." for b in row.get('births',[]))
     activated=' '.join(f"{names.get(a['actor'],a['actor'])} became active ({a['reason']})." for a in result.get('activations',[]))
     activated=' '.join(part for part in (activated,births) if part)
+    if command.get("silk_route"):
+        return f"{names.get(row['actor'], row['actor'])} · moving to spin silk · {result['distance_ft']:.1f} ft."
+    if command["action"] == "spin_web":
+        who = names.get(row["actor"], row["actor"])
+        return f"{who} · silk {command['direction']} · {result['status']} · hunger before {obs['self']['hunger']:.0%}."
     goal=row['goal']
     if row.get('controller_kind')=='pursuit':
         plan=row['plan'];target=plan.get('goal_track')
@@ -335,7 +340,7 @@ class LiveRun:
         # Observer map: all placed residents are visible to the researcher, not to policies.
         render_turn_slider_html(world.config.geometry_path,temp,snapshot_dir=self.output,
             title='Level-2 ecology · observer map · '+self.mode,live_refresh_secs=2,
-            show_web_overlays=not (self.spider_pair and self.zone_web_schedule[-1]['enabled']),
+            show_web_overlays=world.physical_silk or not (self.spider_pair and self.zone_web_schedule[-1]['enabled']),
             show_item_labels=not (self.spider_pair and self.zone_web_schedule[-1]['enabled']),
             start_characters=set(self.visible_positions()),item_details=world.config.items,
             start_positions={cid:p[:2] for cid,p in world.positions.items() if cid in self.visible_positions()},scene_geometry=world.geometry,
