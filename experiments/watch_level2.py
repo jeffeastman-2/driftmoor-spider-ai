@@ -56,6 +56,9 @@ def life_explanation(events,names):
         if kind=='nutrition_recovery':text.append(f"{actor} recovered {event['healed_hp']} HP with nutritional support.")
         elif kind=='egg_sac_laid':text.append(f"{actor} produced an egg sac; it will hatch in two rounds.")
         elif kind=='egg_sac_hatched':text.append('An egg sac hatched into '+ ' and '.join(names.get(c,c) for c in event['children'])+'; both are hungry.')
+        elif kind=="courier_arrived":text.append(f"{actor} enters from {event['origin']} bound for {event['destination']}.")
+        elif kind=="courier_delivered":text.append(f"{actor} delivered the message at {event['destination']} and left.")
+        elif kind=="courier_killed":text.append(f"{actor} died en route to {event['destination']}.")
         elif kind=='shadowbeast_replaced':text.append(f"{actor} appeared elsewhere after a Shadowbeast died.")
         elif kind=='starvation_damage':text.append(f"{actor} lost {event['damage_hp']} HP to starvation.")
         elif kind=='starvation_death':text.append(f"{actor} died of starvation.")
@@ -73,6 +76,11 @@ def explanation(row,names=None,tracks=None):
     births=' '.join(f"{names.get(b['actor'],b['actor'])} spawned, replacing {names.get(b['replaces'],b['replaces'])}." for b in row.get('births',[]))
     activated=' '.join(f"{names.get(a['actor'],a['actor'])} became active ({a['reason']})." for a in result.get('activations',[]))
     activated=' '.join(part for part in (activated,births) if part)
+    if result.get("status") in {"entangled", "struggling", "escaped", "broke_free"}:
+        who = names.get(row["actor"], row["actor"])
+        return f"{who} · {result['status'].replace('_', ' ')} · moved {result['distance_ft']:.2f} ft."
+    if command.get("courier"):
+        return f"{names.get(row['actor'], row['actor'])} · carrying a message · moved {result['distance_ft']:.1f} ft."
     if command.get("silk_route"):
         return f"{names.get(row['actor'], row['actor'])} · moving to spin silk · {result['distance_ft']:.1f} ft."
     if command["action"] == "spin_web":
@@ -121,6 +129,8 @@ def explanation(row,names=None,tracks=None):
             'maintain_web':'No feeding contact takes priority; inspect or repair damaged local silk.',
             'rest':'No urgent sensed target or local repair; remain still.',
             'forage':'Wander, or move away from a visibly larger creature.'}[goal]
+    if command.get("foraging_route"):
+        reason = "Following a route between the feeding patch and home."
     text=(f"[Scripted baseline] {names.get(row['actor'],row['actor'].replace('_',' ').title())}: goal {goal}; own health {own:.0%}. "
           f"Sensed {len(visual)} visual and {len(silk)} silk contacts. {reason} "
           f"Chose {command['action']}.")
@@ -285,6 +295,8 @@ class LiveRun:
 
     def visible_positions(self):
         hidden=getattr(self.world,'retired_carcasses',set())
+        if getattr(self.world, 'messengers', None):
+            hidden = hidden | self.world.messengers.departed
         return {cid:{'x':p[0],'y':p[1],'zone':p[2]} for cid,p in self.world.positions.items() if cid not in hidden}
 
     def set_hunger_rate(self,turn):

@@ -22,7 +22,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def trial(group, seed, turns, folder):
+def trial(group, seed, turns, folder, treatment_factory=None, messenger_interval=None):
     from experiments.rl1.cavern import LearnedLiveRun, cache_static_geometry, ecology_round, torch
     from engine.webs import live_webs
     torch.set_num_threads(1)
@@ -32,11 +32,22 @@ def trial(group, seed, turns, folder):
     cache_static_geometry(w.geometry)
     w.physical_silk = group != "A"
     w.silk_teacher = SilkTeacher() if group == "C" else None
-    connected = group not in ("A", "B", "C")
+    if treatment_factory:
+        w.treatment = treatment_factory(group, seed)
+        w.physical_silk = True
+        w.silk_teacher = SilkTeacher() if w.treatment.building else None
+    from spider_sim.feeding import INITIAL_HUNGER
+    starting_hunger = INITIAL_HUNGER
+    if messenger_interval:
+        from spider_sim.messengers import MessengerSchedule, FOUNDER_HUNGER
+        starting_hunger = FOUNDER_HUNGER
+        w.messengers = MessengerSchedule(w, run.policies, messenger_interval)
+        run.publish([])
+    connected = not treatment_factory and group not in ("A", "B", "C")
     if connected:
         from experiments.djepa2b.strategies import ConnectedTeacher
         w.silk_teacher = ConnectedTeacher(group)
-    assert sorted(w.hunger.values()) == [.8, .8]
+    assert sorted(w.hunger.values()) == [starting_hunger] * 2
     stats = Counter()
     first = None
     population = []
@@ -49,6 +60,13 @@ def trial(group, seed, turns, folder):
         if connected:
             stats["steps"] += sum(bool(r["command"].get("silk_route")) for r in records)
         for event in w.lifecycle_events:
+            if event["event"] == "egg_sac_hatched":
+                count = len(event["children"])
+                stats["born"] += count
+                if turns-t-1 >= 100:
+                    stats["eligible"] += count
+            if event["event"] == "juvenile_death":
+                stats["juvenile_starved"] += any(e["event"] == "starvation_death" and e["actor"] == event["actor"] for e in w.lifecycle_events)
             stats[event["event"]] += 1
             if event["event"] == "egg_sac_laid" and first is None:
                 first = t + 1
@@ -60,6 +78,7 @@ def trial(group, seed, turns, folder):
             stats["destroyed"] += result.get("silk_destroyed", 0)
             if r["actor"] not in before:
                 continue
+            stats["consumed"] += result.get("consumed", 0)
             stats["actions"] += 1
             stats[result["status"]] += 1
             obs = r["observation"]
@@ -72,7 +91,7 @@ def trial(group, seed, turns, folder):
         if (t+1) % 100 == 0:
             (out / "progress").write_text(str(t+1))
     living = population[-1]
-    assert living == 2 + 2*stats["egg_sac_hatched"] - stats["deaths"]
+    assert living == 2 + stats["born"] - stats["deaths"]
     assert w.elapsed_seconds == turns * 6
     live = len(live_webs(w.config.items))
     row = dict(group=group, seed=seed, turns=turns, established=int(living>2), living=living,
@@ -86,11 +105,17 @@ def trial(group, seed, turns, folder):
         assert stats["steps"] == metrics["moves"]
         row.update(starts=metrics["starts"], completed=metrics["finished"], moves=metrics["moves"],
                    long_starts=metrics["long_starts"])
+    if w.treatment:
+        row.update(w.treatment.metrics(), mean_last_200=sum(population[-200:])/len(population[-200:]))
+    if hasattr(w.treatment, "report"):
+        row.update(w.treatment.report(w, stats))
+    if w.messengers:
+        row.update(w.messengers.metrics())
     (out / "summary.json").write_text(json.dumps(dict(row, population=population, spins=builds)))
     return row
 
 
-def main(groups="ABC", default_out=HERE/"runs"):
+def main(groups="ABC", default_out=HERE/"runs", treatment_factory=None, settings=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--workers", type=int, default=10)
     p.add_argument("--out", type=Path, default=default_out)
@@ -107,10 +132,13 @@ def main(groups="ABC", default_out=HERE/"runs"):
             raise ValueError(f"Checksum mismatch for {path}")
     manifest = dict(engine=subprocess.check_output(["git","-C",engine,"rev-parse","HEAD"], text=True).strip(),
                     groups=list(groups), seeds=SEEDS, turns=1000, model=digest(MODEL), pursuit=digest(MOTOR))
+    if settings:
+        manifest["treatments"] = settings
     (folder/"manifest.json").write_text(json.dumps(manifest, indent=2)+"\n")
+    interval = (settings or {}).get("messenger_rounds")
     rows = []
     with ProcessPoolExecutor(args.workers) as pool:
-        jobs = [pool.submit(trial, group, seed, 1000, folder) for seed in SEEDS for group in groups]
+        jobs = [pool.submit(trial, group, seed, 1000, folder, treatment_factory, interval) for seed in SEEDS for group in groups]
         for job in as_completed(jobs):
             row = job.result()
             rows.append(row)

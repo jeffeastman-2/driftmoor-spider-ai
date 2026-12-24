@@ -1,0 +1,52 @@
+{
+  "engine": "a343848097ffeda47ee4be141c5a1e3761b25a60",
+  "groups": [
+    "A-off",
+    "A-on",
+    "B-off",
+    "B-on",
+    "C-off",
+    "C-on",
+    "D-off",
+    "D-on"
+  ],
+  "seeds": [
+    631,
+    647,
+    659,
+    673,
+    691,
+    709,
+    727,
+    743,
+    761,
+    773
+  ],
+  "turns": 1000,
+  "model": "383ef12a0171bf5cd970d592386fa6734efa471534e66767bedc36da4002b116",
+  "pursuit": "6532baef7b99c64705347a490f9088c86e392b988af1c2d99c5960476a06b631",
+  "treatments": {
+    "delay_rounds": 20,
+    "rules": {
+      "cricket": [
+        0.8,
+        0.2,
+        0.5
+      ],
+      "rat": [
+        0.45,
+        0.4,
+        1.0
+      ]
+    },
+    "builder": "2A single sheet",
+    "delayed": [
+      "B",
+      "D"
+    ],
+    "trapping": [
+      "C",
+      "D"
+    ]
+  }
+}

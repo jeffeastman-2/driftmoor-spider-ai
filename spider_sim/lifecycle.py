@@ -18,6 +18,7 @@ BEAST='freight_shadowbeast'
 
 
 def initialize(world):
+    world.juveniles={}
     world.egg_sacs={};world.lifecycle_events=[];world.starvation_ticks={}
     world.fed_this_round=set()
     world.replaced_beasts=set()
@@ -65,11 +66,12 @@ def lay_eggs(world,pair):
     female=next(cid for cid in pair if world.spiders[cid]=='female')
     key=f'spider_egg_sac_{len(world.egg_sacs)+1}'
     position=world.positions[female]
+    delay=getattr(world.treatment,"incubation",HATCH_ROUNDS)
     sac=dict(id=key,parents=list(pair),position=list(position),laid_at=world.elapsed_seconds+6,
-             hatch_at=world.elapsed_seconds+6+HATCH_ROUNDS*6,hatched=False)
+             hatch_at=world.elapsed_seconds+6+delay*6,hatched=False)
     world.egg_sacs[key]=sac
     point=floor_relative_position(world.geometry,position,world.heights[female])
-    world.config.items[key]=Thing(id=key,label=f'Spider Egg Sac {len(world.egg_sacs)}',description='Silken brood sac; hatches after two rounds.',
+    world.config.items[key]=Thing(id=key,label=f'Spider Egg Sac {len(world.egg_sacs)}',description=f'Silken brood sac; hatches after {delay} rounds.',
                                 position=point,zone=position[2],size_ft=2,emoji='🥚',state={'egg_sac':'incubating'})
     world.lifecycle_events.append({'event':'egg_sac_laid','actor':female,'sac':key,'parents':list(pair)})
     return key
@@ -122,22 +124,36 @@ def finish_round(world,policies):
         died=character.current_hp==0
         if died:world.active.discard(cid)
         world.lifecycle_events.append({'event':'starvation_death' if died else 'starvation_damage','actor':cid,'damage_hp':STARVATION_DAMAGE})
-    for parent in sorted(cid for cid in world.positions if cid.startswith(BEAST) and cid not in world.replaced_beasts and world.config.characters[cid].character.current_hp<=0):
-        cid=new_id(world,BEAST+'_')
-        position=world.random_floor_position(world.bodies[BEAST])
-        clone_actor(world,BEAST,cid,'Shadowbeast '+cid.rsplit('_',1)[1],position)
-        policies[cid]=GoalBaseline(seed=world.seed+len(world.contact_ids),min_prey_volume_ft3=SHADOWBEAST_MIN_PREY_VOLUME_FT3);world.replaced_beasts.add(parent)
-        world.lifecycle_events.append({'event':'shadowbeast_replaced','actor':cid,'replaces':parent})
+    if getattr(world, "messengers", None):
+        world.messengers.finish(world)
+    else:
+        for parent in sorted(cid for cid in world.positions if cid.startswith(BEAST) and cid not in world.replaced_beasts and world.config.characters[cid].character.current_hp<=0):
+            cid=new_id(world,BEAST+'_')
+            position=world.random_floor_position(world.bodies[BEAST])
+            clone_actor(world,BEAST,cid,'Shadowbeast '+cid.rsplit('_',1)[1],position)
+            policies[cid]=GoalBaseline(seed=world.seed+len(world.contact_ids),min_prey_volume_ft3=SHADOWBEAST_MIN_PREY_VOLUME_FT3);world.replaced_beasts.add(parent)
+            world.lifecycle_events.append({'event':'shadowbeast_replaced','actor':cid,'replaces':parent})
+    juvenile_mode = getattr(world.treatment, "brood", 2) > 2
+    if juvenile_mode:
+        world.treatment.grow(world)
     for sac in world.egg_sacs.values():
         if sac['hatched'] or world.elapsed_seconds+6<sac['hatch_at']:continue
-        first=nearby_position(world,sac['position'],world.bodies[spider_source])
-        second=nearby_position(world,sac['position'],world.bodies[spider_source],reserved=[first]) if first else None
-        if first is None or second is None:continue
+        if juvenile_mode:
+            brood = world.treatment.nursery(world, sac)
+            if not brood:
+                continue
+        else:
+            first=nearby_position(world,sac['position'],world.bodies[spider_source])
+            second=nearby_position(world,sac['position'],world.bodies[spider_source],reserved=[first]) if first else None
+            if first is None or second is None:continue
+            brood = (("male", first), ("female", second))
         positions=[]
-        for sex,pos in zip(('male','female'),(first,second)):
+        for sex,pos in brood:
             cid=new_id(world,'freight_spider_'+sex+'_')
             clone_actor(world,spider_source,cid,('Mr' if sex=='male' else 'Ms')+' Spider '+cid.rsplit('_',1)[1],pos)
             world.spiders[cid]=sex;world.hunger[cid]=INITIAL_HUNGER
+            if juvenile_mode:
+                world.treatment.newborn(world, cid)
             parent_policy=policies[spider_source]
             if hasattr(parent_policy,'hunter'):
                 template=parent_policy.hunter

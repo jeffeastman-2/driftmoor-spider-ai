@@ -27,6 +27,10 @@ OBSERVATION_SCHEMA = "ecology-private-contacts-v1"
 
 class EcologyEncounter:
     # Leave the historical lifecycle profile intact when replacing zone sensing.
+    juveniles = None
+    messengers = None
+    treatment = None
+    prey_routes = None
     physical_silk = False
     silk_teacher = None
 
@@ -120,13 +124,19 @@ class EcologyEncounter:
         dead=[cid for cid in self.prey_roots if cid not in self.replaced_prey
               and self.config.characters[cid].character.current_hp<=0]
         for parent in sorted(dead):
+            if self.treatment and not self.treatment.ready(parent, self.elapsed_seconds):
+                continue
             root=self.prey_roots[parent];prefix='cave_rat_' if root.startswith('cave_rat_') else 'cave_cricket_'
             n=max(int(cid[len(prefix):]) for cid in self.positions if cid.startswith(prefix))+1
             newborn=prefix+str(n);cs=copy.deepcopy(self.prey_templates[root])
             cs.character.current_hp=self.max_hp[root]
             cs.character.id=newborn;cs.character.name=newborn.replace('_',' ').title()
             self.active.discard(parent)
-            self.config.characters[newborn]=cs;self.positions[newborn]=self.random_floor_position(self.bodies[root]) if self.random_prey else self.prey_homes[root]
+            self.config.characters[newborn]=cs
+            if self.prey_routes:
+                self.positions[newborn] = self.prey_routes.birthplace(self, root)
+            else:
+                self.positions[newborn]=self.random_floor_position(self.bodies[root]) if self.random_prey else self.prey_homes[root]
             self.heights[newborn]=0. if self.random_prey else self.heights[root];self.bodies[newborn]=self.bodies[root]
             self.orientations[newborn]=Orientation();self.sockets[newborn]=self.sockets[root]
             self.max_hp[newborn]=self.max_hp[root];self.active.add(newborn)
@@ -169,12 +179,15 @@ class EcologyEncounter:
                 public["body_dimensions_ft"] = [body.width,body.depth,body.height]
             if self.spider_pair and actor in self.spiders and cid in self.spiders and entry['modality']=='vision':
                 public['conspecific']=True
-                public['mate_signal']='receptive' if self.spiders[actor]!=self.spiders[cid] and (self.hunger[cid]<getattr(self,'mate_hunger_limit',.2) if getattr(self,'zone_webs',False) else self.hunger[cid]<=getattr(self,'mate_hunger_limit',.2)) and self.config.characters[cid].character.current_hp/self.max_hp[cid]>=.35 and self.elapsed_seconds>=self.mate_cooldown.get(cid,0) else 'unreceptive'
+                public['mate_signal']='receptive' if not (self.juveniles and (actor in self.juveniles or cid in self.juveniles)) and self.spiders[actor]!=self.spiders[cid] and (self.hunger[cid]<getattr(self,'mate_hunger_limit',.2) if getattr(self,'zone_webs',False) else self.hunger[cid]<=getattr(self,'mate_hunger_limit',.2)) and self.config.characters[cid].character.current_hp/self.max_hp[cid]>=.35 and self.elapsed_seconds>=self.mate_cooldown.get(cid,0) else 'unreceptive'
                 # Visible courtship is behavior, not access to the partner's goal.
                 if self.courtship.get(tuple(sorted((actor,cid))),0)>0:
                     public['courtship_signal']=True
             if self.spider_pair and actor in self.spiders and entry['modality']=='web' and self.web_signals.get(cid,{}).get('until',-1)>self.elapsed_seconds:
-                public.update(conspecific=True,courtship_signal=True,mate_signal=self.web_signals[cid]['readiness'] if self.spiders[actor]!=self.spiders[cid] else 'unreceptive')
+                public.update(conspecific=True,courtship_signal=True,mate_signal=self.web_signals[cid]['readiness'] if not (self.juveniles and (actor in self.juveniles or cid in self.juveniles)) and self.spiders[actor]!=self.spiders[cid] else 'unreceptive')
+            if (self.treatment and entry["modality"] == "web"
+                    and self.treatment.holding(self, cid)):
+                public["struggling"] = True
             contacts.append(public)
         # Web condition is inspected locally; remote damage is not clairvoyantly known.
         visual_range = max(self.geometry.ambient_sight_range(self.positions[actor][2]) or 0,30)
@@ -238,6 +251,8 @@ class EcologyEncounter:
                 self.hunger[actor] = condition.extensions["hunger"]
                 result.update(status="spun" if len(self.config.items) > count else "reinforced",
                               admitted=True, web_hp=float(sheet.state["web_hp"]))
+        elif action == "move" and self.treatment and self.treatment.holding(self, actor):
+            self.treatment.struggle(self, actor, result)
         elif action == "move":
             heading = float(command["heading_deg"]);distance = float(command.get("distance_ft",10))
             if not math.isfinite(heading) or not math.isfinite(distance) or distance<0:
@@ -264,7 +279,10 @@ class EcologyEncounter:
                 target = (*stop,"") if stop else origin
             zone = self.geometry.zone_at(Position(*target[:2]))
             if zone:
-                self.positions[actor] = (target[0],target[1],zone)
+                destination = (target[0],target[1],zone)
+                if self.treatment and self.treatment.trapping and actor in self.prey_roots:
+                    destination = self.treatment.crossing(self, actor, origin, destination, result)
+                self.positions[actor] = destination
             result["distance_ft"] = math.dist(origin[:2],self.positions[actor][:2])
             result["status"] = "moved" if result["distance_ft"]>1e-8 else "blocked"
             if self.physical_silk and result["status"] == "moved":
@@ -275,6 +293,8 @@ class EcologyEncounter:
                     result["silk_damage"] = sum(losses.values())
                     result["silk_destroyed"] = sum(float(self.config.items[k].state["web_hp"]) == 0
                                                    for k in losses)
+            if result.get("entangled"):
+                result["status"] = "entangled" if self.treatment.holding(self, actor) else "broke_free"
             if keep_facing or face_track:
                 turn_reason=None
                 # Aim only using an already visible measurement and actual own
@@ -326,6 +346,8 @@ class EcologyEncounter:
             result['target']=command.get('target')
             if actor not in self.spiders or target not in self.spiders or not contact or contact['range_ft']>6:
                 result['status']='mate_not_reachable'
+            elif self.juveniles and (actor in self.juveniles or target in self.juveniles):
+                result["status"]="immature"
             elif actor==target or self.spiders[actor]==self.spiders[target]:
                 result['status']='incompatible_mate'
             elif any(self.hunger[c]>=getattr(self,'mate_hunger_limit',.2) if getattr(self,'zone_webs',False) else self.hunger[c]>getattr(self,'mate_hunger_limit',.2) for c in (actor,target)):
@@ -357,10 +379,14 @@ class EcologyEncounter:
                 elif state['wrap_turns']<WRAP_TURNS:
                     result['status']='food_not_wrapped'
                 else:
-                    amount=min(FEED_PER_TURN,state['remaining'],self.hunger[actor])
+                    young = self.juveniles and actor in self.juveniles
+                    scale = .25 if young else 1.
+                    amount=min(FEED_PER_TURN*scale,state['remaining'],self.hunger[actor]*scale)
+                    if young:
+                        self.juveniles[actor]["food"] += amount
                     state['remaining']=max(0.,state['remaining']-amount)
                     if state['remaining']<1e-9:state['remaining']=0.
-                    self.hunger[actor]=max(0.,self.hunger[actor]-amount)
+                    self.hunger[actor]=max(0.,self.hunger[actor]-amount/scale)
                     if amount>0 and self.lifecycle:self.fed_this_round.add(actor)
                     result.update(status='fed' if amount>0 else 'full',consumed=amount,hunger=self.hunger[actor],food_remaining=state['remaining'])
         elif action in ("repair_web","damage_web"):
@@ -387,6 +413,8 @@ class EcologyEncounter:
                     self.food[target]={'wrap_turns':0,'remaining':food_value(target,self.bodies[target])}
         if character.current_hp<=0:
             self.active.discard(actor)
+        if self.treatment:
+            self.treatment.record(self, actor, result)
         self.last_results[actor] = dict(result)
         # Only living, active residents may wake a dormant resident. A corpse
         # or another dormant marker on the observer map must not trigger it.
@@ -492,11 +520,13 @@ def ecology_round(world,policies,turn):
     if world.lifecycle:
         from spider_sim.lifecycle import start_round
         start_round(world)
+        if getattr(world, "messengers", None):
+            world.messengers.begin(world, policies)
     if world.feeding_cycle:
         from spider_sim.feeding import HUNGER_PER_ROUND
         for actor in world.hunger:
             if world.lifecycle and actor not in world.active:continue
-            world.hunger[actor]=min(1.,world.hunger[actor]+getattr(world,'hunger_per_round',HUNGER_PER_ROUND))
+            world.hunger[actor]=min(1.,world.hunger[actor]+(.02 if world.juveniles and actor in world.juveniles else getattr(world,'hunger_per_round',HUNGER_PER_ROUND)))
     for cid in sorted(list(world.active)):
         if cid not in world.active:
             continue
@@ -511,6 +541,8 @@ def ecology_round(world,policies,turn):
             command = teacher(world, cid, obs, turn)
         if command is None:
             command = policy.choose(obs)
+        if getattr(world, "prey_routes", None):
+            command = world.prey_routes.choose(world, cid, command)
         result=world.act(cid,command)
         records.append({"round":turn,"actor":cid,"observation":obs,"goal":getattr(policy,"goal","forage"),
                         "command":command,"result":result,
@@ -541,6 +573,8 @@ def ecology_round(world,policies,turn):
     if getattr(world, "physical_silk", False):
         from engine.webs import decay_webs
         decay_webs(world.config.items, 6 / 60)
+    if getattr(world, "treatment", None):
+        world.treatment.finish(world)
     world.elapsed_seconds+=6
     return records
 
