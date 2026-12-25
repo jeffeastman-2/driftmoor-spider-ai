@@ -41,6 +41,41 @@ setInterval(status,1000);
 </script>"""
 
 
+# The live map acknowledges each rendered frame. Only the currently
+# displayed round can advance, even when several tabs are open.
+MAP_CLOCK = """
+<script>
+async function followLiveRound() {
+  const slider = document.getElementById('sl');
+  let since = null;
+  while (true) {
+    await new Promise(resolve => setTimeout(resolve, 200));
+    if (document.hidden || slider.value !== slider.max || window.__mapArtEditing ||
+        Date.now() - (window.__mapLastInteract || 0) < 2500) {
+      since = null;
+      continue;
+    }
+    try {
+      const state = await (await fetch('/simulation/status', {cache:'no-store'})).json();
+      if (state.episode !== EPISODE || state.round !== ROUND) {
+        location.reload();
+        return;
+      }
+      if (!state.running) { since = null; continue; }
+      since ??= performance.now();
+      if (performance.now() - since < DELAY_MS) continue;
+      const response = await fetch('/simulation/displayed?episode=EPISODE&round=ROUND',
+                                   {method:'POST'});
+      if (response.ok) { location.reload(); return; }
+      since = null;
+    } catch (_) { since = null; }
+  }
+}
+window.addEventListener('load', () => requestAnimationFrame(followLiveRound));
+</script>
+"""
+
+
 def screen_names(world):
     """Researcher-facing labels only; never supplied to creature policies."""
     special={'freight_spider':'Mr Spider' if world.spider_pair else 'Giant Spider','freight_spider_female':'Ms Spider','freight_shadowbeast':'Shadowbeast',
@@ -351,7 +386,7 @@ class LiveRun:
         path=self.output/'echoing_caverns_level2_map.html';temp=path.with_suffix('.tmp')
         # Observer map: all placed residents are visible to the researcher, not to policies.
         render_turn_slider_html(world.config.geometry_path,temp,snapshot_dir=self.output,
-            title='Level-2 ecology · observer map · '+self.mode,live_refresh_secs=2,
+            title='Level-2 ecology · observer map · '+self.mode,live_refresh_secs=None if getattr(self, "display_interval", None) else 2,
             show_web_overlays=world.physical_silk or not (self.spider_pair and self.zone_web_schedule[-1]['enabled']),
             show_item_labels=not (self.spider_pair and self.zone_web_schedule[-1]['enabled']),
             start_characters=set(self.visible_positions()),item_details=world.config.items,
@@ -361,6 +396,12 @@ class LiveRun:
                          **{cid:'#e64b28' for cid in world.positions if cid.startswith('freight_shadowbeast')}},
             character_symbols={cid:('🕷' if cid in world.spiders else '🐀' if 'rat_' in cid else '🦗' if 'cricket_' in cid
                                     else '🦎' if 'lizard_' in cid else '◆') for cid in world.positions})
+        if getattr(self, "display_interval", None):
+            clock = (MAP_CLOCK.replace("EPISODE", str(self.episode))
+                     .replace("ROUND", str(self.round))
+                     .replace("DELAY_MS", str(int(self.display_interval*1000))))
+            with temp.open("a") as stream:
+                stream.write(clock)
         temp.replace(path)
 
 
@@ -377,6 +418,13 @@ def create_app(run,interval=2.):
         elif action=='restart':
             seed=(run.seed+1+secrets.randbelow(2**31-1)) % 2**31
             run.restart(seed=seed)
+        elif action=='displayed' and getattr(run, 'display_interval', None):
+            if (run.running and request.query.get('episode') == str(run.episode)
+                    and request.query.get('round') == str(run.round)):
+                try:run.step()
+                except Exception as exc:
+                    run.error=str(exc)
+                    run.running=False
         elif action=='step':
             run.running=False
             try:run.step()
@@ -411,7 +459,8 @@ def create_app(run,interval=2.):
         with suppress(asyncio.CancelledError):await task
     app.add_routes([web.get('/simulation/status',status),web.post('/simulation/{action}',control),
                     web.post('/refresh-geometry',refresh)])
-    app.cleanup_ctx.append(lifecycle)
+    if not getattr(run, "display_interval", None):
+        app.cleanup_ctx.append(lifecycle)
     return app
 
 

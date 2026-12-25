@@ -172,3 +172,27 @@ def test_hunger_rate_change_preserves_legacy_history_on_resume(tmp_path, monkeyp
     assert replayed.world.mate_cooldown_seconds == 120
     assert replayed.world.carcass_decay_rounds == 0
     assert replayed.policies['freight_spider'].mate_hunger_threshold == .1
+
+
+def test_display_clock_waits_and_rejects_stale_frames(tmp_path):
+    class PacedRun(LiveRun):
+        display_interval = 2.
+
+    async def check():
+        run = PacedRun(tmp_path/'live', 42, 3)
+        async with TestClient(TestServer(create_app(run, interval=.01))) as client:
+            page = await (await client.get('/map')).text()
+            assert 'followLiveRound' in page and 'since < 2000' in page
+            await client.post('/simulation/play')
+            await asyncio.sleep(.05)
+            assert run.round == 0
+            frame = '/simulation/displayed?episode=1&round=0'
+            await client.post(frame)
+            await client.post(frame)
+            assert run.round == 1
+            await client.post('/simulation/pause')
+            await client.post('/simulation/displayed?episode=1&round=1')
+            assert run.round == 1
+            await client.post('/simulation/step')
+            assert run.round == 2
+    asyncio.run(check())

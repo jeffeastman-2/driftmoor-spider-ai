@@ -1,0 +1,44 @@
+{
+  "engine": "a343848097ffeda47ee4be141c5a1e3761b25a60",
+  "groups": [
+    "2D-C",
+    "2E"
+  ],
+  "seeds": [
+    631,
+    647,
+    659,
+    673,
+    691,
+    709,
+    727,
+    743,
+    761,
+    773
+  ],
+  "turns": 1000,
+  "model": "383ef12a0171bf5cd970d592386fa6734efa471534e66767bedc36da4002b116",
+  "pursuit": "6532baef7b99c64705347a490f9088c86e392b988af1c2d99c5960476a06b631",
+  "treatments": {
+    "profiles": {
+      "2D-C": {
+        "juvenile_hunger": 0.9,
+        "juvenile_rate": 0.02,
+        "maturity": 100
+      },
+      "2E": {
+        "juvenile_hunger": 0.4,
+        "juvenile_rate": 0.01,
+        "maturity": 200
+      }
+    },
+    "messenger_rounds": 100,
+    "founder_hunger": 0.5,
+    "ecology": "C-on",
+    "brood": 16,
+    "incubation": 50,
+    "juvenile_hp": 6,
+    "juvenile_food_scale": 0.25,
+    "maturity_food": 0.5
+  }
+}

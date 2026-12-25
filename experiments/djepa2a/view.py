@@ -14,15 +14,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--strategy", choices=("C", *NAMES))
-    mode.add_argument("--population", choices=list("ABCD"), help="dJEPA-2D brood group")
+    mode.add_argument("--population", choices=list("ABCDE"), help="2D brood group A-D or 2E juvenile reserves")
     mode.add_argument("--ecology", choices=GROUPS)
     mode.add_argument("--messengers", type=int, metavar="ROUNDS",
                       help="Alternate Gate and Lift crossings at this interval (default 100)")
     parser.add_argument("--routes", action="store_true", help="Optional predictable prey routes outside the benchmark")
     parser.add_argument("--seed", type=int, default=691)
     parser.add_argument("--port", type=int, default=8083)
-    parser.add_argument("--interval", type=float, default=1.)
+    parser.add_argument("--interval", type=float, default=2.)
     args = parser.parse_args()
+    if not .1 <= args.interval <= 60:
+        parser.error("Choose an interval from 0.1 to 60 seconds")
     if args.messengers is not None and args.messengers < 1:
         parser.error("The messenger interval must be positive")
     if args.routes and args.strategy:
@@ -39,6 +41,8 @@ def main():
     from aiohttp import web
 
     class SilkRun(LearnedLiveRun):
+        display_interval = args.interval
+
         def make_policies(self, world):
             policies = super().make_policies(world)
             world.physical_silk = True
@@ -53,9 +57,14 @@ def main():
                     self.controller_signature["messenger_rounds"] = args.messengers
                 if args.population:
                     from experiments.djepa2d.run import Population
-                    world.treatment = Population(args.population, world.seed)
+                    if args.population == "E":
+                        from experiments.djepa2e.run import Reserve
+                        world.treatment = Reserve("C", world.seed)
+                        self.mode = "dJEPA-2E · RL-1"
+                    else:
+                        world.treatment = Population(args.population, world.seed)
+                        self.mode = f"dJEPA-2D · {args.population} · RL-1"
                     self.controller_signature["population"] = args.population
-                    self.mode = f"dJEPA-2D · {args.population} · RL-1"
                 if args.routes:
                     from experiments.djepa2c.routes import ForagingRoutes
                     world.prey_routes = ForagingRoutes(world)
@@ -78,7 +87,7 @@ def main():
                 catches = t.stats["authored_catches"] + t.stats["new_catches"]
                 state["message"] += f" · prey {prey}/4 · held {len(t.held)} · catches {catches}"
             if args.population:
-                state["message"] += f" · brood {t.brood} · incubation {t.incubation} · juveniles {len(self.world.juveniles)}"
+                state["message"] += f" · {args.interval:g}s/turn · brood {t.brood} · incubation {t.incubation} · juveniles {len(self.world.juveniles)}"
             schedule = self.world.messengers
             if schedule:
                 where = (f"{schedule.origin} → {schedule.destination}" if schedule.actor

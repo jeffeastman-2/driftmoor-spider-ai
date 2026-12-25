@@ -9,6 +9,10 @@ BROODS = dict(A=2, B=8, C=16, D=32)
 
 
 class Population(Treatment):
+    juvenile_hunger = .9
+    juvenile_rate = .02
+    maturity = 100
+
     def __init__(self, group, seed):
         super().__init__("C-on", seed)
         self.brood = BROODS[group]
@@ -29,7 +33,7 @@ class Population(Treatment):
 
     def newborn(self, world, cid):
         world.juveniles[cid] = dict(born=world.elapsed_seconds+6, food=0.)
-        world.hunger[cid] = .9
+        world.hunger[cid] = self.juvenile_hunger
         world.max_hp[cid] = world.config.characters[cid].character.current_hp = 6
         self.resize(world, cid, 1)
 
@@ -49,7 +53,7 @@ class Population(Treatment):
                 continue
             age = (world.elapsed_seconds+6-state["born"])//6
             meals = state["food"]
-            if age >= 100 and meals >= .5:
+            if age >= self.maturity and meals >= .5:
                 del world.juveniles[cid]
                 world.bodies[cid] = world.bodies[source]
                 world.sockets[cid] = world.sockets[source]

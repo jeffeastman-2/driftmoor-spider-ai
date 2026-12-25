@@ -526,7 +526,10 @@ def ecology_round(world,policies,turn):
         from spider_sim.feeding import HUNGER_PER_ROUND
         for actor in world.hunger:
             if world.lifecycle and actor not in world.active:continue
-            world.hunger[actor]=min(1.,world.hunger[actor]+(.02 if world.juveniles and actor in world.juveniles else getattr(world,'hunger_per_round',HUNGER_PER_ROUND)))
+            rate = getattr(world, 'hunger_per_round', HUNGER_PER_ROUND)
+            if world.juveniles and actor in world.juveniles:
+                rate = world.treatment.juvenile_rate
+            world.hunger[actor] = min(1., world.hunger[actor] + rate)
     for cid in sorted(list(world.active)):
         if cid not in world.active:
             continue

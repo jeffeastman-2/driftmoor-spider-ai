@@ -63,7 +63,7 @@ def trial(group, seed, turns, folder, treatment_factory=None, messenger_interval
             if event["event"] == "egg_sac_hatched":
                 count = len(event["children"])
                 stats["born"] += count
-                if turns-t-1 >= 100:
+                if turns-t-1 >= getattr(w.treatment, "maturity", 100):
                     stats["eligible"] += count
             if event["event"] == "juvenile_death":
                 stats["juvenile_starved"] += any(e["event"] == "starvation_death" and e["actor"] == event["actor"] for e in w.lifecycle_events)
