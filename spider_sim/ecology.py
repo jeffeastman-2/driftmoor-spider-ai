@@ -280,7 +280,9 @@ class EcologyEncounter:
             zone = self.geometry.zone_at(Position(*target[:2]))
             if zone:
                 destination = (target[0],target[1],zone)
-                if self.treatment and self.treatment.trapping and actor in self.prey_roots:
+                courier = self.messengers and actor == self.messengers.actor
+                if self.treatment and self.treatment.trapping and (
+                        actor in self.prey_roots or (courier and hasattr(self.treatment, "opportunities"))):
                     destination = self.treatment.crossing(self, actor, origin, destination, result)
                 self.positions[actor] = destination
             result["distance_ft"] = math.dist(origin[:2],self.positions[actor][:2])

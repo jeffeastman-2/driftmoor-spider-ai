@@ -76,12 +76,23 @@ class Treatment:
         p, q = [floor_relative_position(w.geometry, pos, w.heights[actor])
                 for pos in (origin, destination)]
         segments = []
-        for key, item in live_webs(w.config.items).items():
+        webs = live_webs(w.config.items) if actor in w.prey_roots else {}
+        for key, item in webs.items():
             interval = _segment_interval((p.x,p.y,p.z), (q.x,q.y,q.z), _bounds(item))
             if interval:
                 segments.append((*interval, key))
         stop = 1.
-        for lo, hi, key in sorted(segments, key=lambda s:s[0]):
+        entries = [(lo, 0, (hi, key)) for lo, hi, key in segments]
+        if hasattr(self, "opportunities"):
+            entries.extend((t, 1, (spider, point))
+                           for t, spider, point in self.opportunities(w, actor, destination))
+        for lo, reaction, data in sorted(entries, key=lambda e:e[:2]):
+            if reaction:
+                spider, point = data
+                if self.bite(w, spider, actor, point, result):
+                    return point
+                continue
+            hi, key = data
             if lo == 0 and key in self.inside.get(actor, ()):
                 continue
             kind = species(actor)

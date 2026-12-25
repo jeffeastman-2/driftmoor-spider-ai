@@ -89,6 +89,10 @@ def life_explanation(events,names):
         actor=names.get(event.get('actor'),event.get('actor',''))
         kind=event['event']
         if kind=='nutrition_recovery':text.append(f"{actor} recovered {event['healed_hp']} HP with nutritional support.")
+        elif kind=="opportunity_attack":
+            target = names.get(event["mover"], event["mover"])
+            outcome = "killed" if event["killed"] else event["status"]
+            text.append(f"{actor} took an opportunity bite at {target} ({outcome}, {event['damage']} damage).")
         elif kind=='egg_sac_laid':text.append(f"{actor} produced an egg sac; it will hatch in two rounds.")
         elif kind=='egg_sac_hatched':text.append('An egg sac hatched into '+ ' and '.join(names.get(c,c) for c in event['children'])+'; both are hungry.')
         elif kind=="courier_arrived":text.append(f"{actor} enters from {event['origin']} bound for {event['destination']}.")

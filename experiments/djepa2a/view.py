@@ -14,7 +14,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--strategy", choices=("C", *NAMES))
-    mode.add_argument("--population", choices=list("ABCDE"), help="2D brood group A-D or 2E juvenile reserves")
+    mode.add_argument("--population", choices=list("ABCDEF"), help="2D groups A-D, E reserves, F opportunity attacks")
     mode.add_argument("--ecology", choices=GROUPS)
     mode.add_argument("--messengers", type=int, metavar="ROUNDS",
                       help="Alternate Gate and Lift crossings at this interval (default 100)")
@@ -57,7 +57,11 @@ def main():
                     self.controller_signature["messenger_rounds"] = args.messengers
                 if args.population:
                     from experiments.djepa2d.run import Population
-                    if args.population == "E":
+                    if args.population == "F":
+                        from experiments.djepa2f.run import Reactions
+                        world.treatment = Reactions("2F", world.seed)
+                        self.mode = "dJEPA-2F · RL-1"
+                    elif args.population == "E":
                         from experiments.djepa2e.run import Reserve
                         world.treatment = Reserve("C", world.seed)
                         self.mode = "dJEPA-2E · RL-1"
@@ -88,6 +92,10 @@ def main():
                 state["message"] += f" · prey {prey}/4 · held {len(t.held)} · catches {catches}"
             if args.population:
                 state["message"] += f" · {args.interval:g}s/turn · brood {t.brood} · incubation {t.incubation} · juveniles {len(self.world.juveniles)}"
+            if args.population == "F":
+                counts = [sum(t.stats[k+"_"+metric] for k in ("rat","cricket","shadowbeast"))
+                          for metric in ("attempts","hits","kills")]
+                state["message"] += " · reactions {} · hits {} · kills {}".format(*counts)
             schedule = self.world.messengers
             if schedule:
                 where = (f"{schedule.origin} → {schedule.destination}" if schedule.actor
