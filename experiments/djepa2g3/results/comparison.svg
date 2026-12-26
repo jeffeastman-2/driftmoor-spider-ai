@@ -1,0 +1,239 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="810" viewBox="0 0 1080 810" font-family="Helvetica,Arial,sans-serif" fill="#17363b">
+<rect width="1080" height="810" fill="#faf9f4"/>
+<text x="32" y="35" font-size="13" font-weight="700" text-anchor="start" fill="#17363b">DRIFTMOOR    /    2G.3      •      60 CAVERN RUNS</text>
+<text x="32" y="76" font-size="30" font-weight="700" text-anchor="start" fill="#17363b">Juvenile survival and sibling spacing</text>
+<rect x="32" y="101" width="13" height="13" fill="#526687"/>
+<text x="53" y="113" font-size="15" font-weight="600" text-anchor="start" fill="#17363b">2G.2    Adult speed from birth</text>
+<rect x="345" y="101" width="13" height="13" fill="#007a68"/>
+<text x="366" y="113" font-size="15" font-weight="600" text-anchor="start" fill="#17363b">2G.3    Growth-dependent speed</text>
+<text x="142" y="157" font-size="17" font-weight="600" text-anchor="start" fill="#17363b">Alive (%)</text>
+<text x="30" y="212" font-size="20" font-weight="700" text-anchor="start" fill="#17363b">A</text>
+<text x="30" y="234" font-size="15" font-weight="400" text-anchor="start" fill="#17363b">Random</text>
+<text x="30" y="340" font-size="13" font-weight="600" text-anchor="start" fill="#17363b">Age</text>
+<path d="M142 314h260" stroke="#ccd5d1"/>
+<text x="134" y="318" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">0</text>
+<path d="M142 254.0h260" stroke="#ccd5d1"/>
+<text x="134" y="258.0" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">50</text>
+<path d="M142 194h260" stroke="#ccd5d1"/>
+<text x="134" y="198" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">100</text>
+<text x="163" y="340" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">0</text>
+<rect x="150" y="194.0" width="12" height="120.0" fill="#526687"><title>control, age 0, 100.00</title></rect>
+<text x="206" y="340" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">10</text>
+<rect x="193" y="194.0" width="12" height="120.0" fill="#526687"><title>control, age 10, 100.00</title></rect>
+<text x="249" y="340" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">20</text>
+<rect x="236" y="194.0" width="12" height="120.0" fill="#526687"><title>control, age 20, 100.00</title></rect>
+<text x="292" y="340" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">40</text>
+<rect x="279" y="194.0" width="12" height="120.0" fill="#526687"><title>control, age 40, 100.00</title></rect>
+<text x="335" y="340" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">100</text>
+<rect x="322" y="234.79479768786126" width="12" height="79.20520231213874" fill="#526687"><title>control, age 100, 66.00</title></rect>
+<text x="378" y="340" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">200</text>
+<rect x="365" y="273.4219653179191" width="12" height="40.57803468208092" fill="#526687"><title>control, age 200, 33.82</title></rect>
+<rect x="164" y="194.0" width="12" height="120.0" fill="#007a68"><title>growth, age 0, 100.00</title></rect>
+<rect x="207" y="194.0" width="12" height="120.0" fill="#007a68"><title>growth, age 10, 100.00</title></rect>
+<rect x="250" y="194.0" width="12" height="120.0" fill="#007a68"><title>growth, age 20, 100.00</title></rect>
+<rect x="293" y="194.0" width="12" height="120.0" fill="#007a68"><title>growth, age 40, 100.00</title></rect>
+<rect x="336" y="238.77544910179643" width="12" height="75.22455089820359" fill="#007a68"><title>growth, age 100, 62.69</title></rect>
+<rect x="379" y="275.5568862275449" width="12" height="38.443113772455085" fill="#007a68"><title>growth, age 200, 32.04</title></rect>
+<text x="30" y="402" font-size="20" font-weight="700" text-anchor="start" fill="#17363b">B</text>
+<text x="30" y="424" font-size="15" font-weight="400" text-anchor="start" fill="#17363b">7 sites</text>
+<text x="30" y="530" font-size="13" font-weight="600" text-anchor="start" fill="#17363b">Age</text>
+<path d="M142 504h260" stroke="#ccd5d1"/>
+<text x="134" y="508" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">0</text>
+<path d="M142 444.0h260" stroke="#ccd5d1"/>
+<text x="134" y="448.0" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">50</text>
+<path d="M142 384h260" stroke="#ccd5d1"/>
+<text x="134" y="388" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">100</text>
+<text x="163" y="530" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">0</text>
+<rect x="150" y="384.0" width="12" height="120.0" fill="#526687"><title>control, age 0, 100.00</title></rect>
+<text x="206" y="530" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">10</text>
+<rect x="193" y="384.0" width="12" height="120.0" fill="#526687"><title>control, age 10, 100.00</title></rect>
+<text x="249" y="530" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">20</text>
+<rect x="236" y="384.0" width="12" height="120.0" fill="#526687"><title>control, age 20, 100.00</title></rect>
+<text x="292" y="530" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">40</text>
+<rect x="279" y="384.0" width="12" height="120.0" fill="#526687"><title>control, age 40, 100.00</title></rect>
+<text x="335" y="530" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">100</text>
+<rect x="322" y="426.92857142857144" width="12" height="77.07142857142858" fill="#526687"><title>control, age 100, 64.23</title></rect>
+<text x="378" y="530" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">200</text>
+<rect x="365" y="464.0357142857143" width="12" height="39.96428571428572" fill="#526687"><title>control, age 200, 33.30</title></rect>
+<rect x="164" y="384.0" width="12" height="120.0" fill="#007a68"><title>growth, age 0, 100.00</title></rect>
+<rect x="207" y="384.0" width="12" height="120.0" fill="#007a68"><title>growth, age 10, 100.00</title></rect>
+<rect x="250" y="384.0" width="12" height="120.0" fill="#007a68"><title>growth, age 20, 100.00</title></rect>
+<rect x="293" y="384.0" width="12" height="120.0" fill="#007a68"><title>growth, age 40, 100.00</title></rect>
+<rect x="336" y="424.8467741935484" width="12" height="79.15322580645162" fill="#007a68"><title>growth, age 100, 65.96</title></rect>
+<rect x="379" y="464.7258064516129" width="12" height="39.274193548387096" fill="#007a68"><title>growth, age 200, 32.73</title></rect>
+<text x="30" y="592" font-size="20" font-weight="700" text-anchor="start" fill="#17363b">C</text>
+<text x="30" y="614" font-size="15" font-weight="400" text-anchor="start" fill="#17363b">14 sites</text>
+<text x="30" y="720" font-size="13" font-weight="600" text-anchor="start" fill="#17363b">Age</text>
+<path d="M142 694h260" stroke="#ccd5d1"/>
+<text x="134" y="698" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">0</text>
+<path d="M142 634.0h260" stroke="#ccd5d1"/>
+<text x="134" y="638.0" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">50</text>
+<path d="M142 574h260" stroke="#ccd5d1"/>
+<text x="134" y="578" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">100</text>
+<text x="163" y="720" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">0</text>
+<rect x="150" y="574.0" width="12" height="120.0" fill="#526687"><title>control, age 0, 100.00</title></rect>
+<text x="206" y="720" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">10</text>
+<rect x="193" y="574.0" width="12" height="120.0" fill="#526687"><title>control, age 10, 100.00</title></rect>
+<text x="249" y="720" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">20</text>
+<rect x="236" y="574.0" width="12" height="120.0" fill="#526687"><title>control, age 20, 100.00</title></rect>
+<text x="292" y="720" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">40</text>
+<rect x="279" y="574.0" width="12" height="120.0" fill="#526687"><title>control, age 40, 100.00</title></rect>
+<text x="335" y="720" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">100</text>
+<rect x="322" y="614.6285714285714" width="12" height="79.37142857142857" fill="#526687"><title>control, age 100, 66.14</title></rect>
+<text x="378" y="720" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">200</text>
+<rect x="365" y="654.7428571428571" width="12" height="39.25714285714286" fill="#526687"><title>control, age 200, 32.71</title></rect>
+<rect x="164" y="574.0" width="12" height="120.0" fill="#007a68"><title>growth, age 0, 100.00</title></rect>
+<rect x="207" y="574.0" width="12" height="120.0" fill="#007a68"><title>growth, age 10, 100.00</title></rect>
+<rect x="250" y="574.0" width="12" height="120.0" fill="#007a68"><title>growth, age 20, 100.00</title></rect>
+<rect x="293" y="574.0" width="12" height="120.0" fill="#007a68"><title>growth, age 40, 100.00</title></rect>
+<rect x="336" y="617.7037037037037" width="12" height="76.2962962962963" fill="#007a68"><title>growth, age 100, 63.58</title></rect>
+<rect x="379" y="654.6018518518518" width="12" height="39.398148148148145" fill="#007a68"><title>growth, age 200, 32.83</title></rect>
+<text x="450" y="157" font-size="17" font-weight="600" text-anchor="start" fill="#17363b">From hatch point (ft)</text>
+<path d="M450 314h260" stroke="#ccd5d1"/>
+<text x="442" y="318" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">0</text>
+<path d="M450 254.0h260" stroke="#ccd5d1"/>
+<text x="442" y="258.0" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">35</text>
+<path d="M450 194h260" stroke="#ccd5d1"/>
+<text x="442" y="198" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">70</text>
+<text x="471" y="340" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">0</text>
+<rect x="458" y="314.0" width="12" height="0.0" fill="#526687"><title>control, age 0, 0.00</title></rect>
+<text x="514" y="340" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">10</text>
+<rect x="501" y="251.81191216402823" width="12" height="62.18808783597177" fill="#526687"><title>control, age 10, 36.28</title></rect>
+<text x="557" y="340" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">20</text>
+<rect x="544" y="232.66606121065075" width="12" height="81.33393878934925" fill="#526687"><title>control, age 20, 47.44</title></rect>
+<text x="600" y="340" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">40</text>
+<rect x="587" y="223.07438165958746" width="12" height="90.92561834041256" fill="#526687"><title>control, age 40, 53.04</title></rect>
+<text x="643" y="340" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">100</text>
+<rect x="630" y="215.5423466758732" width="12" height="98.4576533241268" fill="#526687"><title>control, age 100, 57.43</title></rect>
+<text x="686" y="340" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">200</text>
+<rect x="673" y="207.79099817836783" width="12" height="106.20900182163219" fill="#526687"><title>control, age 200, 61.96</title></rect>
+<rect x="472" y="314.0" width="12" height="0.0" fill="#007a68"><title>growth, age 0, 0.00</title></rect>
+<rect x="515" y="266.8953709752164" width="12" height="47.1046290247836" fill="#007a68"><title>growth, age 10, 27.48</title></rect>
+<rect x="558" y="247.39383096964391" width="12" height="66.60616903035609" fill="#007a68"><title>growth, age 20, 38.85</title></rect>
+<rect x="601" y="227.69881240748032" width="12" height="86.30118759251968" fill="#007a68"><title>growth, age 40, 50.34</title></rect>
+<rect x="644" y="213.4306002624599" width="12" height="100.56939973754011" fill="#007a68"><title>growth, age 100, 58.67</title></rect>
+<rect x="687" y="210.4140873365876" width="12" height="103.58591266341239" fill="#007a68"><title>growth, age 200, 60.43</title></rect>
+<path d="M450 504h260" stroke="#ccd5d1"/>
+<text x="442" y="508" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">0</text>
+<path d="M450 444.0h260" stroke="#ccd5d1"/>
+<text x="442" y="448.0" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">35</text>
+<path d="M450 384h260" stroke="#ccd5d1"/>
+<text x="442" y="388" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">70</text>
+<text x="471" y="530" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">0</text>
+<rect x="458" y="504.0" width="12" height="0.0" fill="#526687"><title>control, age 0, 0.00</title></rect>
+<text x="514" y="530" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">10</text>
+<rect x="501" y="441.63275879003163" width="12" height="62.36724120996837" fill="#526687"><title>control, age 10, 36.38</title></rect>
+<text x="557" y="530" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">20</text>
+<rect x="544" y="426.4191582588363" width="12" height="77.58084174116365" fill="#526687"><title>control, age 20, 45.26</title></rect>
+<text x="600" y="530" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">40</text>
+<rect x="587" y="417.7760534576718" width="12" height="86.22394654232818" fill="#526687"><title>control, age 40, 50.30</title></rect>
+<text x="643" y="530" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">100</text>
+<rect x="630" y="411.25151186798115" width="12" height="92.74848813201886" fill="#526687"><title>control, age 100, 54.10</title></rect>
+<text x="686" y="530" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">200</text>
+<rect x="673" y="410.949474153374" width="12" height="93.05052584662602" fill="#526687"><title>control, age 200, 54.28</title></rect>
+<rect x="472" y="504.0" width="12" height="0.0" fill="#007a68"><title>growth, age 0, 0.00</title></rect>
+<rect x="515" y="459.6485891755688" width="12" height="44.35141082443116" fill="#007a68"><title>growth, age 10, 25.87</title></rect>
+<rect x="558" y="442.01083854520766" width="12" height="61.98916145479231" fill="#007a68"><title>growth, age 20, 36.16</title></rect>
+<rect x="601" y="422.6298011364458" width="12" height="81.37019886355422" fill="#007a68"><title>growth, age 40, 47.47</title></rect>
+<rect x="644" y="414.16834149869146" width="12" height="89.83165850130855" fill="#007a68"><title>growth, age 100, 52.40</title></rect>
+<rect x="687" y="407.02705561391684" width="12" height="96.97294438608317" fill="#007a68"><title>growth, age 200, 56.57</title></rect>
+<path d="M450 694h260" stroke="#ccd5d1"/>
+<text x="442" y="698" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">0</text>
+<path d="M450 634.0h260" stroke="#ccd5d1"/>
+<text x="442" y="638.0" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">35</text>
+<path d="M450 574h260" stroke="#ccd5d1"/>
+<text x="442" y="578" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">70</text>
+<text x="471" y="720" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">0</text>
+<rect x="458" y="694.0" width="12" height="0.0" fill="#526687"><title>control, age 0, 0.00</title></rect>
+<text x="514" y="720" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">10</text>
+<rect x="501" y="632.0974541515565" width="12" height="61.90254584844358" fill="#526687"><title>control, age 10, 36.11</title></rect>
+<text x="557" y="720" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">20</text>
+<rect x="544" y="617.2698288311954" width="12" height="76.7301711688047" fill="#526687"><title>control, age 20, 44.76</title></rect>
+<text x="600" y="720" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">40</text>
+<rect x="587" y="608.5067817005666" width="12" height="85.49321829943331" fill="#526687"><title>control, age 40, 49.87</title></rect>
+<text x="643" y="720" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">100</text>
+<rect x="630" y="589.7132003921233" width="12" height="104.28679960787667" fill="#526687"><title>control, age 100, 60.83</title></rect>
+<text x="686" y="720" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">200</text>
+<rect x="673" y="590.0709834391281" width="12" height="103.92901656087186" fill="#526687"><title>control, age 200, 60.63</title></rect>
+<rect x="472" y="694.0" width="12" height="0.0" fill="#007a68"><title>growth, age 0, 0.00</title></rect>
+<rect x="515" y="649.3811544129179" width="12" height="44.6188455870821" fill="#007a68"><title>growth, age 10, 26.03</title></rect>
+<rect x="558" y="624.9334465933592" width="12" height="69.06655340664075" fill="#007a68"><title>growth, age 20, 40.29</title></rect>
+<rect x="601" y="610.3858018568703" width="12" height="83.61419814312964" fill="#007a68"><title>growth, age 40, 48.77</title></rect>
+<rect x="644" y="590.6740343036442" width="12" height="103.32596569635575" fill="#007a68"><title>growth, age 100, 60.27</title></rect>
+<rect x="687" y="589.8881128298359" width="12" height="104.1118871701641" fill="#007a68"><title>growth, age 200, 60.73</title></rect>
+<text x="758" y="157" font-size="17" font-weight="600" text-anchor="start" fill="#17363b">Between siblings (ft)</text>
+<path d="M758 314h260" stroke="#ccd5d1"/>
+<text x="750" y="318" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">0</text>
+<path d="M758 254.0h260" stroke="#ccd5d1"/>
+<text x="750" y="258.0" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">25</text>
+<path d="M758 194h260" stroke="#ccd5d1"/>
+<text x="750" y="198" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">50</text>
+<text x="779" y="340" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">0</text>
+<rect x="766" y="299.0639129612186" width="12" height="14.936087038781382" fill="#526687"><title>control, age 0, 6.22</title></rect>
+<text x="822" y="340" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">10</text>
+<rect x="809" y="281.379728271817" width="12" height="32.620271728183035" fill="#526687"><title>control, age 10, 13.59</title></rect>
+<text x="865" y="340" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">20</text>
+<rect x="852" y="259.86954653023884" width="12" height="54.130453469761186" fill="#526687"><title>control, age 20, 22.55</title></rect>
+<text x="908" y="340" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">40</text>
+<rect x="895" y="229.57888791154997" width="12" height="84.42111208845003" fill="#526687"><title>control, age 40, 35.18</title></rect>
+<text x="951" y="340" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">100</text>
+<rect x="938" y="209.0725464419453" width="12" height="104.9274535580547" fill="#526687"><title>control, age 100, 43.72</title></rect>
+<text x="994" y="340" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">200</text>
+<rect x="981" y="206.20051373666385" width="12" height="107.79948626333615" fill="#526687"><title>control, age 200, 44.92</title></rect>
+<rect x="780" y="299.01735560050264" width="12" height="14.98264439949734" fill="#007a68"><title>growth, age 0, 6.24</title></rect>
+<rect x="823" y="287.17831796440385" width="12" height="26.821682035596133" fill="#007a68"><title>growth, age 10, 11.18</title></rect>
+<rect x="866" y="273.5571142864195" width="12" height="40.442885713580516" fill="#007a68"><title>growth, age 20, 16.85</title></rect>
+<rect x="909" y="243.3880462059653" width="12" height="70.61195379403469" fill="#007a68"><title>growth, age 40, 29.42</title></rect>
+<rect x="952" y="213.9868645850882" width="12" height="100.0131354149118" fill="#007a68"><title>growth, age 100, 41.67</title></rect>
+<rect x="995" y="206.29869272462724" width="12" height="107.70130727537276" fill="#007a68"><title>growth, age 200, 44.88</title></rect>
+<path d="M758 504h260" stroke="#ccd5d1"/>
+<text x="750" y="508" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">0</text>
+<path d="M758 444.0h260" stroke="#ccd5d1"/>
+<text x="750" y="448.0" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">25</text>
+<path d="M758 384h260" stroke="#ccd5d1"/>
+<text x="750" y="388" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">50</text>
+<text x="779" y="530" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">0</text>
+<rect x="766" y="488.80936553952733" width="12" height="15.190634460472642" fill="#526687"><title>control, age 0, 6.33</title></rect>
+<text x="822" y="530" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">10</text>
+<rect x="809" y="469.7272745011907" width="12" height="34.27272549880927" fill="#526687"><title>control, age 10, 14.28</title></rect>
+<text x="865" y="530" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">20</text>
+<rect x="852" y="454.9477951650846" width="12" height="49.052204834915386" fill="#526687"><title>control, age 20, 20.44</title></rect>
+<text x="908" y="530" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">40</text>
+<rect x="895" y="435.2550079979329" width="12" height="68.74499200206708" fill="#526687"><title>control, age 40, 28.64</title></rect>
+<text x="951" y="530" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">100</text>
+<rect x="938" y="412.3685523153268" width="12" height="91.63144768467322" fill="#526687"><title>control, age 100, 38.18</title></rect>
+<text x="994" y="530" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">200</text>
+<rect x="981" y="411.7456211236473" width="12" height="92.25437887635269" fill="#526687"><title>control, age 200, 38.44</title></rect>
+<rect x="780" y="488.74760909222925" width="12" height="15.252390907770728" fill="#007a68"><title>growth, age 0, 6.36</title></rect>
+<rect x="823" y="479.01214988866224" width="12" height="24.98785011133776" fill="#007a68"><title>growth, age 10, 10.41</title></rect>
+<rect x="866" y="464.2765961188957" width="12" height="39.72340388110429" fill="#007a68"><title>growth, age 20, 16.55</title></rect>
+<rect x="909" y="438.5557286072728" width="12" height="65.44427139272722" fill="#007a68"><title>growth, age 40, 27.27</title></rect>
+<rect x="952" y="413.5205458842045" width="12" height="90.47945411579546" fill="#007a68"><title>growth, age 100, 37.70</title></rect>
+<rect x="995" y="408.69331833444704" width="12" height="95.30668166555294" fill="#007a68"><title>growth, age 200, 39.71</title></rect>
+<path d="M758 694h260" stroke="#ccd5d1"/>
+<text x="750" y="698" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">0</text>
+<path d="M758 634.0h260" stroke="#ccd5d1"/>
+<text x="750" y="638.0" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">25</text>
+<path d="M758 574h260" stroke="#ccd5d1"/>
+<text x="750" y="578" font-size="11" font-weight="400" text-anchor="end" fill="#17363b">50</text>
+<text x="779" y="720" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">0</text>
+<rect x="766" y="678.925368629445" width="12" height="15.074631370555046" fill="#526687"><title>control, age 0, 6.28</title></rect>
+<text x="822" y="720" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">10</text>
+<rect x="809" y="663.1269591598563" width="12" height="30.873040840143766" fill="#526687"><title>control, age 10, 12.86</title></rect>
+<text x="865" y="720" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">20</text>
+<rect x="852" y="643.8386328643409" width="12" height="50.16136713565915" fill="#526687"><title>control, age 20, 20.90</title></rect>
+<text x="908" y="720" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">40</text>
+<rect x="895" y="624.5548923213612" width="12" height="69.44510767863885" fill="#526687"><title>control, age 40, 28.94</title></rect>
+<text x="951" y="720" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">100</text>
+<rect x="938" y="598.3750899266552" width="12" height="95.62491007334482" fill="#526687"><title>control, age 100, 39.84</title></rect>
+<text x="994" y="720" font-size="12" font-weight="400" text-anchor="middle" fill="#17363b">200</text>
+<rect x="981" y="592.5127012726869" width="12" height="101.48729872731312" fill="#526687"><title>control, age 200, 42.29</title></rect>
+<rect x="780" y="678.7349967916094" width="12" height="15.265003208390556" fill="#007a68"><title>growth, age 0, 6.36</title></rect>
+<rect x="823" y="670.4976751200746" width="12" height="23.502324879925393" fill="#007a68"><title>growth, age 10, 9.79</title></rect>
+<rect x="866" y="650.8191054469213" width="12" height="43.18089455307865" fill="#007a68"><title>growth, age 20, 17.99</title></rect>
+<rect x="909" y="623.5221428203491" width="12" height="70.47785717965085" fill="#007a68"><title>growth, age 40, 29.37</title></rect>
+<rect x="952" y="594.0763413037653" width="12" height="99.92365869623474" fill="#007a68"><title>growth, age 100, 41.63</title></rect>
+<rect x="995" y="599.6633361017387" width="12" height="94.33666389826132" fill="#007a68"><title>growth, age 200, 39.31</title></rect>
+<text x="32" y="766" font-size="14" font-weight="400" text-anchor="start" fill="#17363b">Ages in turns, shown at equal intervals for comparison. Distances include only survivors from broods hatched by turn 800.</text>
+<text x="32" y="789" font-size="14" font-weight="400" text-anchor="start" fill="#17363b">Spacing is the mean straight-line distance across living pairs from the same egg sac. Each layout uses ten matched seeds.</text>
+</svg>

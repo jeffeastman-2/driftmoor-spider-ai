@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="570" viewBox="0 0 1050 570" font-family="Helvetica,Arial,sans-serif" fill="#16333a">
+<rect width="1050" height="570" fill="#faf9f4"/>
+<text x="32" y="36" text-anchor="start" font-size="13" font-weight="700">DRIFTMOOR   /   2G.2     •     JUVENILE SURVIVAL</text>
+<text x="32" y="75" text-anchor="start" font-size="29" font-weight="700">Change in survival through age 200</text>
+<text x="32" y="102" text-anchor="start" font-size="16" font-weight="400">2G.2 minus 2G.1 in percentage points. Each row starts from the same seed across all layouts.</text>
+<text x="30" y="147" text-anchor="start" font-size="15" font-weight="700">Seed</text>
+<rect x="20" y="188" width="1010" height="32" fill="#ecefe9"/>
+<text x="30" y="209" text-anchor="start" font-size="14" font-weight="600">631</text>
+<text x="30" y="243" text-anchor="start" font-size="14" font-weight="600">647</text>
+<rect x="20" y="256" width="1010" height="32" fill="#ecefe9"/>
+<text x="30" y="277" text-anchor="start" font-size="14" font-weight="600">659</text>
+<text x="30" y="311" text-anchor="start" font-size="14" font-weight="600">673</text>
+<rect x="20" y="324" width="1010" height="32" fill="#ecefe9"/>
+<text x="30" y="345" text-anchor="start" font-size="14" font-weight="600">691</text>
+<text x="30" y="379" text-anchor="start" font-size="14" font-weight="600">709</text>
+<rect x="20" y="392" width="1010" height="32" fill="#ecefe9"/>
+<text x="30" y="413" text-anchor="start" font-size="14" font-weight="600">727</text>
+<text x="30" y="447" text-anchor="start" font-size="14" font-weight="600">743</text>
+<rect x="20" y="460" width="1010" height="32" fill="#ecefe9"/>
+<text x="30" y="481" text-anchor="start" font-size="14" font-weight="600">761</text>
+<text x="30" y="515" text-anchor="start" font-size="14" font-weight="600">773</text>
+<text x="240" y="147" text-anchor="middle" font-size="18" font-weight="700">A   Random floor</text>
+<text x="134" y="175" text-anchor="middle" font-size="12" font-weight="400">-30</text>
+<text x="240" y="175" text-anchor="middle" font-size="12" font-weight="400">0</text>
+<text x="346" y="175" text-anchor="middle" font-size="12" font-weight="400">+30</text>
+<path d="M240 186v342" stroke="#8da2a0"/>
+<rect x="177.3173076923077" y="198" width="62.6826923076923" height="12" rx="2" fill="#b84627"/>
+<text x="172.3173076923077" y="208" text-anchor="end" font-size="12" font-weight="600">-17.7</text>
+<rect x="207.61111111111111" y="232" width="32.38888888888888" height="12" rx="2" fill="#b84627"/>
+<text x="202.61111111111111" y="242" text-anchor="end" font-size="12" font-weight="600">-9.2</text>
+<rect x="228.48596256684493" y="266" width="11.514037433155076" height="12" rx="2" fill="#b84627"/>
+<text x="223.48596256684493" y="276" text-anchor="end" font-size="12" font-weight="600">-3.3</text>
+<rect x="240" y="300" width="40.68833943833944" height="12" rx="2" fill="#00746b"/>
+<text x="285.6883394383394" y="310" text-anchor="start" font-size="12" font-weight="600">+11.5</text>
+<rect x="240" y="334" width="44.328449328449324" height="12" rx="2" fill="#00746b"/>
+<text x="289.3284493284493" y="344" text-anchor="start" font-size="12" font-weight="600">+12.5</text>
+<rect x="240" y="368" width="76.81845238095238" height="12" rx="2" fill="#00746b"/>
+<text x="321.8184523809524" y="378" text-anchor="start" font-size="12" font-weight="600">+21.7</text>
+<rect x="240" y="402" width="5.018939393939399" height="12" rx="2" fill="#00746b"/>
+<text x="250.0189393939394" y="412" text-anchor="start" font-size="12" font-weight="600">+1.4</text>
+<rect x="229.80769230769232" y="436" width="10.192307692307686" height="12" rx="2" fill="#b84627"/>
+<text x="224.80769230769232" y="446" text-anchor="end" font-size="12" font-weight="600">-2.9</text>
+<rect x="211.60714285714286" y="470" width="28.392857142857142" height="12" rx="2" fill="#b84627"/>
+<text x="206.60714285714286" y="480" text-anchor="end" font-size="12" font-weight="600">-8.0</text>
+<rect x="198.59375" y="504" width="41.40625" height="12" rx="2" fill="#b84627"/>
+<text x="193.59375" y="514" text-anchor="end" font-size="12" font-weight="600">-11.7</text>
+<text x="552" y="147" text-anchor="middle" font-size="18" font-weight="700">B   7 factories</text>
+<text x="446" y="175" text-anchor="middle" font-size="12" font-weight="400">-30</text>
+<text x="552" y="175" text-anchor="middle" font-size="12" font-weight="400">0</text>
+<text x="658" y="175" text-anchor="middle" font-size="12" font-weight="400">+30</text>
+<path d="M552 186v342" stroke="#8da2a0"/>
+<rect x="488.34278002699057" y="198" width="63.657219973009454" height="12" rx="2" fill="#b84627"/>
+<text x="483.34278002699057" y="208" text-anchor="end" font-size="12" font-weight="600">-18.0</text>
+<rect x="506.53431372549016" y="232" width="45.46568627450981" height="12" rx="2" fill="#b84627"/>
+<text x="501.53431372549016" y="242" text-anchor="end" font-size="12" font-weight="600">-12.9</text>
+<rect x="552" y="266" width="29.32571684587814" height="12" rx="2" fill="#00746b"/>
+<text x="586.3257168458781" y="276" text-anchor="start" font-size="12" font-weight="600">+8.3</text>
+<rect x="552" y="300" width="17.351190476190474" height="12" rx="2" fill="#00746b"/>
+<text x="574.3511904761905" y="310" text-anchor="start" font-size="12" font-weight="600">+4.9</text>
+<rect x="552" y="334" width="17.666666666666668" height="12" rx="2" fill="#00746b"/>
+<text x="574.6666666666666" y="344" text-anchor="start" font-size="12" font-weight="600">+5.0</text>
+<rect x="517.186274509804" y="368" width="34.81372549019607" height="12" rx="2" fill="#b84627"/>
+<text x="512.186274509804" y="378" text-anchor="end" font-size="12" font-weight="600">-9.9</text>
+<rect x="552" y="402" width="31.744791666666668" height="12" rx="2" fill="#00746b"/>
+<text x="588.7447916666666" y="412" text-anchor="start" font-size="12" font-weight="600">+9.0</text>
+<rect x="539.9381793478261" y="436" width="12.061820652173914" height="12" rx="2" fill="#b84627"/>
+<text x="534.9381793478261" y="446" text-anchor="end" font-size="12" font-weight="600">-3.4</text>
+<rect x="491.0190058479532" y="470" width="60.98099415204677" height="12" rx="2" fill="#b84627"/>
+<text x="486.0190058479532" y="480" text-anchor="end" font-size="12" font-weight="600">-17.3</text>
+<rect x="552" y="504" width="62.51185395922237" height="12" rx="2" fill="#00746b"/>
+<text x="619.5118539592223" y="514" text-anchor="start" font-size="12" font-weight="600">+17.7</text>
+<text x="864" y="147" text-anchor="middle" font-size="18" font-weight="700">C   14 factories</text>
+<text x="758" y="175" text-anchor="middle" font-size="12" font-weight="400">-30</text>
+<text x="864" y="175" text-anchor="middle" font-size="12" font-weight="400">0</text>
+<text x="970" y="175" text-anchor="middle" font-size="12" font-weight="400">+30</text>
+<path d="M864 186v342" stroke="#8da2a0"/>
+<rect x="822.9450757575758" y="198" width="41.05492424242425" height="12" rx="2" fill="#b84627"/>
+<text x="817.9450757575758" y="208" text-anchor="end" font-size="12" font-weight="600">-11.6</text>
+<rect x="864" y="232" width="17.092363261093904" height="12" rx="2" fill="#00746b"/>
+<text x="886.0923632610939" y="242" text-anchor="start" font-size="12" font-weight="600">+4.8</text>
+<rect x="790.3888888888889" y="266" width="73.6111111111111" height="12" rx="2" fill="#b84627"/>
+<text x="785.3888888888889" y="276" text-anchor="end" font-size="12" font-weight="600">-20.8</text>
+<rect x="776.5160256410256" y="300" width="87.48397435897436" height="12" rx="2" fill="#b84627"/>
+<text x="771.5160256410256" y="310" text-anchor="end" font-size="12" font-weight="600">-24.8</text>
+<rect x="862.929292929293" y="334" width="1.070707070707051" height="12" rx="2" fill="#b84627"/>
+<text x="857.929292929293" y="344" text-anchor="end" font-size="12" font-weight="600">-0.3</text>
+<rect x="864" y="368" width="35.849567099567096" height="12" rx="2" fill="#00746b"/>
+<text x="904.8495670995671" y="378" text-anchor="start" font-size="12" font-weight="600">+10.1</text>
+<rect x="831.1904761904761" y="402" width="32.80952380952381" height="12" rx="2" fill="#b84627"/>
+<text x="826.1904761904761" y="412" text-anchor="end" font-size="12" font-weight="600">-9.3</text>
+<rect x="864" y="436" width="7.9129185407296445" height="12" rx="2" fill="#00746b"/>
+<text x="876.9129185407296" y="446" text-anchor="start" font-size="12" font-weight="600">+2.2</text>
+<rect x="841.7911931818181" y="470" width="22.208806818181817" height="12" rx="2" fill="#b84627"/>
+<text x="836.7911931818181" y="480" text-anchor="end" font-size="12" font-weight="600">-6.3</text>
+<rect x="800.6755698005699" y="504" width="63.32443019943019" height="12" rx="2" fill="#b84627"/>
+<text x="795.6755698005699" y="514" text-anchor="end" font-size="12" font-weight="600">-17.9</text>
+<text x="30" y="550" text-anchor="start" font-size="14" font-weight="400">Only hatchlings with a full 200-turn observation window are included. Positive values favor the developmental mask.</text>
+</svg>

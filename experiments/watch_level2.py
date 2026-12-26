@@ -406,12 +406,15 @@ class LiveRun:
                      .replace("DELAY_MS", str(int(self.display_interval*1000))))
             with temp.open("a") as stream:
                 stream.write(clock)
+        if getattr(self, "decorate_map", None):
+            temp.write_text(self.decorate_map(temp.read_text()))
         temp.replace(path)
 
 
 def create_app(run,interval=2.):
     from web_spectator import create_app as spectator_app
-    app=spectator_app(run.output,controls_html=CONTROLS)
+    controls = CONTROLS.replace("Paused · scripted baseline", "Paused · " + run.mode) if getattr(run, "decorate_map", None) else CONTROLS
+    app=spectator_app(run.output,controls_html=controls)
     async def status(request):
         return web.json_response(run.status())
     async def control(request):

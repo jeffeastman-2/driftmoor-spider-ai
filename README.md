@@ -1,150 +1,142 @@
-# Driftmoor creature-controller experiments (dJEPA)
+# Driftmoor Spider AI
 
-This project owns the learned spider controllers, encounter harnesses, training,
-experiments and live ecology viewer. Driftmoor supplies the world, geometry,
-movement, combat dice and map renderer through a separate compatible checkout.
-There is no video pipeline, V-JEPA dependency or LLM call in creature inference.
+Watch a spider colony hunt, build webs, raise broods and compete for food in
+Level 2 of the Echoing Caverns. Each spider has its own recurrent memory.
+The colony shares trained weights. Rats, crickets and couriers follow scripted
+policies, and Driftmoor resolves movement, sensing, web contact and combat.
 
-Current reference, audited December 6, 2026:
+**Try the seven-site cavern with seed 691.** The first 16 spiderlings hatch
+at turn 88 in the tested build. Look for smaller silver spiders, hover to
+inspect growth, and use the history slider to replay a chase.
 
-- [DESIGN.md](DESIGN.md): active lifecycle network, pursuit motor, observations,
-  goals, memory, engine boundary and what is still procedural.
-- [Experiment index](experiments/README.md): current runners and historical work.
-- [Population baselines](experiments/POPULATION_BASELINE.md): three matched
-  10 × 1,000-turn hunger experiments and their limits.
-- [Driftmoor integration plan](DRIFTMOOR_INTEGRATION.md): production boundaries,
-  missing dependencies, database migration and incremental acceptance criteria.
-
-## What currently runs
-
-The experimental learned viewer uses two networks per spider: a **152-input
-lifecycle encoder → GRU(64) → nine-goal head**, and a separate learned pursuit
-motor with 36 observations, GRU(48) and a scorer for 21-value motor candidates.
-Each creature has its own two memories and target bookkeeping; weights are
-shared and fixed during a run. The current local lifecycle checkpoint is
-`safe-recovery-model-v4/gru.pt` (feature schema **v3**, despite the v4 run name).
-
-The lifecycle network chooses hunt, approach meal, wrap, feed, seek mate,
-approach mate, court, defend or survive. Procedural motor controllers translate
-those goals into engine commands. Other residents are scripted: small creatures
-forage/flee; Shadowbeasts pursue sufficiently large perceived bodies. Rats and
-crickets are excluded from Shadowbeast prey choices; replacement beasts inherit
-that preference. Shadowbeast eating/metabolism is not implemented or planned in
-this checkpoint.
-
-The older `watch_level2` runner uses authored lifecycle goals unless explicitly
-configured otherwise. Choosing a neural pursuit checkpoint alone does **not**
-install the learned lifecycle selector. The banner and controller signature
-identify what a viewer actually loaded. Neither viewer is the normal Driftmoor
-player session; the neural controller is not yet integrated into that session.
+[Survival and dispersal](experiments/djepa2g3/results/results.md) ·
+[Experiment guide](experiments/README.md) · [Controller design](DESIGN.md)
 
 ## Setup
 
-Run commands from this repository. The simulator and VS Code use the sibling
-`../Driftmoor` checkout so gameplay and research share authored body dimensions.
-The simulator falls back to `../Driftmoor-spider-sim` when the sibling Driftmoor
-directory is absent. For historical runs, select the original engine explicitly.
+Use Git and Python 3.12. The commands below are for macOS or Linux. Start in
+a parent directory where you want three sibling checkouts. One virtual
+environment in Spider AI is sufficient for the spectator.
+
+| Repository | Local directory | What it provides |
+|---|---|---|
+| [Spider AI](https://github.com/jeffeastman-2/driftmoor-spider-ai) | `driftmoor-spider-ai` | Controllers, checkpoints, experiments and viewer |
+| [Driftmoor](https://github.com/jeffeastman-2/Driftmoor) | `Driftmoor` | Game engine, rules, cavern geometry and map renderer |
+| [Layered ATN](https://github.com/jeffeastman-2/layered-atn) | `LATN` | Driftmoor's natural-language parser, installed as the Python package `latn` |
+
+If you already cloned Spider AI, start one directory above it and skip that
+clone command. Keep the folder names and capitalization shown below.
 
 ```sh
-python3 -m pip install -r requirements.txt -r ../Driftmoor/requirements.txt
-python3 -m pytest -q tests experiments
+git clone --depth 1 https://github.com/jeffeastman-2/layered-atn.git LATN
+git clone --depth 1 https://github.com/jeffeastman-2/Driftmoor.git
+git clone --depth 1 https://github.com/jeffeastman-2/driftmoor-spider-ai.git
+cd driftmoor-spider-ai
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt -r ../Driftmoor/requirements.txt -e ../LATN
+python -m pip check
 ```
 
-Set `DRIFTMOOR_ROOT` before starting Python to select another compatible game
-checkout. Some older launchers also accept `--driftmoor-root`; the learned viewer
-uses the environment/default selection. One process loads one game checkout.
-VS Code's included settings expose both projects to reference resolution while
-keeping this repository as the workspace you edit.
+The two neural checkpoints ship with this repository. No training, external
+weight download, GPU, model server, Ollama setup or API key is needed to
+watch the spiders. The separate [Driftmoor campaign](https://github.com/jeffeastman-2/Driftmoor#quick-start)
+has additional requirements for its LLM-driven characters.
 
-## Watch the learned lifecycle model
+## Watch a colony
 
-Checkpoints are deliberately outside Git. On the development machine the
-artifact root is `~/Documents/ChatGPT/White Fang/experiments`. Set these paths to
-existing compatible weights; there is no automatic model download.
+Run these commands from `driftmoor-spider-ai`. Reactivate the environment
+with `source .venv/bin/activate` whenever you open a new terminal.
 
 ```sh
-export DRIFTMOOR_ROOT="$HOME/Python/Driftmoor"
-export ARTIFACT_ROOT="$HOME/Documents/ChatGPT/White Fang/experiments"
-export PURSUIT_WEIGHTS="$ARTIFACT_ROOT/pursuit-imitation-v1/spider.pt"
-python3 -m experiments.watch_learned_lifecycle \
-  --output /tmp/driftmoor-learned-new-run \
-  --model "$ARTIFACT_ROOT/safe-recovery-model-v4/gru.pt" \
-  --pursuit "$PURSUIT_WEIGHTS" --seed 631 --rounds 1000 --interval 1 --port 8082
+python -m experiments.djepa2g3.view B --seed 691 --port 8096
 ```
 
-Use a new output directory. Open <http://localhost:8082/?view=spiders>:
+Open [the local spectator](http://127.0.0.1:8096/?view=spiders). It starts
+paused. Click **Run / resume** or **One round** to advance the simulation.
+The map's **Play** button replays recorded turns. Keep the viewer tab visible
+during live playback. **Restart with new seed** begins a new episode.
+Stop the server with Ctrl+C.
 
-- **Run / resume** continues the current encounter; **One round** advances once.
-- **Restart with new seed** archives the episode and begins a fresh paused one.
-- The status line displays the seed and current checkpoint.
-- `--resume` restores a saved episode with the same seed and controller signature;
-  it refuses divergent replay. Older histories may require their recorded code
-  revision as well as their original weights.
-- `--next-model PATH` queues compatible weights for the next Restart while
-  retaining the current encounter's original weights and memories.
+| Layout | Rat burrows | Cricket nests | Replacement rule |
+|---|---:|---:|---|
+| A | 0 | 0 | Random valid cavern floor |
+| B | 3 | 4 | Random site of the same species |
+| C | 6 | 8 | More distributed sites, including B's seven |
 
-For an authored baseline viewer, use
-`python3 -m experiments.watch_level2 --output /tmp/driftmoor-scripted-new-run --port 8081`.
-This minimal command is the ordinary scripted ecology, not a matched paired
-lifecycle control; see [LEVEL2_ECOLOGY.md](experiments/LEVEL2_ECOLOGY.md) and
-[LIFECYCLE.md](experiments/LIFECYCLE.md) for the extra lifecycle flags.
-Ports are conventions, not persistent services; launching these commands starts
-local servers. A repository checkout does not itself start a viewer.
+Replace `B` in the command with `A` or `C` to change layout. Amber R badges
+and green C badges mark the four-foot spawn areas for observers. Spiders
+receive no factory coordinates. Empty egg sacs disappear from the 2G.2 and
+2G.3 maps at hatching. Silver juveniles acquire adult colors after reaching
+both 200 turns of age and 0.5 food units.
 
-## Batch runs, training and saved evidence
+### Setup checks
 
-[LEARNED_LIFECYCLE.md](experiments/LEARNED_LIFECYCLE.md) records dataset splits,
-corrective imitation, fine-tuning and matched evaluation commands.
-`experiments.evaluate_learned_lifecycle` runs the teacher **and** each supplied
-model on each seed; one model with ten seeds therefore launches twenty trials.
-The November hunger sweeps instead ran only the fixed learned controller.
-Their exact standalone drivers and artifact locations are documented in
-[POPULATION_BASELINE.md](experiments/POPULATION_BASELINE.md).
+- **Missing Python module** — Run `python -c "import sys, torch, aiohttp, latn; print(sys.executable)"`.
+  The interpreter should be inside Spider AI's `.venv`. Reinstall the three
+  dependencies listed in Setup in that environment if necessary.
+- **Engine checkout missing** — Confirm `../Driftmoor/engine` exists. For a
+  different location, set `DRIFTMOOR_ROOT` to the absolute Driftmoor checkout
+  before starting Python and adjust the requirements path accordingly.
+- **Address already in use** — Choose an unused port such as `--port 8102`
+  and open the same port in the browser.
+- **VS Code** — Open the Spider AI folder and select `.venv/bin/python`
+  with **Python: Select Interpreter**. The viewer creates a fresh world
+  database and writes local episodes under `experiments/djepa2a/runs-ui/`.
 
-Keep generated datasets, model weights and full histories outside Git. Small
-reports belong in `experiments/results/`. The original video-based prototype
-was removed; old historical checkpoints need not be downloaded to use current
-compatible local weights.
+## Recent experiments
 
-## Current ecology decisions and limits
+| Study | Change | What to inspect |
+|---|---|---|
+| [2G.3](experiments/djepa2g3/README.md) | Movement grows from 5 to 30 feet per six-second turn | Survival through age 200, distance from hatch point and sibling spacing |
+| [2G.2](experiments/djepa2g2/README.md) | Juveniles cannot select mate-seeking, approach-mate or courtship goals | [Survival and maturity](experiments/djepa2g2/results/results.md) |
+| [2G.1](experiments/djepa2g1/README.md) | Fixed rat burrows and cricket nests | [Spatial concentration and web placement](experiments/djepa2g1/results/results.md) |
+| [2F](experiments/djepa2f/README.md) | One opportunity bite per spider per round | Stationary attacks as prey or couriers leave reach |
+| [2A](experiments/djepa2a/README.md) through [2E](experiments/djepa2e/README.md) | Physical silk, connected webs, trapping, reproduction and juvenile reserves | How ecological rules shape colony size |
 
-The learned viewer uses six-second rounds, hunger +1 percentage point per round,
-80% initial hunger for founders and hatchlings, finite food, wrapping, feeding,
-food-supported recovery, mating and accelerated hatching. The 50% hunger variants
-were batch interventions; **they have not changed live/default rules**. See
-[LIFECYCLE.md](experiments/LIFECYCLE.md) for ordinary-run defaults versus the
-learned viewer's recovery/30% mating-cutoff profile.
+The 2G.2 mask eliminated juvenile reproductive choices. Pooled survival to
+age 200 fell from 36.75% to 33.28% in those trials. The 2G.3 comparison keeps
+that mask in both arms and isolates the age-based movement change. The
+allowance grows by 0.125 feet per turn. Roaming uses at most half. The
+usual five-foot roam and ten-foot chase already fit at age 40.
 
-Eight of ten founding pairs established populations in the 50%-founder trials.
-Early losses to Shadowbeasts are accepted ecological outcomes; no initial grace
-period or guaranteed reproduction was added. Controllers can still make poor
-post-combat food choices. Population survival alone does not establish neural
-world-model accuracy or production readiness.
+In 2G.3, ten-turn-old spiderlings averaged **26.44 ft** from their hatch
+points, down from 36.26 ft. Siblings were also closer to each other.
+By age 100 the spacing difference was under a foot. Survival through age
+200 was 32.54% versus 33.28% in 2G.2. These ten seeds suggest slower early
+dispersal without a clear survival benefit.
 
-This is JEPA-inspired work: private perception, recurrent state, shallow goal
-hierarchy and separately studied outcome predictors. The current live goal
-head imitates demonstrations; it does not use an operational world-model/cost
-planner, beam search, online learning or a learned configurator. The next research
-step is to improve and validate the existing offline action-conditioned
-prediction work before letting forecasts influence decisions.
+## How the spiders decide
 
-## Code map
+The [RL-1 lifecycle network](experiments/rl1/README.md) encodes 152 inputs
+and uses a GRU with 64 hidden units to score nine goals. Each spider chooses
+among allowable goals and uses a separate learned pursuit motor plus local
+movement rules. The silk rule can take priority after feeding. A large group
+can converge on the same target without an explicit group command.
 
-| Location | Responsibility |
-|---|---|
-| `spider_sim/lifecycle_model.py`, `learned_lifecycle.py` | Lifecycle features, network, inference and motor execution |
-| `spider_sim/pursuit.py`, `locomotion.py`, `meal_target.py` | Learned pursuit, local detours and shared meal selection |
-| `spider_sim/ecology.py`, `lifecycle.py`, `feeding.py` | Experiment world adapter, resources/births and authored teacher |
-| `experiments/watch_learned_lifecycle.py`, `watch_level2.py` | Learned and authored live viewers |
-| `experiments/collect_*`, `train_lifecycle_model.py` | Private experience recording, corrections and offline training |
-| `experiments/train_lifecycle_predictor.py` | Separate frozen-representation predictor experiment |
-| `spider_sim/runtime.py` | External Driftmoor checkout selection |
-| `tests/`, `experiments/test_*.py` | Engine-adapter, controller, model and viewer regression checks |
+The active viewer uses frozen [RL-1](models/rl1/) and
+[original-v4](models/original-v4/) checkpoints. No online training occurs.
+[Predictive representation learning](experiments/djepa1/README.md) and
+[one-step planning](experiments/JEPA_PLANNING.md) are separate experiments.
+See the [integration plan](DRIFTMOOR_INTEGRATION.md) for the campaign boundary.
 
-## Last validation
+## Tests and reproduction
 
-December 6, 2026: all 300 project regression tests passed against the compatible
-experimental engine worktree. Documentation links, learned-viewer CLI arguments,
-checkpoint loading, feature lengths (99/145/152) and both network parameter
-counts were checked. This does not certify compatibility with current Driftmoor
-main; its production integration gates are listed separately.
+Use a fresh database for tests so local campaign state cannot change the fixtures.
+
+```sh
+DRIFTMOOR_WORLD_DB="$(mktemp -d)/world.sqlite3" python -m pytest -q tests experiments
+```
+
+For an optional full comparison, follow [the 2G.3 instructions](experiments/djepa2g3/README.md).
+Each layout uses the same ten seeds for both treatments, with 1,000 turns per
+run. The 60 runs are CPU-intensive. Lower the worker count on smaller machines.
+Published CSVs and charts can be read directly without running the simulation.
+
+The benchmark checks its engine revision and model hashes. The tested
+dependencies are [Driftmoor a343848](https://github.com/jeffeastman-2/Driftmoor/commit/a343848097ffeda47ee4be141c5a1e3761b25a60)
+and [LATN 0f4fc58](https://github.com/jeffeastman-2/layered-atn/commit/0f4fc58cb526565fe5a4635b086b872ec15e27b9).
+If a dependency has moved on, fetch the tested commit before checking it out
+in a fresh clone. Historical training runs may require other artifacts.
+See [training notes](experiments/LEARNED_LIFECYCLE.md) and
+[population baselines](experiments/POPULATION_BASELINE.md).

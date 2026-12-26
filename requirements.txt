@@ -1,3 +1,5 @@
 # Neural predictors and experiment tests
 torch>=2.1.0
 pytest>=7.4.0
+# Local spectator and engine bridge
+aiohttp>=3.9

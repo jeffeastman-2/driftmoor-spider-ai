@@ -42,6 +42,8 @@ def senses(world,actor):
     own=obs["self"];character=world.config.characters[actor].character
     own["max_hp"]=world.max_hp[actor]
     own["speed_ft"]=_movement_budget_feet(character.speed,in_combat=True)
+    if world.juveniles and actor in world.juveniles and hasattr(world.treatment, "movement_cap"):
+        own["speed_ft"] = min(own["speed_ft"], world.treatment.movement_cap(world, actor))
     own["reach_ft"]=max((w.reach for w in wielded_weapons(world.config.characters[actor]) if not w.is_ranged),default=0)
     own["height_above_floor_ft"]=world.heights[actor]
     origin=world.positions[actor];heading=own["heading_deg"]

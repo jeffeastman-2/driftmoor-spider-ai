@@ -8,7 +8,7 @@ from experiments.djepa2a.run import MODEL, MOTOR, HERE
 from experiments.djepa2a.teacher import SilkTeacher
 
 
-def main():
+def main(*, configure_spectator=None):
     from experiments.djepa2c.ecology import GROUPS, Treatment
     from experiments.djepa2b.strategies import ConnectedTeacher, NAMES
     parser = argparse.ArgumentParser(description=__doc__)
@@ -81,6 +81,8 @@ def main():
                 world.silk_teacher = ConnectedTeacher(args.strategy)
                 self.mode = f"dJEPA-2B · RL-1 + {args.strategy}"
             self.controller_signature["silk"] = args.ecology or args.strategy
+            if configure_spectator:
+                configure_spectator(self, world)
             return policies
 
         def status(self):

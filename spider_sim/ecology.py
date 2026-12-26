@@ -266,8 +266,17 @@ class EcologyEncounter:
             angle = math.radians(heading)
             target = (origin[0]+distance*math.cos(angle),origin[1]+distance*math.sin(angle),"")
             budget = _movement_budget_feet(character.speed,in_combat=True)
+            growing = self.juveniles and actor in self.juveniles and hasattr(self.treatment, "movement_cap")
+            if growing:
+                budget = min(budget, self.treatment.movement_cap(self, actor))
             target = limit_movement(character,origin,target,budget,self.geometry,self.config.items,height=self.heights[actor])
-            target = _clamp_position(target,origin,budget)
+            if growing:
+                # The standard clamp rounds to tenths, which can exceed a fractional cap.
+                length = math.dist(origin[:2], target[:2])
+                if length > budget:
+                    target = (*(a + (b-a)*budget/length for a,b in zip(origin[:2],target[:2])), target[2])
+            else:
+                target = _clamp_position(target,origin,budget)
             target = _clamp_to_authored_home(actor,target,character,self.geometry)
             allowed,damage,notes,stop = _check_boundary_crossing(actor,origin,target,character,
                                                              self.geometry.boundaries,self.config.game_time)
@@ -540,12 +549,29 @@ def ecology_round(world,policies,turn):
             from spider_sim.djepa_ecology import senses
             obs=senses(world,cid)
         else:obs=world.observation_for(cid)
+        track_young = (world.juveniles and cid in world.juveniles
+                       and hasattr(world.treatment, "mask_juveniles"))
+        if track_young:
+            obs["development"] = {"juvenile": True, "mask": world.treatment.mask_juveniles}
         command = None
         teacher = getattr(world, "silk_teacher", None)
         if teacher is not None and cid in world.spiders:
             command = teacher(world, cid, obs, turn)
         if command is None:
             command = policy.choose(obs)
+            if track_young:
+                from spider_sim.learned_lifecycle import REPRODUCTIVE_GOALS
+                counts = world.treatment.cohort
+                counts["juvenile_choices"] += 1
+                counts["reproductive_top"] += policy.raw_goal in REPRODUCTIVE_GOALS
+                counts["reproductive_selected"] += policy.goal in REPRODUCTIVE_GOALS
+                if world.treatment.mask_juveniles:
+                    assert policy.goal not in REPRODUCTIVE_GOALS
+                    assert command["action"] not in ("court", "vibrate_web")
+        if track_young and hasattr(world.treatment, "stride"):
+            command = world.treatment.stride(command, obs["self"]["speed_ft"])
+            policy.hunter.task.previous = command
+            policy.last_plan["executed_command"] = dict(command)
         if getattr(world, "prey_routes", None):
             command = world.prey_routes.choose(world, cid, command)
         result=world.act(cid,command)

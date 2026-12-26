@@ -8,8 +8,18 @@ import torch
 from spider_sim.feeding import FeedingPolicy,INTERRUPTIBLE_GOALS
 from spider_sim.meal_target import select_meal
 
+REPRODUCTIVE_GOALS = ('seek_mate', 'approach_mate', 'court')
 _UNSELECTED=object()
 from spider_sim.lifecycle_model import LifecycleModel,FEATURE_NAMES,FEATURE_NAMES_V2,FEATURE_NAMES_V3,GOALS,encode_observation
+
+
+REPRODUCTIVE_INDICES = [GOALS.index(g) for g in REPRODUCTIVE_GOALS]
+
+
+def developmental_logits(logits):
+    allowed = logits.clone()
+    allowed[..., REPRODUCTIVE_INDICES] = -torch.inf
+    return allowed
 
 
 def load(path):
@@ -34,6 +44,11 @@ class LearnedLifecyclePolicy(FeedingPolicy):
         meal=select_meal(obs,self.meal)
         private=dict(obs,self={**obs['self'],**self.proprioception(),'last_goal':self.goal},selected_meal=meal)
         logits,self.hidden=self.model.step(torch.tensor(encode_observation(private,getattr(self.model,'feature_version','v1')),dtype=torch.float32)[None,None],self.hidden)
+        development = obs.get('development')
+        if development is not None and development['juvenile']:
+            self.raw_goal = GOALS[int(logits[0,0].argmax())]
+            if development['mask']:
+                logits = developmental_logits(logits)
         self.last_probabilities=logits[0,0].softmax(-1).tolist()
         selected=GOALS[int(logits[0,0].argmax())]
         command=self.execute(selected,obs,meal=meal)

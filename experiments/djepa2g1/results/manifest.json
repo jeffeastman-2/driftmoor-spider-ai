@@ -1,0 +1,180 @@
+{
+  "baseline": {
+    "engine": "a343848097ffeda47ee4be141c5a1e3761b25a60",
+    "groups": [
+      "2F"
+    ],
+    "seeds": [
+      631,
+      647,
+      659,
+      673,
+      691,
+      709,
+      727,
+      743,
+      761,
+      773
+    ],
+    "turns": 1000,
+    "model": "383ef12a0171bf5cd970d592386fa6734efa471534e66767bedc36da4002b116",
+    "pursuit": "6532baef7b99c64705347a490f9088c86e392b988af1c2d99c5960476a06b631",
+    "treatments": {
+      "baseline": "2E",
+      "messenger_rounds": 100,
+      "founder_hunger": 0.5,
+      "ecology": "C-on",
+      "brood": 16,
+      "incubation": 50,
+      "juvenile_hp": 6,
+      "juvenile_hunger": 0.4,
+      "juvenile_rate": 0.01,
+      "maturity": 200,
+      "reactions_per_spider": 1
+    }
+  },
+  "layouts": {
+    "B": {
+      "rat": [
+        [
+          26,
+          93,
+          "Freight Guardroom"
+        ],
+        [
+          105,
+          64,
+          "Beast Pens"
+        ],
+        [
+          65,
+          146,
+          "Receiving Floor"
+        ]
+      ],
+      "cricket": [
+        [
+          93,
+          134,
+          "Fungal Stores"
+        ],
+        [
+          110,
+          96,
+          "Cold Larder"
+        ],
+        [
+          38,
+          62,
+          "Cistern"
+        ],
+        [
+          60,
+          80,
+          "Receiving Floor"
+        ]
+      ]
+    },
+    "C": {
+      "rat": [
+        [
+          26,
+          93,
+          "Freight Guardroom"
+        ],
+        [
+          105,
+          64,
+          "Beast Pens"
+        ],
+        [
+          65,
+          146,
+          "Receiving Floor"
+        ],
+        [
+          26,
+          135,
+          "Factor's Office"
+        ],
+        [
+          96,
+          102,
+          "Cold Larder"
+        ],
+        [
+          62,
+          35,
+          "Gate of Two Peoples"
+        ]
+      ],
+      "cricket": [
+        [
+          93,
+          134,
+          "Fungal Stores"
+        ],
+        [
+          110,
+          96,
+          "Cold Larder"
+        ],
+        [
+          38,
+          62,
+          "Cistern"
+        ],
+        [
+          60,
+          80,
+          "Receiving Floor"
+        ],
+        [
+          61,
+          167,
+          "Broken Lift"
+        ],
+        [
+          34,
+          108,
+          "Freight Guardroom"
+        ],
+        [
+          92,
+          55,
+          "Beast Pens"
+        ],
+        [
+          111,
+          145,
+          "Fungal Stores"
+        ]
+      ]
+    }
+  },
+  "radius_ft": 4,
+  "emissions": {
+    "Bcricket2": 640,
+    "fallback": 106,
+    "Brat1": 680,
+    "Brat3": 682,
+    "Brat2": 735,
+    "Bcricket4": 583,
+    "Bcricket1": 617,
+    "Bcricket3": 610,
+    "Ccricket4": 271,
+    "Crat2": 294,
+    "Crat4": 320,
+    "Crat6": 328,
+    "Ccricket3": 231,
+    "Ccricket6": 253,
+    "Ccricket7": 247,
+    "Ccricket1": 256,
+    "Ccricket2": 260,
+    "Ccricket5": 246,
+    "Crat3": 295,
+    "Crat5": 325,
+    "Ccricket8": 257,
+    "Crat1": 309
+  }
+}
