@@ -8,6 +8,7 @@ player session and the experiment viewer are separate entry points.
 
 | Task | Module / reference |
 |---|---|
+| [3C oracle observability](djepa3c/README.md) | [Private-signal probes](djepa3c/results/results.md) |
 | [3B.1 varied hunts](djepa3b1/README.md) | [Held-out evaluation](djepa3b1/results/results.md) |
 | [3B hunting pilot](djepa3b/README.md) | [Hunting results](djepa3b/results/results.md) |
 | [3A.1 revised baseline](djepa3a1/README.md) | `python -m experiments.djepa3a1.view B --seed 53003 --port 8098` |
