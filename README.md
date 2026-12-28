@@ -9,6 +9,8 @@ policies, and Driftmoor resolves movement, sensing, web contact and combat.
 at turn 88 in the tested build. Look for smaller silver spiders, hover to
 inspect growth, and use the history slider to replay a chase.
 
+[Hunting oracle pilot](experiments/djepa3b/README.md) ·
+[Revised prey baseline](experiments/djepa3a1/README.md) ·
 [Dispersal oracle pilot](experiments/djepa3a/README.md) ·
 [Forecast benchmarks](experiments/djepa3a0/results/results.md) ·
 [Learned dispersal](experiments/djepa2g4/README.md) ·

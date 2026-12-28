@@ -69,9 +69,11 @@ def finish(r, actor, hatch):
     assert m["age0_alive"] == eligible and m["reproductive_selected"] == 0
     extra = {}
     if getattr(w, "allow_prey_overlap", False):
-        extra = dict(rats=sum(k.startswith("cave_rat_") for k in w.replaced_prey),
-                     crickets=sum(k.startswith("cave_cricket_") for k in w.replaced_prey),
-                     juvenile_survivors_100=m["age100_alive"])
+        extra = dict(
+            rats=sum(k.startswith("cave_rat_") for k in w.replaced_prey),
+            crickets=sum(k.startswith("cave_cricket_") for k in w.replaced_prey),
+            juvenile_survivors_100=m["age100_alive"],
+        )
     return dict(
         **extra,
         eligible=eligible,
@@ -185,7 +187,11 @@ def main(*, output=HERE / "runs", allow_prey_overlap=False):
     root.mkdir(parents=True)
     (root / "protocol.sha256").write_text(digest)
     with ProcessPoolExecutor(args.workers) as pool:
-        jobs = [pool.submit(trial, root, g, s, allow_prey_overlap) for s in SEEDS for g in "ABC"]
+        jobs = [
+            pool.submit(trial, root, g, s, allow_prey_overlap)
+            for s in SEEDS
+            for g in "ABC"
+        ]
         for f in as_completed(jobs):
             print("done", f.result(), flush=True)
 

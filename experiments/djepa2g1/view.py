@@ -9,14 +9,20 @@ from pathlib import Path
 from .factories import Sources, replace_with_sources
 
 
-def main(*, developmental=False, dispersal=False):
+def main(*, developmental=False, dispersal=False, overlap=False):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("group", choices=list("ABC"))
     parser.add_argument("--seed", type=int, default=727)
     parser.add_argument(
         "--port",
         type=int,
-        default=8097 if dispersal else 8094 if developmental else 8091,
+        default=8098
+        if overlap
+        else 8097
+        if dispersal
+        else 8094
+        if developmental
+        else 8091,
     )
     parser.add_argument("--interval", type=float, default=1.0)
     if developmental:
@@ -26,7 +32,7 @@ def main(*, developmental=False, dispersal=False):
             help="Scale movement from 5 to 30 ft with age (outside the 2G.2 benchmark)",
         )
     args = parser.parse_args()
-    if dispersal:
+    if dispersal or overlap:
         args.growth_speed = True
     missing = [name for name in ("aiohttp", "torch") if find_spec(name) is None]
     if missing:
@@ -48,7 +54,9 @@ def main(*, developmental=False, dispersal=False):
                         [
                             str(python),
                             "-m",
-                            "experiments.djepa2g4.view"
+                            "experiments.djepa3a1.view"
+                            if overlap
+                            else "experiments.djepa2g4.view"
                             if dispersal
                             else "experiments.djepa2g2.view"
                             if developmental
@@ -86,6 +94,8 @@ def main(*, developmental=False, dispersal=False):
     version = ("2G.3" if args.growth_speed else "2G.2") if developmental else "2G.1"
     if dispersal:
         version = "2G.4"
+    if overlap:
+        version = "3A.1"
     print(version, "layout", args.group)
     from .overlay import decorate, label
 
@@ -97,6 +107,10 @@ def main(*, developmental=False, dispersal=False):
             from experiments.djepa2g2.spectator import configure_growth
 
             configure_growth(run, world, args.group, args.growth_speed)
+            if overlap:
+                world.allow_prey_overlap = True
+                run.controller_signature["allow_prey_overlap"] = True
+                run.mode = run.mode.replace("2G.3", "3A.1") + " · prey overlap allowed"
             if dispersal:
                 from experiments.djepa2g4.policy import Learned, HERE
                 from experiments.djepa2a.run import digest
