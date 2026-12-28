@@ -1,0 +1,239 @@
+[
+  {
+    "timing": {
+      "group": "A",
+      "seed": 691,
+      "hatch": 235,
+      "timings": [
+        {
+          "horizon": 10,
+          "draw": 0,
+          "continue": 0.26358225010335445,
+          "depart": 0.26163404108956456
+        },
+        {
+          "horizon": 25,
+          "draw": 0,
+          "continue": 0.7368762078694999,
+          "depart": 0.7689444576390088
+        },
+        {
+          "horizon": 100,
+          "draw": 0,
+          "continue": 5.097254250198603,
+          "depart": 5.048069917131215
+        },
+        {
+          "horizon": 10,
+          "draw": 1,
+          "depart": 0.3057100409641862,
+          "continue": 0.26510612526908517
+        },
+        {
+          "horizon": 25,
+          "draw": 1,
+          "depart": 0.764537749812007,
+          "continue": 0.7569079170934856
+        },
+        {
+          "horizon": 100,
+          "draw": 1,
+          "depart": 5.495060583110899,
+          "continue": 6.124734167009592
+        },
+        {
+          "horizon": 10,
+          "draw": 2,
+          "continue": 0.2748398329131305,
+          "depart": 0.27856929088011384
+        },
+        {
+          "horizon": 25,
+          "draw": 2,
+          "continue": 0.7770954170264304,
+          "depart": 0.8211019998416305
+        },
+        {
+          "horizon": 100,
+          "draw": 2,
+          "continue": 5.988835374824703,
+          "depart": 6.174131750129163
+        }
+      ],
+      "restore": 0.004288500174880028,
+      "size": 621726,
+      "juveniles": 16,
+      "capture": 0.005972000304609537,
+      "turn": 236,
+      "actor": "freight_spider_female_7"
+    },
+    "verification": {
+      "layout": "A",
+      "seed": 691,
+      "hatch": 235,
+      "through": 1000,
+      "restored_rounds": 765,
+      "decision": 236,
+      "fork_rounds": 100,
+      "archived_population": true
+    }
+  },
+  {
+    "timing": {
+      "group": "B",
+      "seed": 691,
+      "hatch": 88,
+      "timings": [
+        {
+          "horizon": 10,
+          "draw": 0,
+          "continue": 0.44194166688248515,
+          "depart": 0.44036941695958376
+        },
+        {
+          "horizon": 25,
+          "draw": 0,
+          "continue": 1.1023252080194652,
+          "depart": 1.0737176658585668
+        },
+        {
+          "horizon": 100,
+          "draw": 0,
+          "continue": 6.7446893327869475,
+          "depart": 6.830314542166889
+        },
+        {
+          "horizon": 10,
+          "draw": 1,
+          "depart": 0.44486499996855855,
+          "continue": 0.44285479187965393
+        },
+        {
+          "horizon": 25,
+          "draw": 1,
+          "depart": 1.1112607917748392,
+          "continue": 1.1627043751068413
+        },
+        {
+          "horizon": 100,
+          "draw": 1,
+          "depart": 6.990480292122811,
+          "continue": 7.143915583845228
+        },
+        {
+          "horizon": 10,
+          "draw": 2,
+          "continue": 0.4550705412402749,
+          "depart": 0.45106624998152256
+        },
+        {
+          "horizon": 25,
+          "draw": 2,
+          "continue": 1.1364317093975842,
+          "depart": 1.0799109591171145
+        },
+        {
+          "horizon": 100,
+          "draw": 2,
+          "continue": 7.842760167084634,
+          "depart": 7.419079041108489
+        }
+      ],
+      "restore": 0.004467790946364403,
+      "size": 594433,
+      "juveniles": 16,
+      "capture": 0.004949958994984627,
+      "turn": 89,
+      "actor": "freight_spider_female_2"
+    },
+    "verification": {
+      "layout": "B",
+      "seed": 691,
+      "hatch": 88,
+      "through": 1000,
+      "restored_rounds": 912,
+      "decision": 89,
+      "fork_rounds": 100,
+      "archived_population": true
+    }
+  },
+  {
+    "timing": {
+      "group": "C",
+      "seed": 691,
+      "hatch": 171,
+      "timings": [
+        {
+          "horizon": 10,
+          "draw": 0,
+          "continue": 0.3526543746702373,
+          "depart": 0.3630723753012717
+        },
+        {
+          "horizon": 25,
+          "draw": 0,
+          "continue": 0.9136034590192139,
+          "depart": 0.9027230837382376
+        },
+        {
+          "horizon": 100,
+          "draw": 0,
+          "continue": 8.904295625165105,
+          "depart": 7.922762957867235
+        },
+        {
+          "horizon": 10,
+          "draw": 1,
+          "depart": 0.3532998329028487,
+          "continue": 0.35632679192349315
+        },
+        {
+          "horizon": 25,
+          "draw": 1,
+          "depart": 0.9173656250350177,
+          "continue": 0.9096316248178482
+        },
+        {
+          "horizon": 100,
+          "draw": 1,
+          "depart": 10.115645375102758,
+          "continue": 9.901394791901112
+        },
+        {
+          "horizon": 10,
+          "draw": 2,
+          "continue": 0.36366158397868276,
+          "depart": 0.368085625115782
+        },
+        {
+          "horizon": 25,
+          "draw": 2,
+          "continue": 0.9127937080338597,
+          "depart": 0.9138786252588034
+        },
+        {
+          "horizon": 100,
+          "draw": 2,
+          "continue": 9.409072666894644,
+          "depart": 9.309062999673188
+        }
+      ],
+      "restore": 0.004108500201255083,
+      "size": 608782,
+      "juveniles": 16,
+      "capture": 0.005403874907642603,
+      "turn": 172,
+      "actor": "freight_spider_female_10"
+    },
+    "verification": {
+      "layout": "C",
+      "seed": 691,
+      "hatch": 171,
+      "through": 1000,
+      "restored_rounds": 829,
+      "decision": 172,
+      "fork_rounds": 100,
+      "archived_population": true
+    }
+  }
+]

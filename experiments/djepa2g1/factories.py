@@ -72,7 +72,7 @@ class Sources:
                     )
                 ):
                     continue
-                if any(
+                if not getattr(w, "allow_prey_overlap", False) and any(
                     math.dist((px, py), w.positions[c][:2])
                     < max(2, b.width, w.bodies[c].width)
                     for c in w.active

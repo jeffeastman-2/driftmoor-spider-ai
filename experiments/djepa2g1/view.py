@@ -9,11 +9,15 @@ from pathlib import Path
 from .factories import Sources, replace_with_sources
 
 
-def main(*, developmental=False):
+def main(*, developmental=False, dispersal=False):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("group", choices=list("ABC"))
     parser.add_argument("--seed", type=int, default=727)
-    parser.add_argument("--port", type=int, default=8094 if developmental else 8091)
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=8097 if dispersal else 8094 if developmental else 8091,
+    )
     parser.add_argument("--interval", type=float, default=1.0)
     if developmental:
         parser.add_argument(
@@ -22,6 +26,8 @@ def main(*, developmental=False):
             help="Scale movement from 5 to 30 ft with age (outside the 2G.2 benchmark)",
         )
     args = parser.parse_args()
+    if dispersal:
+        args.growth_speed = True
     missing = [name for name in ("aiohttp", "torch") if find_spec(name) is None]
     if missing:
         # Homebrew Python may be the shell default outside an activated venv.
@@ -42,7 +48,9 @@ def main(*, developmental=False):
                         [
                             str(python),
                             "-m",
-                            "experiments.djepa2g2.view"
+                            "experiments.djepa2g4.view"
+                            if dispersal
+                            else "experiments.djepa2g2.view"
                             if developmental
                             else "experiments.djepa2g1.view",
                             *sys.argv[1:],
@@ -76,6 +84,8 @@ def main(*, developmental=False):
         str(args.interval),
     ]
     version = ("2G.3" if args.growth_speed else "2G.2") if developmental else "2G.1"
+    if dispersal:
+        version = "2G.4"
     print(version, "layout", args.group)
     from .overlay import decorate, label
 
@@ -87,6 +97,15 @@ def main(*, developmental=False):
             from experiments.djepa2g2.spectator import configure_growth
 
             configure_growth(run, world, args.group, args.growth_speed)
+            if dispersal:
+                from experiments.djepa2g4.policy import Learned, HERE
+                from experiments.djepa2a.run import digest
+
+                world.treatment = Learned(args.group, world.seed)
+                run.controller_signature["dispersal_sha256"] = digest(
+                    HERE / "model.json"
+                )
+                run.mode = run.mode.replace("2G.3", "2G.4") + " · learned dispersal"
 
     view.main(configure_spectator=configure)
 

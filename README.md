@@ -9,6 +9,9 @@ policies, and Driftmoor resolves movement, sensing, web contact and combat.
 at turn 88 in the tested build. Look for smaller silver spiders, hover to
 inspect growth, and use the history slider to replay a chase.
 
+[Dispersal oracle pilot](experiments/djepa3a/README.md) ·
+[Forecast benchmarks](experiments/djepa3a0/results/results.md) ·
+[Learned dispersal](experiments/djepa2g4/README.md) ·
 [Survival and dispersal](experiments/djepa2g3/results/results.md) ·
 [Experiment guide](experiments/README.md) · [Controller design](DESIGN.md)
 
@@ -49,11 +52,11 @@ Run these commands from `driftmoor-spider-ai`. Reactivate the environment
 with `source .venv/bin/activate` whenever you open a new terminal.
 
 ```sh
-python -m experiments.djepa2g3.view B --seed 691 --port 8096
+python -m experiments.djepa2g4.view B --seed 691 --port 8097
 ```
 
-Open [the local spectator](http://127.0.0.1:8096/?view=spiders). It starts
-paused. Click **Run / resume** or **One round** to advance the simulation.
+Open [the local spectator](http://127.0.0.1:8097/?view=mature). It starts
+paused. **Mature spiders only** filters the left pane while keeping the whole brood on the map. Switch to **All spiders** for juvenile decisions. Click **Run / resume** or **One round** to advance the simulation.
 The map's **Play** button replays recorded turns. Keep the viewer tab visible
 during live playback. **Restart with new seed** begins a new episode.
 Stop the server with Ctrl+C.
@@ -66,8 +69,8 @@ Stop the server with Ctrl+C.
 
 Replace `B` in the command with `A` or `C` to change layout. Amber R badges
 and green C badges mark the four-foot spawn areas for observers. Spiders
-receive no factory coordinates. Empty egg sacs disappear from the 2G.2 and
-2G.3 maps at hatching. Silver juveniles acquire adult colors after reaching
+receive no factory coordinates. Empty egg sacs disappear from the 2G.2 through
+2G.4 maps at hatching. Silver juveniles acquire adult colors after reaching
 both 200 turns of age and 0.5 food units.
 
 ### Setup checks
@@ -88,6 +91,7 @@ both 200 turns of age and 0.5 food units.
 
 | Study | Change | What to inspect |
 |---|---|---|
+| [2G.4](experiments/djepa2g4/README.md) | Learned choice to step away from siblings when food is scarce | Feeding, spacing and survival versus 2G.3 |
 | [2G.3](experiments/djepa2g3/README.md) | Movement grows from 5 to 30 feet per six-second turn | Survival through age 200, distance from hatch point and sibling spacing |
 | [2G.2](experiments/djepa2g2/README.md) | Juveniles cannot select mate-seeking, approach-mate or courtship goals | [Survival and maturity](experiments/djepa2g2/results/results.md) |
 | [2G.1](experiments/djepa2g1/README.md) | Fixed rat burrows and cricket nests | [Spatial concentration and web placement](experiments/djepa2g1/results/results.md) |
@@ -106,6 +110,11 @@ By age 100 the spacing difference was under a foot. Survival through age
 200 was 32.54% versus 33.28% in 2G.2. These ten seeds suggest slower early
 dispersal without a clear survival benefit.
 
+In [2G.4](experiments/djepa2g4/results/results.md), surviving siblings averaged
+43.35 ft apart at age 200 versus 41.14 ft in 2G.3. Survival rose in A and C
+but fell in B. Pooled survival was 32.29% versus 32.54%. The learned step
+remains experimental.
+
 ## How the spiders decide
 
 The [RL-1 lifecycle network](experiments/rl1/README.md) encodes 152 inputs
@@ -115,7 +124,9 @@ movement rules. The silk rule can take priority after feeding. A large group
 can converge on the same target without an explicit group command.
 
 The active viewer uses frozen [RL-1](models/rl1/) and
-[original-v4](models/original-v4/) checkpoints. No online training occurs.
+[original-v4](models/original-v4/) checkpoints. A frozen [dispersal model](experiments/djepa2g4/model.json)
+can replace a juvenile move or wait with a step away from siblings.
+No online training occurs.
 [Predictive representation learning](experiments/djepa1/README.md) and
 [one-step planning](experiments/JEPA_PLANNING.md) are separate experiments.
 See the [integration plan](DRIFTMOOR_INTEGRATION.md) for the campaign boundary.

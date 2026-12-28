@@ -98,6 +98,8 @@ def main(*, configure_spectator=None):
                 counts = [sum(t.stats[k+"_"+metric] for k in ("rat","cricket","shadowbeast"))
                           for metric in ("attempts","hits","kills")]
                 state["message"] += " · reactions {} · hits {} · kills {}".format(*counts)
+            if hasattr(t,"impact"):
+                state["message"] += f" · dispersal steps {t.impact['departures']}/{t.impact['opportunities']}"
             schedule = self.world.messengers
             if schedule:
                 where = (f"{schedule.origin} → {schedule.destination}" if schedule.actor

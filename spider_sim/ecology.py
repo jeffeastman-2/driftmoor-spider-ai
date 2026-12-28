@@ -95,7 +95,7 @@ class EcologyEncounter:
             from spider_sim.lifecycle import initialize
             initialize(self)
 
-    def random_floor_position(self,body,exclude=()):
+    def random_floor_position(self,body,exclude=(),*,avoid_creatures=True):
         """Choose a zone uniformly, then reject rock, walls and occupied space.
 
         Separate seeded spawn RNG keeps combat dice independent of placement.
@@ -112,7 +112,7 @@ class EcologyEncounter:
                 points=[Position(x+dx,y+dy) for dx in (-body.width/2,0,body.width/2) for dy in (-body.depth/2,0,body.depth/2)]
                 if not all(polygon.contains(p) and not any(obstacle.contains(p) for obstacle in obstacles) for p in points):continue
                 occupied=list(exclude)
-                if hasattr(self,'active'):occupied += [p for cid,p in self.positions.items() if cid in self.active]
+                if avoid_creatures and hasattr(self,'active'):occupied += [p for cid,p in self.positions.items() if cid in self.active]
                 if any(math.dist((x,y),p[:2])<max(2,body.width) for p in occupied):continue
                 return (x,y,name)
         raise ValueError('No valid unoccupied floor position for spawn')
@@ -134,9 +134,17 @@ class EcologyEncounter:
             self.active.discard(parent)
             self.config.characters[newborn]=cs
             if self.prey_routes:
-                self.positions[newborn] = self.prey_routes.birthplace(self, root)
+                site = self.prey_routes.birthplace(self, root)
+                if site is None:
+                    # Deferred placement leaves the parent eligible next round.
+                    del self.config.characters[newborn]
+                    continue
+                self.positions[newborn] = site
             else:
-                self.positions[newborn]=self.random_floor_position(self.bodies[root]) if self.random_prey else self.prey_homes[root]
+                if self.random_prey and getattr(self, "allow_prey_overlap", False):
+                    self.positions[newborn] = self.random_floor_position(self.bodies[root], avoid_creatures=False)
+                else:
+                    self.positions[newborn]=self.random_floor_position(self.bodies[root]) if self.random_prey else self.prey_homes[root]
             self.heights[newborn]=0. if self.random_prey else self.heights[root];self.bodies[newborn]=self.bodies[root]
             self.orientations[newborn]=Orientation();self.sockets[newborn]=self.sockets[root]
             self.max_hp[newborn]=self.max_hp[root];self.active.add(newborn)
@@ -526,7 +534,7 @@ def baseline_policies(world,seed):
                  else ForagerBaseline(seed+n)) for n,cid in enumerate(ordered)}
 
 
-def ecology_round(world,policies,turn):
+def ecology_round(world,policies,turn,*,before_action=None):
     records=[]
     if world.lifecycle:
         from spider_sim.lifecycle import start_round
@@ -541,43 +549,71 @@ def ecology_round(world,policies,turn):
             if world.juveniles and actor in world.juveniles:
                 rate = world.treatment.juvenile_rate
             world.hunger[actor] = min(1., world.hunger[actor] + rate)
-    for cid in sorted(list(world.active)):
+    actors = sorted(world.active)
+    for i, cid in enumerate(actors):
         if cid not in world.active:
             continue
-        policy=policies[cid]
-        if getattr(policy,"neural",False):
-            from spider_sim.djepa_ecology import senses
-            obs=senses(world,cid)
-        else:obs=world.observation_for(cid)
-        track_young = (world.juveniles and cid in world.juveniles
-                       and hasattr(world.treatment, "mask_juveniles"))
+        obs, command, young = _propose(world, policies, turn, cid)
+        if before_action is not None:
+            before_action(cid, obs, command, young, actors[i+1:], records)
+        _execute(world, policies, turn, cid, obs, command, young, records)
+    return _finish_round(world, policies, records)
+
+
+def _propose(world, policies, turn, cid):
+    policy=policies[cid]
+    if getattr(policy,"neural",False):
+        from spider_sim.djepa_ecology import senses
+        obs=senses(world,cid)
+    else:obs=world.observation_for(cid)
+    track_young = (world.juveniles and cid in world.juveniles
+                   and hasattr(world.treatment, "mask_juveniles"))
+    if track_young:
+        obs["development"] = {"juvenile": True, "mask": world.treatment.mask_juveniles}
+    command = None
+    teacher = getattr(world, "silk_teacher", None)
+    if teacher is not None and cid in world.spiders:
+        command = teacher(world, cid, obs, turn)
+    if command is None:
+        command = policy.choose(obs)
         if track_young:
-            obs["development"] = {"juvenile": True, "mask": world.treatment.mask_juveniles}
-        command = None
-        teacher = getattr(world, "silk_teacher", None)
-        if teacher is not None and cid in world.spiders:
-            command = teacher(world, cid, obs, turn)
-        if command is None:
-            command = policy.choose(obs)
-            if track_young:
-                from spider_sim.learned_lifecycle import REPRODUCTIVE_GOALS
-                counts = world.treatment.cohort
-                counts["juvenile_choices"] += 1
-                counts["reproductive_top"] += policy.raw_goal in REPRODUCTIVE_GOALS
-                counts["reproductive_selected"] += policy.goal in REPRODUCTIVE_GOALS
-                if world.treatment.mask_juveniles:
-                    assert policy.goal not in REPRODUCTIVE_GOALS
-                    assert command["action"] not in ("court", "vibrate_web")
-        if track_young and hasattr(world.treatment, "stride"):
-            command = world.treatment.stride(command, obs["self"]["speed_ft"])
-            policy.hunter.task.previous = command
-            policy.last_plan["executed_command"] = dict(command)
-        if getattr(world, "prey_routes", None):
-            command = world.prey_routes.choose(world, cid, command)
-        result=world.act(cid,command)
-        records.append({"round":turn,"actor":cid,"observation":obs,"goal":getattr(policy,"goal","forage"),
-                        "command":command,"result":result,
-                        **({"controller_kind":policy.controller_kind,"plan":policy.last_plan} if getattr(policy,"controller_kind",None) in ("djepa","pursuit") else {})})
+            from spider_sim.learned_lifecycle import REPRODUCTIVE_GOALS
+            counts = world.treatment.cohort
+            counts["juvenile_choices"] += 1
+            counts["reproductive_top"] += policy.raw_goal in REPRODUCTIVE_GOALS
+            counts["reproductive_selected"] += policy.goal in REPRODUCTIVE_GOALS
+            if world.treatment.mask_juveniles:
+                assert policy.goal not in REPRODUCTIVE_GOALS
+                assert command["action"] not in ("court", "vibrate_web")
+    return obs, command, track_young
+
+
+def _execute(world, policies, turn, cid, obs, command, track_young, records):
+    policy = policies[cid]
+    if track_young and hasattr(world.treatment, "stride"):
+        if hasattr(world.treatment, "consider_dispersal"):
+            command = world.treatment.consider_dispersal(world, cid, obs, command, turn)
+        command = world.treatment.stride(command, obs["self"]["speed_ft"])
+        policy.hunter.task.previous = command
+        policy.last_plan["executed_command"] = dict(command)
+    if getattr(world, "prey_routes", None):
+        command = world.prey_routes.choose(world, cid, command)
+    result=world.act(cid,command)
+    records.append({"round":turn,"actor":cid,"observation":obs,"goal":getattr(policy,"goal","forage"),
+                    "command":command,"result":result,
+                    **({"controller_kind":policy.controller_kind,"plan":policy.last_plan} if getattr(policy,"controller_kind",None) in ("djepa","pursuit") else {})})
+
+
+def resume_action(world, policies, turn, cid, obs, command, young, remaining, records):
+    """Complete a captured decision without repeating sensing, recurrent updates or earlier actions."""
+    _execute(world, policies, turn, cid, obs, command, young, records)
+    for actor in remaining:
+        if actor in world.active:
+            _execute(world, policies, turn, actor, *_propose(world, policies, turn, actor), records)
+    return _finish_round(world, policies, records)
+
+
+def _finish_round(world, policies, records):
     births=world.replace_dead_prey()
     for birth in births:
         newborn=birth['actor'];parent_policy=policies.get(birth['home'])

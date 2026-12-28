@@ -20,12 +20,16 @@ CONTROLS = """<span style='font-weight:normal;margin-left:1em'>
 <button onclick="control('pause')">Pause</button>
 <button onclick="control('step')">One round</button>
 <span id='simstate'>Paused · scripted baseline</span>
-<label>Transcript: <select id='actorview' onchange="location.search=this.value==='all'?'?all=1':this.value==='spiders'?'?view=spiders':''">
-<option value='mr'>Mr Spider</option><option value='spiders'>All spiders</option><option value='all'>All creatures</option></select></label></span>
+<label>Transcript: <select id='actorview' onchange="location.search=this.value==='all'?'?all=1':this.value==='mr'?'':'?view='+this.value">
+<option value='mr'>Mr Spider</option><option value='spiders'>All spiders</option><option value='mature'>Mature spiders only</option><option value='all'>All creatures</option></select></label></span>
 <script>
 const viewParams=new URLSearchParams(location.search);
-const actorView=viewParams.has('all')?'all':viewParams.get('view')==='spiders'?'spiders':'mr';
-window.spectatorIncludes=cid=>actorView==='all'||(actorView==='spiders'?cid.startsWith('freight_spider'):cid==='freight_spider');
+const actorView=viewParams.has('all')?'all':viewParams.get('view')||'mr';
+window.spectatorIncludes=(cid,name='')=>{
+ if(actorView==='all')return true;
+ if(actorView==='mature')return cid.startsWith('freight_spider')&&!name.startsWith('Juvenile · ');
+ return actorView==='spiders'?cid.startsWith('freight_spider'):cid==='freight_spider';
+};
 window.spectatorFocus=actorView==='all'?null:actorView==='spiders'?['freight_spider','freight_spider_female']:'freight_spider';
 document.getElementById('actorview').value=actorView;
 async function control(action){
@@ -140,6 +144,8 @@ def explanation(row,names=None,tracks=None):
             text+=f" {goal.title()} {label(command['target'])}: {result['status']}."
             if 'food_remaining' in result:text+=f" Food remaining {result['food_remaining']:.2f} meal units."
         if command['action']=='vibrate_web':text+=' Sends a patterned courtship vibration through the web.'
+        if command.get('turn_reason')=='disperse':
+            text+=' Learned dispersal chose a step away from competing siblings.'
         if goal=='defend':
             threat=plan.get('defense_track')
             text+=' Interrupted activity to fight back against '+label(threat)+'.' if threat else ' Damage interrupted the activity; attacker not identified.'
@@ -377,6 +383,10 @@ class LiveRun:
         from engine.map_renderer import render_turn_slider_html
         world=self.world
         names=screen_names(world)
+        # Freeze life stage in each turn's transcript, including juvenile deaths.
+        young = set(world.juveniles or {}) | {e['actor'] for e in getattr(world,'lifecycle_events',[]) if e['event']=='juvenile_death'}
+        for cid in young:
+            names[cid] = 'Juvenile · ' + names[cid]
         snapshot={'ecology_zone_web_schedule':self.zone_web_schedule,'ecology_behavior_schedule':self.behavior_schedule,'ecology_starvation_schedule':self.starvation_schedule,'ecology_hunger_schedule':self.hunger_schedule,'ecology_lifecycle':self.life_state(),'ecology_incoming_damage':world.incoming_damage,'ecology_web_signals':world.web_signals,'ecology_courtship':{':'.join(k):v for k,v in world.courtship.items()},'ecology_mate_cooldown':world.mate_cooldown,'ecology_mating_events':world.mating_events,'ecology_food':world.food,'ecology_hunger':world.hunger,'ecology_births':world.last_births,'controller_signature':self.controller_signature,'episode':self.episode,'seed':self.seed,'turn':self.round,'scene_place_path':world.geometry.place_path,
             'active_characters':sorted(world.active),
             'current_positions':self.visible_positions(),
@@ -415,6 +425,14 @@ def create_app(run,interval=2.):
     from web_spectator import create_app as spectator_app
     controls = CONTROLS.replace("Paused · scripted baseline", "Paused · " + run.mode) if getattr(run, "decorate_map", None) else CONTROLS
     app=spectator_app(run.output,controls_html=controls)
+    @web.middleware
+    async def transcript_filter(request, handler):
+        response = await handler(request)
+        if request.path == "/" and request.query.get("view") == "mature":
+            # The shared Driftmoor page normally passes only the identifier.
+            response.text = response.text.replace("window.spectatorIncludes(l.cid)", "window.spectatorIncludes(l.cid,l.name)")
+        return response
+    app.middlewares.append(transcript_filter)
     async def status(request):
         return web.json_response(run.status())
     async def control(request):

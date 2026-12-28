@@ -8,6 +8,9 @@ player session and the experiment viewer are separate entry points.
 
 | Task | Module / reference |
 |---|---|
+| [3A sparse dispersal pilot](djepa3a/README.md) | [Pilot results](djepa3a/results/results.md) |
+| [3A.0 checkpoints and decision forks](djepa3a0/README.md) | [Forecast timings](djepa3a0/results/results.md) |
+| [2G.4 learned dispersal](djepa2g4/README.md) | `python -m experiments.djepa2g4.view B --seed 691 --port 8097` |
 | [2G.3 growth speed](djepa2g3/README.md) | `python -m experiments.djepa2g3.view B --seed 691 --port 8096` |
 | [2G.2 juvenile goals](djepa2g2/README.md) | `python -m experiments.djepa2g2.view B --seed 691 --port 8094` |
 | [2G.1 prey sources](djepa2g1/README.md) | `python -m experiments.djepa2g1.view B --seed 691 --port 8091` |

@@ -13,15 +13,15 @@ BASE = HERE.parent / "djepa2g2"
 ARMS = ("control", "growth")
 
 
-def collect(folder):
-    with (BASE / "results/trials.csv").open() as f:
-        old = [r for r in csv.DictReader(f) if r["arm"] == "masked"]
+def collect(folder, base=BASE, reference="masked", arms=ARMS):
+    with (base / "results/trials.csv").open() as f:
+        old = [r for r in csv.DictReader(f) if r["arm"] == reference]
     assert len(old) == len({(r["group"], r["seed"]) for r in old}) == 30
     rows = []
     for ref in old:
         g, seed = ref["group"], int(ref["seed"])
         key = Path(g) / f"{g}-{seed}" / "summary.json"
-        for arm in ARMS:
+        for arm in arms:
             r = json.loads((folder / arm / key).read_text())
             if arm == "control":
                 for k, v in ref.items():
@@ -32,7 +32,7 @@ def collect(folder):
                             v,
                             r[k],
                         )
-                original = BASE / "runs/masked" / key
+                original = base / "runs" / reference / key
                 if original.exists():
                     assert (
                         json.loads(original.read_text())["population"]
@@ -89,16 +89,16 @@ def write_csv(path, rows):
         out.writerows(rows)
 
 
-def compare(rows):
+def compare(rows, labels=ARMS):
     pooled = []
     paired = []
     for group in ("A", "B", "C", "All"):
         arms = [
             [r for r in rows if r["arm"] == a and group in (r["group"], "All")]
-            for a in ARMS
+            for a in labels
         ]
         for age in AGES:
-            for arm, subset in zip(ARMS, arms, strict=True):
+            for arm, subset in zip(labels, arms, strict=True):
                 pooled.append(
                     dict(
                         group=group,
