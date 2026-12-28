@@ -1,0 +1,13 @@
+objective,layout,reference,paired_pp,seeds,higher,equal,lower,missing
+individual,All,original,0.9835710071536663,19,14,36,6,4
+individual,All,longer,-1.109306645707416,19,11,27,18,4
+individual,All,alternative,-0.8586852634075329,19,10,30,16,4
+individual,A,original,2.964752271869392,19,5,13,1,1
+individual,A,longer,0.09043582952704741,19,4,9,6,1
+individual,A,alternative,-0.5290348557331116,19,4,7,8,1
+individual,B,original,0.5497508952723343,19,6,10,3,1
+individual,B,longer,-3.011329421488199,19,3,10,6,1
+individual,B,alternative,-2.4561521160122326,19,2,13,4,1
+individual,C,original,-0.5951118204407678,18,3,13,2,2
+individual,C,longer,-0.45258751503914,18,4,8,6,2
+individual,C,alternative,0.40891209646047144,18,4,10,4,2
