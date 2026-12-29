@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-FIRST_SEED = 87301  # Separate from every recorded cavern.
+FIRST_SEED = 87301  # Development caverns, separate from every recorded one.
 ACTOR = "freight_spider_female"
 
 
@@ -138,13 +138,14 @@ def main():
     p.add_argument("arms", nargs="+")
     p.add_argument("--turns", type=int, default=200)
     p.add_argument("--seeds", type=int, default=10)
+    p.add_argument("--first-seed", type=int, default=FIRST_SEED)
     p.add_argument("--workers", type=int, default=24)
     a = p.parse_args()
     out = a.out.resolve()
     out.mkdir(parents=True)
     arms = [(x.partition("=")[0], x.partition("=")[2]) for x in a.arms]
     jobs = [(out, name, path, g, s, a.turns) for name, path in arms
-            for s in range(FIRST_SEED, FIRST_SEED + a.seeds) for g in "ABC"]
+            for s in range(a.first_seed, a.first_seed + a.seeds) for g in "ABC"]
     with ProcessPoolExecutor(a.workers) as pool:
         rows = list(pool.map(trial, jobs))
     with (out / "trials.csv").open("w", newline="") as f:
@@ -156,6 +157,16 @@ def main():
         print(name, {k: round(float(np.mean([r[k] for r in mine])), 2)
                      for k in rows[0] if k not in ("arm", "layout", "seed")},
               "ate in", sum(r["food"] > 0 for r in mine), "of", len(mine))
+    # Paired food differences, resampling whole seeds so the three layouts stay together.
+    food = {(r["arm"], r["seed"], r["layout"]): r["food"] for r in rows}
+    seeds = sorted({r["seed"] for r in rows})
+    rng = np.random.default_rng(0)
+    for i, (one, _) in enumerate(arms):
+        for two, _ in arms[i + 1:]:
+            d = np.array([np.mean([food[one, s, g] - food[two, s, g] for g in "ABC"])
+                          for s in seeds])
+            lo, hi = np.percentile(rng.choice(d, (10000, len(d))).mean(1), (2.5, 97.5))
+            print(f"food {one} - {two}: {d.mean():+.2f} (95% {lo:+.2f} to {hi:+.2f})")
 
 
 if __name__ == "__main__":
