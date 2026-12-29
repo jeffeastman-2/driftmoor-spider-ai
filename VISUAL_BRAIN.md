@@ -57,7 +57,7 @@ The world, body, engine actions and internal signals carry over.
 - **Retina.** `render_batch` returns 4,500 depths per spider at 2°: 30 × 90 forward
   and 20 × 90 rear. It also gives a web flag per ray and gravity in body coordinates.
   There is no separate peripheral field yet, so the forward CNN covers it for now.
-- **Depth only.** There is no colour, identity or motion signal. A carcass and a
+- **Depth only, in 4A.** That retina has no colour, identity or motion signal (5A now adds color, below). A carcass and a
   live rat of the same shape look the same in one frame. Telling them apart needs
   memory, movement across frames, or later scent.
 - **Range.** Sight ends at 30 ft in every Level 2 zone. In a 120-turn check v3
@@ -129,6 +129,69 @@ entry in that file's `LEVELS`.
    2 to 4 it is 63 ft or more above the floor, out of sight, so this brain has never
    seen one. Those heights look like a default ceiling of +8 ft that ignores floor depth.
 
+## Color and texture
+
+Jeff's decision, 2026-12-29: each species gets its own color, stored beside its bounding box.
+Driftmoor's `IDENTITY.md` files for the giant spider, cave rat, cave cricket, giant lizard and
+shadowbeast now have a `- **color:** #RRGGBB` line. Other creatures, players and NPCs can
+follow later. A creature without one is drawn in a neutral tone.
+
+- `appearance.py` gives every ray red, green and blue: the species color with a slight individual
+  variation and light texture. Rock walls and floors have two colors of their own.
+- A fresh carcass looks like the live animal. Only silk wrapping turns it white.
+- The brain gets the color on each ray, never a name. With distinct colors that is still close
+  to being told the species, so a depth-only brain with identical lessons is always run beside it.
+
+## Body changes, 2026-12-29
+
+These apply to all new runs, v3 included. Older tests keep the old body by default
+(`mouth="box"`, `cricket="authored"` in `places.run_in`).
+
+- **Mouth.** It moved from the front of the bounding box to the front of the torso. The 4 ft box
+  includes the legs, so the old mouth sat at the leg tips and could not reach prey under the body.
+  Bite reach is still 5 ft from the mouth.
+- **Cricket.** It is now a rat's size, 0.5 × 1 × 0.5 ft, with food still 0.2. In 24 matched v3 runs
+  this made no clear difference to the colony. Raising its food to 0.5 about doubled the colony.
+
+## Design: a lizard that hunts (not built)
+
+A **new species**, working name *cave monitor*. The chained giant lizards, their data and all past
+results stay as they are. It comes after rats and crickets, then rattlesnakes.
+
+**Why it is needed.** Today's giant lizard only wanders or flees, although its own description
+mentions a "defensive bite". In scratch trials, free lizards given the shadowbeast's hunting rule
+killed about 0.8 of the two founding adults per 200 turns. That rule has no hunger, so they
+attacked the nearest animal without stopping.
+
+**Behavior**, chosen from its own senses each turn:
+
+| State | When | What it does |
+|---|---|---|
+| Rest | Full | Stays near a resting place and moves little |
+| Roam | Getting hungry, nothing sensed | Walks between rooms with a steady heading |
+| Hunt | Hungry, prey sensed | Stalks, then bites. Prefers rats, crickets and young spiders, and takes an adult spider only when very hungry |
+| Eat | Beside its kill | Feeds until full or the food is gone, without wrapping it |
+| Defend | Bitten | Bites back if healthy, retreats when badly hurt |
+
+Preying on young has to be designed in: in the trials, lizards hardly ever bit them.
+
+**Starting values, to be tuned:** 19 HP, bite +4 for 1d8+2 and speed 30 ft, as the giant lizard. Its own
+bounding box and color. One lizard at a time, and a dead one is replaced only after a long delay.
+
+**Code it needs:**
+
+1. Hunger for a non-spider. Hunger, feeding and energy are now restricted to `world.spiders`.
+2. An eating action without silk. `feed` refuses anything unwrapped.
+3. Dead spiders as food. Today they leave no meal. Whether spiders may eat them too is Jeff's choice.
+4. A controller with the states above, limited to its senses.
+5. A slow factory, separate from the rat and cricket ones.
+
+**Tests before use:** it stops hunting when full; chained lizards and past runs are unchanged; and
+v3 colonies survive in most of 24 seeds, or the numbers are tuned until they do.
+
+**Why it matters later.** "Attack it, avoid it or hide?" depends on its hunger, which the spider
+cannot see directly but could infer from how it moves. That is a fair test of the world model.
+
 ## Rules that keep the result honest
 
 1. The live brain reads only the senses file format. Positions, tags, names and
@@ -174,7 +237,9 @@ export DRIFTMOOR_WORLD_DB="$(mktemp -d)/world.sqlite3"
 - Things that cost time: v3's own roaming heading made bad lessons until the coach was
   synced to the pupil's body; the coach had to be limited to prey the retina can see;
   and the pupil saw prey but did not steer to it until steering was linked to what it sees.
-- **Next, recommended:** back to step 5. Record and practise with the lizards removed, on
-  more than one set of rooms, until it catches rats and crickets. From now on score rats and
-  crickets separately, with the rule written that way. Keep Level 3 unseen for the test.
+- 2026-12-29: practice without lizards in 16 sets of rooms, with color, depth-only and blind
+  brains. The rule for the Level 3 test was fixed first, in
+  [PROTOCOL_COLOR.md](experiments/djepa5a/PROTOCOL_COLOR.md).
+- **Reading the comparison:** v3 is told each prey's kind and position, so treat it as an upper
+  reference. Judge the visual brain by its gain over the blind one and over its earlier versions.
 - **Later:** other creatures, once Jeff has chosen from [this list](experiments/djepa5a/CREATURES.md).
