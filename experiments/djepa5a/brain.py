@@ -10,6 +10,7 @@ import torch.nn.functional as F
 
 from .aim import rays
 from .record import INNER, KINDS, THINGS
+from .tremor import FEET, SIZE
 
 COLUMNS = 90
 STEPS = (1.0, 2.0, 3.5, 5.0, 7.5, 10.0)  # Move lengths in feet.
@@ -66,15 +67,17 @@ class Brain(nn.Module):
     brain has the same size. `senses` keeps brains trained before a sense was added working.
     """
 
-    def __init__(self, size=64, memory=160, see=True, paint=False, color=False, senses=28):
+    def __init__(self, size=64, memory=160, see=True, paint=False, color=False, senses=28,
+                 touch=False, feel=False):
         super().__init__()
         self.see = see
         self.config = dict(size=size, memory=memory, see=see, paint=paint, color=color,
-                           senses=senses)
+                           senses=senses, touch=touch, feel=feel)
+        self.touch, self.feel = touch, feel
         self.paint, self.color, self.senses = paint, color, senses
         self.forward_eye = Eye(30, 30, size, 6 + 3 * paint)
         self.rear_eye = Eye(20, 20, size, 6 + 3 * paint)
-        self.inner = nn.Sequential(nn.Linear(senses, 64), nn.ReLU())
+        self.inner = nn.Sequential(nn.Linear(senses + SIZE * touch, 64), nn.ReLU())
         self.where = nn.Linear(size, 8)  # Keeps coarse layout for fusion.
         self.fuse = nn.Sequential(
             nn.Linear(2 * size + 8 * COLUMNS + 64, memory), nn.ReLU()
@@ -94,11 +97,23 @@ class Brain(nn.Module):
         for layer in (self.follow, self.look):
             nn.init.zeros_(layer.weight)
         nn.init.zeros_(self.follow.bias)
+        if touch:  # Added to a trained brain, so both paths start with no effect.
+            way = center(torch.arange(COLUMNS)).float()[:, None] - torch.tensor(FEET).float()
+            near = torch.exp(-((way + 180) % 360 - 180).square() / (2 * 30**2))
+            self.register_buffer("near", near / near.sum(1, keepdim=True), persistent=False)
+            self.register_buffer("side", torch.deg2rad(way).cos() / 4, persistent=False)
+            self.shake = nn.Linear(6, size, bias=False)
+            self.heed = nn.Linear(memory, 6)
+            for x in (self.shake.weight, self.heed.weight, self.heed.bias):
+                nn.init.zeros_(x)
         self.recall = nn.Linear(memory, (3 + len(THINGS)) * COLUMNS)  # Directions not in view now.
 
     def forward(self, depth, silk, inner, hidden=None, color=None):
         """depth, silk: [batch, time, 4500]; inner: [batch, time, senses]."""
         b, t = depth.shape[:2]
+        felt = None
+        if self.touch:
+            felt = inner[..., -SIZE:] * float(self.feel)
         inner = inner[..., :self.senses]
         if not self.see:
             depth, silk = torch.zeros_like(depth), torch.zeros_like(silk)
@@ -114,9 +129,16 @@ class Brain(nn.Module):
             self.forward_eye(*(v[:, :2700].view(-1, 30, 90) for v in views)),
             self.rear_eye(*(v[:, 2700:].view(-1, 20, 90) for v in views)),
         ), 1)
+        body = inner.flatten(0, 1)
+        if self.touch:
+            # Lay the feet around the same ring as the eyes: strength by side, for each kind.
+            legs = felt.flatten(0, 1).view(b * t, 3, -1).transpose(1, 2)
+            ground_ring = torch.cat((self.near @ legs, self.side @ legs), -1)
+            ring = ring + self.shake(ground_ring)
+            body = torch.cat((body, felt.flatten(0, 1)), -1)
         x = torch.cat((
             ring.mean(1), ring.amax(1), self.where(ring).flatten(1),
-            self.inner(inner.flatten(0, 1)),
+            self.inner(body),
         ), -1)
         state, hidden = self.memory(self.fuse(x).view(b, t, -1), hidden)
         q = self.query(state).unsqueeze(2)
@@ -125,6 +147,9 @@ class Brain(nn.Module):
         evidence = maps[..., 2:]
         gates = self.follow(state).view(b, t, 2, -1)
         steer = maps[..., :2] + torch.einsum("btcn,btkn->btck", evidence, gates)
+        if self.touch:  # "Walk toward the shaking" is one gate away as well.
+            pull = torch.einsum("btcn,btn->btc", ground_ring.view(b, t, COLUMNS, -1), self.heed(state))
+            steer = steer + torch.stack((pull, torch.zeros_like(pull)), -1)
         gaze = maps[..., 2].softmax(-1).unsqueeze(-1)
         look = self.look((gaze * ring.view(b, t, COLUMNS, -1)).sum(2))
         act, step = look.split((len(ACTIONS), len(STEPS)), -1)
@@ -134,3 +159,16 @@ class Brain(nn.Module):
             travel=steer[..., 0], aim=steer[..., 1], prey_way=maps[..., 2],
             things=maps[..., 3:],
         ), hidden
+
+
+def add_touch(saved, feel):
+    """A trained brain with eight feet added. It behaves as before until it is trained on."""
+    config = dict(saved["config"], touch=True, feel=feel)
+    net, old = Brain(**config), dict(saved["state"])
+    wide = torch.zeros_like(net.state_dict()["inner.0.weight"])
+    wide[:, :config["senses"]] = old["inner.0.weight"]
+    old["inner.0.weight"] = wide
+    left = net.load_state_dict(old, strict=False)
+    assert not left.unexpected_keys
+    assert all(k.startswith(("shake", "heed")) for k in left.missing_keys)
+    return dict(config=net.config, frame=saved["frame"], state=net.state_dict())

@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from .aim import View, angles, command, describe, rays, unit
+from .tremor import SIZE
 from .record import INNER, Recorder, inner, world_run
 
 
@@ -30,7 +31,7 @@ def test_recording_leaves_simulation_unchanged(tmp_path, monkeypatch):
         rec.finish(rows)
         assert rows == step(twin)
     assert run.world.juveniles
-    assert {len(x["inner"]) for x in rec.rows} == {len(INNER)}
+    assert {len(x["inner"]) for x in rec.rows} == {len(INNER) + SIZE}
 
 
 def test_direction_finds_same_target(run):

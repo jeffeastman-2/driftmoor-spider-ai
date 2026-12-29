@@ -40,12 +40,13 @@ def follow(teacher, obs, taken):
     motor.detour_steps = 0
 
 
-def in_view(run, actor, obs):
+def in_view(run, actor, obs, feel=False):
     """v3's observation, cut down to creatures and meals with a ray on them.
 
     v3 is told about prey far beyond the retina. Advice to chase something the
     pupil cannot see is noise to the pupil. Other spiders are left out as well,
-    because mating is not part of the first milestone.
+    because mating is not part of the first milestone. With `feel`, walking prey that
+    shakes the ground is added, with its place rounded to 5 ft and 22.5 degrees.
     """
     view = View(run.world, run.visible_positions(), actor)
 
@@ -53,10 +54,25 @@ def in_view(run, actor, obs):
         cid = run.world._target(actor, c["track"])
         return len(view.seen(cid)) > 0
 
+    contacts = [c for c in obs["contacts"]
+                if c["modality"] == "vision" and not c.get("conspecific") and seen(c)]
+    if feel:
+        from .tremor import tremor
+
+        w, known = run.world, {c["track"] for c in contacts}
+        x, y = w.positions[actor][:2]
+        for cid in sorted(tremor(run).feel(actor)[1]):
+            track = w.tokens[actor][cid]
+            if cid in w.spiders or track in known:
+                continue
+            dx, dy = w.positions[cid][0] - x, w.positions[cid][1] - y
+            contacts.append(dict(
+                track=track, modality="web", elevation_angle_deg=None,
+                range_ft=round(hypot(dx, dy) / 5) * 5,
+                bearing_deg=round(degrees(atan2(dy, dx)) / 22.5) * 22.5 % 360))
     return dict(
         obs,
-        contacts=[c for c in obs["contacts"]
-                  if c["modality"] == "vision" and not c.get("conspecific") and seen(c)],
+        contacts=contacts,
         food_in_view=[c for c in obs.get("food_in_view", []) if seen(c)],
     )
 
@@ -98,7 +114,8 @@ class SeeingCoach:
 
     neural = True
 
-    def __init__(self, run, actor):
+    def __init__(self, run, actor, feel=False):
+        self.feel = feel
         self.run, self.actor, self.v3 = run, actor, run.policies[actor]
 
     @property
@@ -106,7 +123,7 @@ class SeeingCoach:
         return self.v3.goal
 
     def choose(self, obs):
-        return self.v3.choose(in_view(self.run, self.actor, obs))
+        return self.v3.choose(in_view(self.run, self.actor, obs, self.feel))
 
 
 def lesson(job):
@@ -129,7 +146,7 @@ def lesson(job):
 
         def choose(self, obs):
             follow(teacher, obs, self.taken)
-            advice = teacher.choose(in_view(r, ACTOR, obs))
+            advice = teacher.choose(in_view(r, ACTOR, obs, self.net.feel))
             if place:
                 advice = make_room(r.world, ACTOR, advice)
             self.goal = teacher.goal
@@ -169,6 +186,8 @@ def main():
     p.add_argument("--resume", type=Path, help="Earlier output whose lessons to keep")
     p.add_argument("--rooms", action="store_true", help="Many sets of rooms, no lizards")
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--trained", action="store_true", help="The pupil already hunts alone")
+    p.add_argument("--first-seed", type=int, default=90000)
     a = p.parse_args()
     out = a.out.resolve()
     out.mkdir(parents=True)
@@ -190,7 +209,8 @@ def main():
     torch.save(dict(saved, state=net.state_dict()), out / "round0.pt")
     frame = saved["frame"]
     length, size = (1, 512) if frame else (32, 16)  # Half of each batch.
-    base, base_lives = load(a.corpus / "train", sighted=True, color=net.config["color"])
+    base, base_lives = load(a.corpus / "train", sighted=True, color=net.config["color"],
+                           feel=net.feel)
     path, log, done, past = out / "round0.pt", [], [], 0
     if a.resume:  # Same pupil, more lessons, no more turns taken by the coach.
         done = sorted(x for x in a.resume.resolve().glob("round*") if x.is_dir())
@@ -199,11 +219,11 @@ def main():
         for n in range(past, past + a.rounds):
             folder = out / f"round{n + 1}"
             folder.mkdir()
-            coach = COACH[n] if n < len(COACH) else 0.0
+            coach = COACH[n] if n < len(COACH) and not a.trained else 0.0
             if a.rooms:  # Every set of rooms in turn, with the layouts cycling as well.
                 places = ROOMS["train"]
                 todo = [(folder, path, "ABC"[(i + i // len(places)) % 3],
-                         90000 + 1000 * n + i, a.turns, coach, places[i % len(places)])
+                         a.first_seed + 1000 * n + i, a.turns, coach, places[i % len(places)])
                         for i in range(a.caverns)]
             else:
                 seeds = range(FIRST_SEED + 100 * n, FIRST_SEED + 100 * n + a.caverns // 3)

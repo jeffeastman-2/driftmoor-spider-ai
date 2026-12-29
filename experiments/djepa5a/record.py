@@ -110,23 +110,27 @@ class Recorder:
     def __call__(self, cid, obs, cmd, *_):
         from .aim import View, describe
         from .appearance import colors
+        from .tremor import tremor
 
         w = self.run.world
         if cid not in w.spiders:
             return
         view = View(w, self.run.visible_positions(), cid)
+        shaking, felt = tremor(self.run).feel(cid)
         act = describe(w, view, cmd) or {"action": "other"}
-        prey = [c for c in obs["contacts"]
-                if c["modality"] == "vision" and not c.get("conspecific")]
+        prey = sorted((c for c in obs["contacts"]
+                       if c["modality"] == "vision" and not c.get("conspecific")),
+                      key=lambda c: hypot(*c["relative_position_ft"]))
         row = dict(
             depth=np.round(view.depth / view.limit * 65535).astype(np.uint16),
             silk=np.packbits(view.silk), color=colors(w, view),
-            inner=inner(w, view, obs, self.poses.get(cid)),
+            inner=[*inner(w, view, obs, self.poses.get(cid)), *shaking],
             actor=cid, turn=self.run.round, kind=KINDS.index(act["action"]),
             aim=[act.get("azimuth", np.nan), act.get("elevation", np.nan),
                  act.get("distance_ft", np.nan)],
             goal=self.run.policies[cid].goal,
             prey=nearest(w, view, prey),
+            felt=any(w._target(cid, c["track"]) in felt for c in prey[:1]),
             things=things(w, view),
             food=nearest(w, view, obs.get("food_in_view", [])),
         )
@@ -164,7 +168,7 @@ def save(folder, rows):
     np.savez(
         folder / "answers.npz",
         **{k: np.array([x[k] for x in rows])
-           for k in ("actor", "turn", "kind", "aim", "goal", "prey", "food", "things", "result")},
+           for k in ("actor", "turn", "kind", "aim", "goal", "prey", "food", "things", "result", "felt")},
     )
 
 

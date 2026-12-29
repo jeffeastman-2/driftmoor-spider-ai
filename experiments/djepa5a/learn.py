@@ -26,10 +26,11 @@ PAINTED = {k: dict(paint=True, color=k == "color", senses=len(INNER))
 TURN = 3.0  # Most moves go straight on, so a real turn counts for more.
 
 
-def load(*folders, sighted=False, color=True):
+def load(*folders, sighted=False, color=True, feel=False):
     """Concatenate caverns. Return arrays plus one index array per spider's life.
 
     `sighted` drops the direction target when v3 was chasing prey no ray touched.
+    With `feel`, prey whose steps could be felt keeps its target.
     """
     # Leaving paint out for brains that ignore it halves the memory.
     parts, lives, start = [], [], 0
@@ -42,6 +43,7 @@ def load(*folders, sighted=False, color=True):
             inner=np.load(path / "inner.npy"), kind=a["kind"], aim=a["aim"],
             prey=a["prey"], things=a["things"], hunt=a["goal"] == "hunt",
             cavern=np.full(len(a["kind"]), len(parts)),
+            felt=a["felt"] if "felt" in a else np.zeros(len(a["kind"]), bool),
         ))
         for cid in np.unique(a["actor"]):
             index = np.flatnonzero(a["actor"] == cid)
@@ -51,6 +53,8 @@ def load(*folders, sighted=False, color=True):
     data = {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
     if sighted:
         chase = data["hunt"] & (data["kind"] == 1) & (data["prey"][:, 3] == 0)
+        if feel:
+            chase &= ~data["felt"]
         data["aim"][chase, 0] = np.nan
     return data, lives
 

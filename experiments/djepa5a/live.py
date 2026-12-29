@@ -3,7 +3,8 @@
 python -m experiments.djepa5a.live OUT v3 NAME=CHECKPOINT ... [--turns 200] [--seeds 10] [--level 4]
 
 The visual spider is the founding female. Every other spider stays v3. The same
-seeds and layouts are used for every arm. NAME=coach runs v3 on only the creatures its retina can see.
+seeds and layouts are used for every arm. NAME=coach runs v3 on only the creatures its retina
+can see, and NAME=feeling-coach adds the ones whose steps it can feel.
 """
 
 import argparse
@@ -46,10 +47,11 @@ class VisualPolicy:
         from .appearance import colors
         from .brain import ACTIONS, STEPS, center
         from .record import inner
+        from .tremor import tremor
 
         w = self.run.world
         view = View(w, self.run.visible_positions(), self.actor)
-        senses = inner(w, view, obs, self.pose)
+        senses = [*inner(w, view, obs, self.pose), *tremor(self.run).feel(self.actor)[0]]
         paint = None
         if self.net.color:
             paint = torch.tensor(colors(w, view), dtype=torch.float32)[None, None] / 255
@@ -116,10 +118,10 @@ def trial(job):
 
     r = run_in(folder / "live", layout, seed, level, moving)
     w = r.world
-    if path == "coach":
+    if path in ("coach", "feeling-coach"):
         from .practise import SeeingCoach
 
-        install(r, SeeingCoach(r, ACTOR))
+        install(r, SeeingCoach(r, ACTOR, feel=path == "feeling-coach"))
     elif path:
         install(r, VisualPolicy(r, ACTOR, path))
     n = Counter()
