@@ -89,12 +89,50 @@ Each step has a test to pass before the next one starts. The new code lives in
 | 4 | **Train the first brain by imitation.** Retina CNNs, internal-sense encoder, fusion, GRU, action heads. | It beats the blind control at predicting v3's hunting actions on unseen seeds. |
 | 5 | **Let it practise.** It drives, v3 labels the same moments with what it would have done, and we retrain (DAgger). Then reward learning, if imitation levels off. | Its closed-loop feeding stops improving between rounds. |
 | 6 | **Judge the milestone.** One visual spider hunts in 4A.4 on fresh seeds. | It lands more bites and eats more than the blind control. Its gap to v3 is reported. |
-| 6b | **Test on a map it has never seen.** Every seed so far shares one fixed, flat Level 2 map. | It still beats the blind control on different geometry. |
+| 6b | **Test in unseen rooms with a flat floor.** Level 4 first, then Level 3. No training there. | It still beats the blind control on food. Reported per level. |
+| 6c | **Test on uneven ground.** Level 1, after the retina and floor signal are fixed for slopes (below). | It still beats the blind control, with results split by flat and sloped rooms. |
 | 7 | **Add senses one at a time.** Vibration, then scent, then mating and web actions. | Each addition is kept only if it helps on fresh seeds. |
 | 8 | **Add the world model.** Predict the next fused state from memory and action, then choose by looking ahead. | It beats "nothing changes" at prediction, then beats the step 7 spider in the cavern. |
 
 The **blind control** is the same network trained with the retina blanked. Without
 it, a spider that wanders and bites on habit could pass for one that sees.
+
+## Maps for the unseen-room tests
+
+Floor heights come from each level's `GEOMETRY.md` corner coordinates. I read them
+through the engine at every half foot of all four levels.
+
+| Level | Floor | Ready to run? |
+|---|---|---|
+| 2, training map | Flat at −55 ft everywhere, no steps. | Yes |
+| 4 | Flat at −125 ft in all 8 rooms, no steps. | Nearly. A throwaway adapter ran v3 there for 100 turns in layout A, with prey caught and eaten and the retina rendering. |
+| 3 | Flat at −95 ft in 5 of 6 rooms. **Chainworks slopes** about 7°, and its fitted floor meets the avenue with a step of up to 1.6 ft. | No. The fast retina refuses any map with a sloped room. |
+| 1 | Seven rooms are flat, each at its own height from 0 to −20 ft. Four passages slope: First and Rocky (3°), Deep (10°) and Pool (27°). The Collapsed Tunnel (45°) is marked impassable, which cuts off the Hidden Cavern. | No |
+
+**Levels 3 and 4 have geometry but no residents.** There is no scene file, starting
+position or prey site for either. The runner is also tied to Level 2 by:
+
+- the scene name in `spider_sim/ecology.py`;
+- the courier's two stops in `spider_sim/messengers.py`, found by Level 2 landmark names;
+- the B and C prey sites in `experiments/djepa2g1/factories.py`. Layout A needs none.
+
+The adapter kept Level 2's residents, drew new starting positions, moved the courier's
+stops and removed Level 2's authored webs. A proper version belongs in a new file here.
+
+**Before Level 3**, either level Chainworks for the test or finish the slope work below.
+
+**Before Level 1:**
+
+1. **Fix the retina on slopes.** The Python renderer treats each stretch of floor as
+   level. In sample views from the sloped passages, 16–39% of rays were off by more than
+   3 inches, and the worst by 30 ft. The fast renderer does not support slopes at all.
+2. **Replace the flat-floor signal.** From the Pool Passage it misreads 75% of nearby
+   bare floor by over 6 inches, and from the Deep Passage 30%. Fitting a tilted plane to
+   the spider's own downward rays, through its feet, cut these to 3% and 0%. That trial
+   had bare rooms with no creatures. The raw distances stay as they are. Retrain after the change.
+3. **Expect a ceiling.** Level 1's is 8 to 28 ft up, so the spider will see it. On Levels
+   2 to 4 it is 63 ft or more above the floor, out of sight, so this brain has never
+   seen one. Those heights look like a default ceiling of +8 ft that ignores floor depth.
 
 ## Rules that keep the result honest
 
@@ -130,4 +168,11 @@ export DRIFTMOOR_WORLD_DB="$(mktemp -d)/world.sqlite3"
 
 ## Progress
 
-- 2026-12-29: plan written. Step 1 started.
+- 2026-12-29: plan written. Steps 1 to 6 built in `experiments/djepa5a/`.
+- 2026-12-29: **first milestone passed.** On 60 unused episodes the visual spider ate
+  0.73 against 0.09 for the blind control (difference 95% +0.35 to +0.95). v3 ate 2.06.
+  See [the results](experiments/djepa5a/README.md).
+- Things that cost time: v3's own roaming heading made bad lessons until the coach was
+  synced to the pupil's body; the coach had to be limited to prey the retina can see;
+  and the pupil saw prey but did not steer to it until steering was linked to what it sees.
+- **Next:** build the Level 4 adapter and fix its protocol before running it (step 6b).
