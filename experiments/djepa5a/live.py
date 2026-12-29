@@ -1,0 +1,158 @@
+"""Let a trained brain drive one adult in the 4A.4 cavern and count what it eats.
+
+python -m experiments.djepa5a.live OUT v3 NAME=CHECKPOINT ... [--turns 200] [--seeds 10]
+
+The visual spider is the founding female. Every other spider stays v3. The same
+seeds and layouts are used for every arm.
+"""
+
+import argparse
+import csv
+import os
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+FIRST_SEED = 87301  # Separate from every recorded cavern.
+ACTOR = "freight_spider_female"
+
+
+class VisualPolicy:
+    """Acts on a rendered view and internal senses. Contacts in `obs` go unread."""
+
+    neural = True
+    goal = "visual"
+
+    def __init__(self, run, actor, path):
+        import torch
+
+        from .brain import Brain
+
+        saved = torch.load(path, weights_only=True)
+        self.net = Brain(**saved["config"])
+        self.net.load_state_dict(saved["state"])
+        self.net.eval()
+        self.frame = saved["frame"]
+        self.run, self.actor = run, actor
+        self.hidden = self.pose = None
+
+    def choose(self, obs):
+        import torch
+
+        from .aim import View, command
+        from .brain import ACTIONS, STEPS, center
+        from .record import inner
+
+        w = self.run.world
+        view = View(w, self.run.visible_positions(), self.actor)
+        senses = inner(w, view, obs, self.pose)
+        self.pose = (w.positions[self.actor], w.orientations[self.actor].heading)
+
+        def tensor(x):
+            return torch.tensor(np.asarray(x, np.float32))[None, None]
+
+        with torch.no_grad():
+            # Match the recorded 16-bit depths exactly.
+            depth = np.round(view.depth / view.limit * 65535) / 65535
+            out, hidden = self.net(tensor(depth), tensor(view.silk), tensor(senses), self.hidden)
+        self.hidden = None if self.frame else hidden
+        kind = ACTIONS[int(out["act"][0, 0].argmax())]
+        act = {"action": kind}
+        if kind == "move":
+            act["azimuth"] = float(center(out["travel"][0, 0].argmax()))
+            act["distance_ft"] = STEPS[int(out["step"][0, 0].argmax())]
+        elif kind != "wait":
+            act["azimuth"] = float(center(out["aim"][0, 0].argmax()))
+            # The ring has no elevation, so use the nearest thing in that column.
+            act["elevation"] = low(view, act["azimuth"])
+        self.act = act
+        return command(w, view, act)
+
+
+def low(view, azimuth):
+    """Elevation of the nearest surface within a few degrees of an azimuth."""
+    from .aim import rays
+
+    r = rays()
+    az = np.degrees(np.arctan2(-r[:, 1], r[:, 0]))
+    column = np.abs((az - azimuth + 180) % 360 - 180) <= 4
+    best = np.where(column, view.depth, np.inf).argmin()
+    return float(np.degrees(np.arcsin(r[best, 2])))
+
+
+def install(run, policy):
+    """Hand one spider to a visual policy."""
+    w, silk = run.world, run.world.silk_teacher
+    assert policy.actor in w.spiders
+    run.policies[policy.actor] = policy
+    # The authored web rule reads creature positions, so it skips this spider.
+    w.silk_teacher = lambda world, cid, *a: (
+        None if cid == policy.actor else silk(world, cid, *a))
+
+
+def trial(job):
+    out, name, path, layout, seed, turns = job
+    folder = out / f"{name}-{layout}-{seed}"
+    folder.mkdir()
+    os.environ["DRIFTMOOR_WORLD_DB"] = str(folder / "world.sqlite3")
+    from experiments.djepa3a0.state import step
+
+    from .record import world_run
+
+    r = world_run(folder / "live", layout, seed)
+    w = r.world
+    if path:
+        install(r, VisualPolicy(r, ACTOR, path))
+    n = Counter()
+    for _ in range(turns):
+        if ACTOR not in w.active:
+            break
+        n["turns"] += 1
+        for q in step(r):
+            if q["actor"] != ACTOR:
+                continue
+            q, wanted = q["result"], getattr(r.policies[ACTOR], "act", None)
+            n[q["action"]] += 1
+            n["empty_bites"] += bool(wanted) and wanted["action"] == "attack" != q["action"]
+            hit = bool(q.get("hit"))
+            victim = w._target(ACTOR, q["target"]) if q.get("target") else None
+            n["bites_prey"] += hit and victim not in w.spiders
+            n["bites_spider"] += hit and victim in w.spiders
+            n["kills"] += bool(q.get("target_defeated"))
+            n["food"] += q.get("consumed") or 0
+    return dict(arm=name, layout=layout, seed=seed, alive=int(ACTOR in w.active),
+                hunger=round(w.hunger[ACTOR], 3),
+                **{k: round(n[k], 3) for k in ("turns", "move", "attack", "empty_bites",
+                   "bites_prey", "bites_spider", "kills", "wrap", "feed", "food")})
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("out", type=Path)
+    p.add_argument("arms", nargs="+")
+    p.add_argument("--turns", type=int, default=200)
+    p.add_argument("--seeds", type=int, default=10)
+    p.add_argument("--workers", type=int, default=24)
+    a = p.parse_args()
+    out = a.out.resolve()
+    out.mkdir(parents=True)
+    arms = [(x.partition("=")[0], x.partition("=")[2]) for x in a.arms]
+    jobs = [(out, name, path, g, s, a.turns) for name, path in arms
+            for s in range(FIRST_SEED, FIRST_SEED + a.seeds) for g in "ABC"]
+    with ProcessPoolExecutor(a.workers) as pool:
+        rows = list(pool.map(trial, jobs))
+    with (out / "trials.csv").open("w", newline="") as f:
+        c = csv.DictWriter(f, list(rows[0]), lineterminator="\n")
+        c.writeheader()
+        c.writerows(rows)
+    for name, _ in arms:
+        mine = [r for r in rows if r["arm"] == name]
+        print(name, {k: round(float(np.mean([r[k] for r in mine])), 2)
+                     for k in rows[0] if k not in ("arm", "layout", "seed")},
+              "ate in", sum(r["food"] > 0 for r in mine), "of", len(mine))
+
+
+if __name__ == "__main__":
+    main()

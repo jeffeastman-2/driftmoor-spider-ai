@@ -1,0 +1,101 @@
+import numpy as np
+import pytest
+
+from .aim import View, angles, command, describe, rays, unit
+from .record import INNER, Recorder, inner, world_run
+
+
+@pytest.fixture
+def run(tmp_path, monkeypatch):
+    monkeypatch.setenv("DRIFTMOOR_WORLD_DB", str(tmp_path / "world.sqlite3"))
+    return world_run(tmp_path / "live", "B", 87001)
+
+
+def test_angles_round_trip():
+    for az, el in [(0, 0), (90, 10), (-135, -20), (179, 5)]:
+        assert angles(unit(az, el)) == pytest.approx((az, el))
+    assert unit(90, 0)[1] == pytest.approx(-1)  # Right is negative left.
+    assert rays().shape == (4500, 3)
+
+
+def test_recording_leaves_simulation_unchanged(tmp_path, monkeypatch):
+    from experiments.djepa3a0.state import freeze, restore, step
+
+    monkeypatch.setenv("DRIFTMOOR_WORLD_DB", str(tmp_path / "world.sqlite3"))
+    run = world_run(tmp_path / "live", "B", 87102)  # Hatches at turn 83.
+    twin, _ = restore(freeze(run))
+    rec = Recorder(run)
+    for _ in range(110):
+        rows = step(run, rec)
+        rec.finish(rows)
+        assert rows == step(twin)
+    assert run.world.juveniles
+    assert {len(x["inner"]) for x in rec.rows} == {len(INNER)}
+
+
+def test_direction_finds_same_target(run):
+    w = run.world
+    cid = "freight_spider"
+    prey = next(iter(w.prey_roots))
+    x, y, zone = w.positions[cid]
+    for dx, dy in [(4, 0), (0, -4), (-4, 1)]:
+        w.positions[prey] = (x + dx, y + dy, zone)
+        view = View(w, run.visible_positions(), cid)
+        cmd = {"action": "attack", "target": w.tokens[cid][prey]}
+        act = describe(w, view, cmd)
+        assert set(act) == {"action", "azimuth", "elevation"}
+        assert command(w, view, act) == cmd
+        away = dict(act, azimuth=act["azimuth"] + 60)
+        assert command(w, view, away) != cmd
+
+
+def test_move_faces_travel_and_levels_body(run):
+    from models.body_geometry import Orientation
+
+    w, cid = run.world, "freight_spider"
+    w.orientations[cid] = Orientation(heading=30, pitch=-70)
+    view = View(w, run.visible_positions(), cid)
+    cmd = command(w, view, {"action": "move", "azimuth": 20, "distance_ft": 2})
+    assert cmd["heading_deg"] == pytest.approx(10)
+    w.act(cid, cmd)
+    assert w.orientations[cid] == Orientation(heading=10)
+
+
+def test_inner_senses_ignore_other_creatures(run):
+    w, cid = run.world, "freight_spider"
+    view = View(w, run.visible_positions(), cid)
+    obs = w.observation_for(cid)
+    obs["self"].update(speed_ft=30, max_hp=26)
+    full = inner(w, view, obs, None)
+    assert full == inner(w, view, dict(obs, contacts=[], food_in_view=[]), None)
+    assert np.isfinite(full).all()
+
+
+def test_live_brain_reads_only_senses(run, tmp_path):
+    """Hiding every contact and tag from the policy must not change its choice."""
+    import torch
+
+    from .brain import Brain
+    from .live import ACTOR, VisualPolicy
+
+    torch.manual_seed(1)
+    net = Brain()
+    torch.save(dict(config=net.config, frame=False, state=net.state_dict()), tmp_path / "b.pt")
+    obs = run.world.observation_for(ACTOR)
+    obs["self"].update(speed_ft=30, max_hp=26)
+    a = VisualPolicy(run, ACTOR, tmp_path / "b.pt")
+    b = VisualPolicy(run, ACTOR, tmp_path / "b.pt")
+    a.choose(obs)
+    b.choose(dict(obs, contacts=[], food_in_view=[], own_webs_in_view=[]))
+    assert a.act == b.act
+    assert torch.equal(a.hidden, b.hidden)
+
+
+def test_ring_columns_match_retinal_azimuths():
+    import torch
+
+    from .brain import center, column
+
+    az = torch.tensor([-89.0, -1.0, 1.0, 89.0, 91.0, 179.0, -179.0, -91.0])
+    assert column(az).tolist() == [0, 22, 22, 44, 45, 67, 67, 89]
+    assert ((center(column(az)) - az + 180) % 360 - 180).abs().max() <= 2
