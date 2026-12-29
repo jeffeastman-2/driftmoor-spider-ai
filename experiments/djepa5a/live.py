@@ -1,6 +1,6 @@
 """Let a trained brain drive one adult in the 4A.4 cavern and count what it eats.
 
-python -m experiments.djepa5a.live OUT v3 NAME=CHECKPOINT ... [--turns 200] [--seeds 10]
+python -m experiments.djepa5a.live OUT v3 NAME=CHECKPOINT ... [--turns 200] [--seeds 10] [--level 4]
 
 The visual spider is the founding female. Every other spider stays v3. The same
 seeds and layouts are used for every arm. NAME=coach runs v3 on only the creatures its retina can see.
@@ -93,15 +93,15 @@ def install(run, policy):
 
 
 def trial(job):
-    out, name, path, layout, seed, turns = job
+    out, name, path, layout, seed, turns, level = job
     folder = out / f"{name}-{layout}-{seed}"
     folder.mkdir()
     os.environ["DRIFTMOOR_WORLD_DB"] = str(folder / "world.sqlite3")
     from experiments.djepa3a0.state import step
 
-    from .record import world_run
+    from .places import run_in
 
-    r = world_run(folder / "live", layout, seed)
+    r = run_in(folder / "live", layout, seed, level)
     w = r.world
     if path == "coach":
         from .practise import SeeingCoach
@@ -139,12 +139,13 @@ def main():
     p.add_argument("--turns", type=int, default=200)
     p.add_argument("--seeds", type=int, default=10)
     p.add_argument("--first-seed", type=int, default=FIRST_SEED)
+    p.add_argument("--level", type=int, default=2, help="Which cavern level's rooms")
     p.add_argument("--workers", type=int, default=24)
     a = p.parse_args()
     out = a.out.resolve()
     out.mkdir(parents=True)
     arms = [(x.partition("=")[0], x.partition("=")[2]) for x in a.arms]
-    jobs = [(out, name, path, g, s, a.turns) for name, path in arms
+    jobs = [(out, name, path, g, s, a.turns, a.level) for name, path in arms
             for s in range(a.first_seed, a.first_seed + a.seeds) for g in "ABC"]
     with ProcessPoolExecutor(a.workers) as pool:
         rows = list(pool.map(trial, jobs))
