@@ -62,12 +62,16 @@ def test_passive_replay(tmp_path, monkeypatch):
     w = observed.world
     from spider_sim.retina_grids import render_grid
 
+    from spider_sim.retina_batch import render_batch
+
     original = capture(w, observed.visible_positions())
     first = render(w.geometry, original, "freight_spider")
     for _ in range(100):
         assert step(baseline) == step(observed)
         frame = capture(w, observed.visible_positions())
         render(w.geometry, frame, "freight_spider")
+        if observed.round in (1, 50, 90, 100):
+            render_batch(w.geometry, frame, sorted(set(w.spiders) & w.active), workers=4)
         if observed.round == 50:
             for step_size, area in [
                 (4, False),

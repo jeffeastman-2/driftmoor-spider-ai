@@ -52,8 +52,12 @@ def _pool(view, hits=None):
     return view
 
 
-def render_grid(g, frame, actor, step, *, area=False):
+def render_grid(g, frame, actor, step, *, area=False, native=True):
     """No object identities. A step of zero selects the original 4A grid."""
+    if native and step == 2 and not area:
+        from .retina_batch import render_batch
+
+        return render_batch(g, frame, [actor], workers=1)[0]
     if area and step not in (2, 4):
         raise ValueError("Expected 2 or 4 degree area cells")
     view = _render(g, frame, actor, fields=grid(step // 2 if area else step))

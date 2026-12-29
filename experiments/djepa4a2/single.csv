@@ -1,0 +1,7 @@
+frame,actor,python_ms,native_ms,speedup
+frame-001,freight_spider,177.863,1.035,171.8
+frame-076,freight_spider,156.602,1.057,148.2
+frame-328,freight_spider,330.501,1.842,179.4
+frame-329,freight_spider,328.941,1.792,183.6
+frame-385,freight_spider_female_119,642.069,3.292,195.0
+frame-spread,observer_0,480.114,2.874,167.1

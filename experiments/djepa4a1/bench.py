@@ -46,7 +46,7 @@ def benchmark(path):
     )
     for label, step, area in order:
         start = process_time()
-        render_grid(g, frame, actor, step, area=area)
+        render_grid(g, frame, actor, step, area=area, native=False)
         row[label] = round((process_time() - start) * 1000, 3)
     return row
 
