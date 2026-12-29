@@ -245,4 +245,8 @@ export DRIFTMOOR_WORLD_DB="$(mktemp -d)/world.sqlite3"
   from rats and crickets. See the README. The first practice run in the new rooms had the same bug and was restarted.
 - **Reading the comparison:** v3 is told each prey's kind and position, so treat it as an upper
   reference. Judge the visual brain by its gain over the blind one and over its earlier versions.
+- 2026-12-29, **Level 3 passed.** In rooms no brain had seen, the color brain ate 0.91 from rats and crickets,
+  depth-only 0.56, blind 0 and v3 0.89. Both rules in PROTOCOL_COLOR.md are met. See the README for the limits.
+- **Next, recommended:** step 7, add vibration. Before new creatures arrive, vary colors a little more in
+  practice, because the brain now fails completely when colors change. Level 1 is the only unseen map left.
 - **Later:** other creatures, once Jeff has chosen from [this list](experiments/djepa5a/CREATURES.md).

@@ -5,6 +5,58 @@ never receives creature positions, names or tags. The plan is in
 [VISUAL_BRAIN.md](../../VISUAL_BRAIN.md) and the test rules, fixed beforehand, in
 [PROTOCOL.md](PROTOCOL.md).
 
+## Latest result: it catches rats and crickets in rooms it has never seen
+
+Level 3, 60 episodes (seeds 87601–87620, layouts A, B and C), 200 turns, run once under
+[this rule](PROTOCOL_COLOR.md). Color and depth-only are averages of three separately trained
+brains. One spider is swapped and the rest stay v3. Means per episode:
+
+| Driver | Rats and crickets eaten | All food | Caught any | Alive at turn 200 |
+|---|---:|---:|---:|---:|
+| v3, told what and where prey is | 0.89 | 1.70 | 80% | 68% |
+| Sight-limited v3 | 1.09 | 1.99 | 88% | 85% |
+| **Color brain** | **0.91** | **1.71** | **72%** | **75%** |
+| Depth-only brain | 0.56 | 1.07 | 61% | 43% |
+| Blind control | 0.00 | 0.02 | 0% | 2% |
+
+- **Pass 1, it hunts by sight.** Color minus blind is +0.91 (95% +0.67 to +1.13), and it catches 83% as
+  much as sight-limited v3. The rule asked for 25%.
+- **Pass 2, color helps.** Color minus depth-only is +0.35 (+0.16 to +0.54). All three color brains
+  (0.96, 0.78, 0.98) beat all three depth-only brains (0.59, 0.48, 0.60).
+- **Against v3** the difference is +0.02 (−0.18 to +0.22): no measurable gap. This is not a claim that vision
+  beats v3. v3 also mates and spins webs, and was never trained in this body.
+- Most of the other food is shadowbeast carcass.
+
+**Checks.** The brain gets no positions, names or tags. Rerunning 36 episodes gave identical results.
+In spare rooms (60 runs per condition, two color brains) it caught 0.66 normally and nothing
+when its colors were turned gray, when they were swapped, or when its view was turned to the wrong side.
+
+**What this does not show**
+
+- **It relies on these exact colors.** A creature with a new color may be ignored or mistaken. Each species
+  having its own color makes telling them apart easy.
+- **What made the difference is not separated.** Compared with the first brain, the aiming fix, the mouth,
+  the coach's step back, the smaller cricket, 16 sets of rooms and more practice all changed.
+- **Aim assist.** A bite, wrap or feed goes to the nearest visible creature within 15° of the chosen
+  direction. Every trained brain has it.
+- **Practice had stopped helping color** by about round five. Depth-only was still improving, so
+  more practice might narrow the color advantage.
+- Level 3 was changed for the test: Chainworks levelled, automatic walls and story webbing removed.
+  Seeds 87601–87620 are used up, and Level 3 is no longer unseen.
+
+To repeat it, with `W` a work folder and `R=experiments/djepa5a/results/level3`:
+
+```sh
+"$PY" -m experiments.djepa5a.record $W/corpus --rooms --workers 16
+"$PY" -m experiments.djepa5a.learn $W/corpus $W/brains color --seed 1        # and depth, dark, seeds 2 and 3
+"$PY" -m experiments.djepa5a.practise $W/corpus $W/brains/color-1.pt $W/color-1 \
+  --rooms --rounds 10 --caverns 192 --seed 1
+"$PY" -m experiments.djepa5a.live $W/level3 v3 coach=coach color-1=$R/color-1.pt color-2=$R/color-2.pt \
+  color-3=$R/color-3.pt depth-1=$R/depth-1.pt depth-2=$R/depth-2.pt depth-3=$R/depth-3.pt \
+  dark-1=$R/dark-1.pt --level 3 --moving --first-seed 87601 --seeds 20
+"$PY" experiments/djepa5a/score.py $W/level3/trials.csv
+```
+
 ## Correction, 2026-12-29: the brain was held back by an aiming bug
 
 After a bite the body stays tipped forward. The code that turns the brain's chosen direction into

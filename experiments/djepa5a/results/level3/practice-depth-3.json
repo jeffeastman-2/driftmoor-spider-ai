@@ -1,0 +1,92 @@
+[
+ {
+  "round": 1,
+  "coach": 0.5,
+  "food": 1.525,
+  "ate": 0.922,
+  "moving_prey": 0.932,
+  "turns": 172.9,
+  "loss": 3.715
+ },
+ {
+  "round": 2,
+  "coach": 0.25,
+  "food": 1.253,
+  "ate": 0.833,
+  "moving_prey": 0.695,
+  "turns": 159.1,
+  "loss": 4.322
+ },
+ {
+  "round": 3,
+  "coach": 0.0,
+  "food": 0.32,
+  "ate": 0.333,
+  "moving_prey": 0.069,
+  "turns": 97.7,
+  "loss": 4.759
+ },
+ {
+  "round": 4,
+  "coach": 0.0,
+  "food": 0.601,
+  "ate": 0.531,
+  "moving_prey": 0.183,
+  "turns": 120.5,
+  "loss": 4.7
+ },
+ {
+  "round": 5,
+  "coach": 0.0,
+  "food": 0.644,
+  "ate": 0.583,
+  "moving_prey": 0.247,
+  "turns": 123.5,
+  "loss": 4.207
+ },
+ {
+  "round": 6,
+  "coach": 0.0,
+  "food": 0.72,
+  "ate": 0.651,
+  "moving_prey": 0.248,
+  "turns": 130.2,
+  "loss": 4.243
+ },
+ {
+  "round": 7,
+  "coach": 0.0,
+  "food": 0.888,
+  "ate": 0.74,
+  "moving_prey": 0.375,
+  "turns": 142.2,
+  "loss": 4.448
+ },
+ {
+  "round": 8,
+  "coach": 0.0,
+  "food": 0.828,
+  "ate": 0.745,
+  "moving_prey": 0.363,
+  "turns": 135.3,
+  "loss": 4.196
+ },
+ {
+  "round": 9,
+  "coach": 0.0,
+  "food": 0.895,
+  "ate": 0.75,
+  "moving_prey": 0.462,
+  "turns": 140.8,
+  "loss": 4.704
+ },
+ {
+  "round": 10,
+  "coach": 0.0,
+  "food": 0.858,
+  "ate": 0.724,
+  "moving_prey": 0.37,
+  "turns": 136.5,
+  "loss": 5.513
+ }
+]
