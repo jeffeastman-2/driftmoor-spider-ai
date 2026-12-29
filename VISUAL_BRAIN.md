@@ -89,6 +89,7 @@ Each step has a test to pass before the next one starts. The new code lives in
 | 4 | **Train the first brain by imitation.** Retina CNNs, internal-sense encoder, fusion, GRU, action heads. | It beats the blind control at predicting v3's hunting actions on unseen seeds. |
 | 5 | **Let it practise.** It drives, v3 labels the same moments with what it would have done, and we retrain (DAgger). Then reward learning, if imitation levels off. | Its closed-loop feeding stops improving between rounds. |
 | 6 | **Judge the milestone.** One visual spider hunts in 4A.4 on fresh seeds. | It lands more bites and eats more than the blind control. Its gap to v3 is reported. |
+| 6b | **Test on a map it has never seen.** Every seed so far shares one fixed, flat Level 2 map. | It still beats the blind control on different geometry. |
 | 7 | **Add senses one at a time.** Vibration, then scent, then mating and web actions. | Each addition is kept only if it helps on fresh seeds. |
 | 8 | **Add the world model.** Predict the next fused state from memory and action, then choose by looking ahead. | It beats "nothing changes" at prediction, then beats the step 7 spider in the cavern. |
 

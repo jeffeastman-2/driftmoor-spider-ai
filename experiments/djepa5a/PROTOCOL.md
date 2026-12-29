@@ -12,7 +12,8 @@
 - **Also reported:** bites on prey, kills, caverns in which it ate, survival to
   turn 200, and the gap to `v3` and `coach`.
 - **Limits known in advance:** one training run per arm. The visual spider does not
-  mate, so v3 spends some turns on things it does not.
+  mate, so v3 spends some turns on things it does not. Every seed and layout uses
+  the same Level 2 map, so this tests unseen episodes, not unseen caverns.
 
 *Amended before the test was run:* practice was extended from six rounds to twelve
 because feeding on practice caverns was still rising. No test cavern had been opened.
