@@ -54,8 +54,8 @@ Same brains, no further training, 60 episodes under [this rule](PROTOCOL_LEVEL4.
 Visual minus blind: +0.14 (95% +0.01 to +0.32). **The rule is met only barely, and the
 skill mostly did not carry over.** It ate 9% as much as v3, against 35% on Level 2, and
 survived no better than the blind control. In 24 separate development runs it spent
-turns trying to wrap and feed on the living goblin, whose room it rarely enters on Level 2,
-and on prey it could not reach.
+turns trying to wrap and feed on the living goblin, which was not a frequent target on
+Level 2, and biting at prey it could not reach.
 
 **What limited sight costs.** Sight-limited v3 is told only about creatures with a ray on
 them, inside 30 ft. Compared with full v3 it lost 0.27 food on Level 2, about a fifth of

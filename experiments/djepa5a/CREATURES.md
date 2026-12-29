@@ -39,7 +39,7 @@ Factories recognise only rats and crickets, so other species need new factory co
 | Giant boar | 154 | 1.8 | 0.2 |
 | Brown bear | 157 | 1.7 | 0.2 |
 
-Lower damage in the last rows partly reflects that few founders lived to be bitten.
+Lower damage in the last rows may reflect that few founders lived to be bitten.
 
 ## Recommendation
 
