@@ -11,6 +11,8 @@ import random
 from functools import lru_cache
 from unittest.mock import patch
 
+from spider_sim.torso import radius
+
 from .record import world_run
 
 # As on Level 2, layout B uses the first half of each list and C uses all of it.
@@ -202,8 +204,50 @@ def rooms(name):
     return g, plan
 
 
-def run_in(folder, layout, seed, place="2", moving=False):
-    """`moving` leaves out the chained lizards and the goblin, who never wakes."""
+class TorsoMouths(dict):
+    """Spider mouths at the front of the drawn torso instead of the bounding box.
+
+    The box includes the legs, so its front edge is 2 ft ahead of an adult's middle, out
+    at the leg tips. The torso ends 0.8 ft ahead. Reach stays 5 ft from the mouth.
+    Read through the body, so young spiders' mouths move as they grow.
+    """
+
+    def __init__(self, world):
+        super().__init__(world.sockets)
+        self.world = world
+
+    def __getitem__(self, cid):
+        from models.body_geometry import ActionSocket
+
+        held, w = super().__getitem__(cid), self.world
+        if cid not in w.spiders:
+            return held
+        b = w.bodies[cid]
+        front = 2 * radius(b) / 3  # Half the torso's length, as `visual_pose` draws it.
+        return dict(held, bite=ActionSocket((front, 0, b.height / 2), (1, 0, 0)))
+
+
+def run_in(folder, layout, seed, place="2", moving=False, mouth=None, cricket=None):
+    """`moving` leaves out the chained lizards and the goblin, who never wakes.
+
+    `mouth` is "torso", or "box" for the position used before 2026-12-29. By default
+    `moving` runs use the torso and the older tests keep the box. `cricket` is "small"
+    (a rat's size, food unchanged) or "authored" (1 x 2 x 1 ft), with the same default.
+    """
+    r = _run_in(folder, layout, seed, place, moving)
+    if (mouth or ("torso" if moving else "box")) == "torso":
+        r.world.sockets = TorsoMouths(r.world)
+    if (cricket or ("small" if moving else "authored")) == "small":
+        from models.body_geometry import Body, body_sockets
+
+        for cid in r.world.prey_roots:  # Replacements copy these.
+            if cid.startswith("cave_cricket"):
+                r.world.bodies[cid] = Body(0.5, 1, 0.5, "dJEPA-5A half-size cricket")
+                r.world.sockets[cid] = body_sockets(r.world.bodies[cid])
+    return r
+
+
+def _run_in(folder, layout, seed, place, moving):
     place = str(place)
     if place == "2" and not moving:
         return world_run(folder, layout, seed)

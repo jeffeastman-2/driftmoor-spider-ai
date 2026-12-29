@@ -151,15 +151,42 @@ def test_only_the_color_brain_reads_paint():
         assert torch.equal(a, b) != color
 
 
-def test_coach_steps_back_from_prey_underfoot(tmp_path):
+def test_coach_only_advises_bites_that_can_land():
     from types import SimpleNamespace
 
     from .practise import make_room
+    from models.body_geometry import ActionSocket, Body, Orientation
 
-    w = SimpleNamespace(positions={"me": (0, 0, ""), "rat": (1, 0, "")},
-                        orientations={}, _target=lambda *_: "rat")
-    bite = {"action": "attack", "target": "x"}
-    step = make_room(w, "me", bite)
-    assert step["action"] == "move" and step["heading_deg"] == 180 and step["distance_ft"] == 3.5
-    w.positions["rat"] = (4, 0, "")
-    assert make_room(w, "me", bite) == bite
+    rat = Body(0.5, 1, 0.5, "test")
+    for front in (2.0, 0.8):  # Old and new mouth.
+        w = SimpleNamespace(
+            positions={"me": (0, 0, "")}, orientations={"me": Orientation(), "rat": Orientation()},
+            bodies={"rat": rat}, _target=lambda *_: "rat",
+            sockets={"me": {"bite": ActionSocket((front, 0, 1), (1, 0, 0))}})
+        bite = {"action": "attack", "target": "x"}
+        w.positions["rat"] = (0.3, 0, "")
+        step = make_room(w, "me", bite)
+        assert step["action"] == "move" and step["heading_deg"] == 180
+        w.positions["rat"] = (0.3 + step["distance_ft"], 0, "")
+        assert make_room(w, "me", bite) == bite
+        w.positions["rat"] = (front + 6.5, 0, "")
+        step = make_room(w, "me", bite)
+        assert step["heading_deg"] == 0
+        w.positions["rat"] = (front + 6.5 - step["distance_ft"], 0, "")
+        assert make_room(w, "me", bite) == bite
+
+
+def test_mouth_follows_the_torso_as_spiders_grow(tmp_path):
+    from .places import run_in
+
+    r = run_in(tmp_path / "a", "A", 99101, "4", True)
+    w = r.world
+    assert abs(w.sockets["freight_spider"]["bite"].origin[0] - 0.8) < 1e-9
+    assert run_in(tmp_path / "b", "A", 99101, "4", True, mouth="box").world.sockets[
+        "freight_spider"]["bite"].origin[0] == 2
+    from models.body_geometry import Body
+
+    for span in (1, 2, 3, 4):  # A growing spider keeps its mouth on its torso.
+        w.bodies["freight_spider"] = Body(span, span, span / 2, "spiderling")
+        front = w.sockets["freight_spider"]["bite"].origin[0]
+        assert abs(front - 0.2 * span) < 1e-9

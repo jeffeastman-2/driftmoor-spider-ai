@@ -9,7 +9,7 @@ and does color and texture help it?
 - **Lessons:** v3's recordings, then ten rounds of coached practice, 192 episodes each,
   in 16 sets of rooms: Levels 2 and 4, their mirror images and 12 generated ones. No
   lizards or goblin. The coach now steps back from prey underfoot, where the mouth
-  cannot reach, and a new inner sense reports a bite that was too close.
+  cannot reach, and two new inner senses report a bite that was too close or too far.
 - **Test:** Level 3, never used for training or practice by any brain. Chainworks is
   levelled. The automatic walls, which have no doors, and the story's web barrier are
   removed. 200 turns, seeds 87601–87620, layouts A, B and C. One spider is swapped.
@@ -23,5 +23,14 @@ and does color and texture help it?
   brain beats the average `depth` brain for at least two of the three training seeds.
 - The final round is tested, whatever the practice scores. Generated rooms g31–g33 are for
   development checks and are reported as such.
-- **Limits known in advance:** the coats are authored, not measured. Three training seeds
+- **Limits known in advance:** the colors are authored. Each species has its own, so this tests
+  whether an easy visual cue to species helps, not whether the brain could tell species apart by
+  subtler looks. Three training seeds
   give only a rough idea of training luck.
+
+*Changed before any brain finished training:* Jeff chose one distinct color per species,
+stored as creature data, in place of overlapping coats. All recordings and training restarted.
+
+*Also changed before training:* the spider's mouth moved from the front of its bounding box,
+at the leg tips, to the front of its torso (Jeff's decision). Reach is still 5 ft from the
+mouth. Crickets are a rat's size, with food unchanged. All arms, v3 included, share this body.

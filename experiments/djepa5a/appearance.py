@@ -1,31 +1,24 @@
-"""What each retinal ray's surface looks like: red, green and blue, with texture.
+"""What each retinal ray's surface looks like: red, green and blue, with light texture.
 
-The game data holds no usable colors. Only the giant spider is described ("chitinous
-black armor flecked with grey"), so the other ranges below are authored here.
+Each species has its own color, authored beside its bounding box in Driftmoor's
+IDENTITY.md (Jeff's decision, 2026-12-29). Rock walls and floors have colors of their
+own here, since maps hold none. Individuals differ slightly, and far surfaces are a
+little noisier. The brain receives only the color on each ray, never a name or number,
+but with distinct colors that is close to being told the species of what it sees.
 
-Appearance must not be a name tag. Species ranges overlap each other and the rock.
-Every animal gets its own coat, rock varies from place to place, each episode has its
-own light, and far surfaces are noisier. A fresh carcass looks exactly like the live
-animal. Only silk changes it: each turn of wrapping covers more of it in white.
+A fresh carcass looks exactly like the live animal. Only silk changes it: each turn
+of wrapping covers more of it in white.
 """
 
+import re
 from zlib import crc32
 
 import numpy as np
 
 from .aim import rays
 
-# Two ends of each coat, then pattern strength and pattern size in feet.
-COATS = {
-    "cave_rat": ((0.42, 0.36, 0.30), (0.24, 0.19, 0.15), 0.05, 0.15),
-    "cave_cricket": ((0.46, 0.34, 0.20), (0.24, 0.16, 0.10), 0.09, 0.35),
-    "freight_spider": ((0.05, 0.05, 0.05), (0.18, 0.17, 0.16), 0.10, 0.25),
-    "freight_shadowbeast": ((0.06, 0.05, 0.08), (0.20, 0.17, 0.22), 0.04, 0.50),
-    "pen_lizard": ((0.36, 0.38, 0.24), (0.22, 0.22, 0.14), 0.08, 0.50),
-    "freight_master": ((0.40, 0.42, 0.25), (0.25, 0.20, 0.14), 0.08, 0.80),
-}
-OTHER = ((0.45, 0.40, 0.35), (0.20, 0.17, 0.14), 0.06, 0.50)
-ROCK = np.array(((0.42, 0.40, 0.38), (0.34, 0.27, 0.20)))
+PLAIN = (0.62, 0.55, 0.50)  # For any creature with no authored color yet.
+WALL, FLOOR = np.array((0.50, 0.53, 0.56)), np.array((0.34, 0.34, 0.33))
 SILK = np.array((0.78, 0.77, 0.72))
 
 
@@ -44,13 +37,17 @@ def patches(points, size, salt):
     return speckle(np.floor(points / size), salt)[:, None]
 
 
+def authored(identity):
+    """The species color from an IDENTITY.md bounding-box section, or None."""
+    found = re.search(r"^- \*\*color:\*\*\s*#([0-9a-fA-F]{6})\s*$", identity or "", re.MULTILINE)
+    return tuple(int(found[1][i:i + 2], 16) / 255 for i in (0, 2, 4)) if found else None
+
+
 def coat(world, cid):
-    """One animal's own color, fixed for its life."""
-    a, b, strength, size = next((v for k, v in COATS.items() if cid.startswith(k)), OTHER)
+    """One animal's color, a slight variation on its species, fixed for its life."""
+    tone = authored(world.config.characters[cid].identity) or PLAIN
     rng = np.random.default_rng(crc32(f"{world.seed}:{cid}".encode()))
-    t = rng.random()
-    tone = (1 - t) * np.array(a) + t * np.array(b) + rng.normal(0, 0.03, 3)
-    return tone, strength * rng.uniform(0.6, 1.4), size
+    return np.array(tone) + rng.normal(0, 0.015, 3), 0.03, 0.25
 
 
 def colors(world, view):
@@ -75,14 +72,11 @@ def colors(world, view):
             out[on] = (1 - wrapped) * paint + wrapped * SILK
         elif hit in ("Wall", "Floor", "Ceiling"):
             s = salt + ("Wall", "Floor", "Ceiling").index(hit)
-            mix = patches(p, 12, s)
-            paint = mix * ROCK[0] + (1 - mix) * ROCK[1]
-            paint = paint + 0.10 * (2 * patches(p, 3, s + 7) - 1)
-            paint = paint + 0.08 * (2 * patches(p, 0.5, s + 13) - 1)
-            out[on] = paint * (0.85 if hit == "Floor" else 1.0)
+            paint = (FLOOR if hit == "Floor" else WALL) + 0.05 * (2 * patches(p, 3, s + 7) - 1)
+            out[on] = paint + 0.04 * (2 * patches(p, 0.5, s + 13) - 1)
     light = np.random.default_rng(world.seed + 7)
-    out *= light.uniform(0.8, 1.2) * light.uniform(0.95, 1.05, 3)
+    out *= light.uniform(0.9, 1.1)
     # Its own generator, so looking never changes the game's dice.
     eye_noise = np.random.default_rng((world.seed, world.elapsed_seconds, crc32(view.actor.encode())))
-    out += eye_noise.normal(0, 1, out.shape) * (0.02 + 0.06 * view.depth[:, None] / view.limit)
+    out += eye_noise.normal(0, 1, out.shape) * (0.01 + 0.03 * view.depth[:, None] / view.limit)
     return np.round(out.clip(0, 1) * 255).astype(np.uint8)

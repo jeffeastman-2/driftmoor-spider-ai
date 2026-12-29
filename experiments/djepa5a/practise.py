@@ -18,9 +18,12 @@ from pathlib import Path
 
 import numpy as np
 
+from models.body_geometry import Orientation
+
 from .aim import View
 
 FIRST_SEED = 88000
+REACH_FT = 5.0  # The spider's bite in Driftmoor, measured from the mouth.
 COACH = (0.5, 0.25)  # Chance that v3's action is used, by round. Zero afterwards.
 
 
@@ -61,21 +64,33 @@ def in_view(run, actor, obs):
 
 
 def make_room(world, actor, advice):
-    """Turn a bite that cannot land into a step back.
+    """Turn a bite that cannot land into a step that lets the next one land.
 
-    The mouth sits 2 ft in front of the body's middle, so prey underfoot is behind it.
-    v3 seldom gets that close and just keeps biting, which taught the first pupils to
-    stand on a rat and snap at nothing.
+    v3 bites at anything within 6 ft. Prey under the body is behind the mouth, and prey
+    just out of reach is missed as well. v3 keeps biting either way, which taught the
+    first pupils to stand on a rat and snap at nothing.
     """
     if advice["action"] != "attack":
         return advice
     cid = world._target(actor, advice["target"])
     (x, y, _), (u, v, _) = world.positions[actor], world.positions[cid]
-    gap = hypot(x - u, y - v)
-    if gap >= 2.5:
-        return advice
-    away = degrees(atan2(y - v, x - u)) if gap > 0.1 else world.orientations[actor].heading
-    return {"action": "move", "heading_deg": away % 360, "distance_ft": 4.5 - gap}
+    gap, mouth = hypot(u - x, v - y), world.sockets[actor]["bite"]
+    toward = degrees(atan2(v - y, u - x))
+    body = world.bodies[cid]
+    # Aim as the engine will, then ask its own geometry whether the bite can land.
+    pitch = degrees(atan2(mouth.origin[2] - body.height / 2, max(0.01, gap)))
+    turn = world.orientations.get(cid) or Orientation()
+    shape = mouth.evaluate((x, y, 0.0), Orientation(heading=toward, pitch=pitch),
+                           body, (u, v, 0.0), turn)
+    if not shape["facing"]:
+        away = toward + 180 if gap > 0.1 else world.orientations[actor].heading
+        # Far enough for the mouth to clear the prey, well inside its reach.
+        return {"action": "move", "heading_deg": away % 360,
+                "distance_ft": max(1.0, mouth.origin[0] + 2 - gap)}
+    if shape["distance_ft"] > REACH_FT:
+        return {"action": "move", "heading_deg": toward % 360,
+                "distance_ft": shape["distance_ft"] - REACH_FT + 1}
+    return advice
 
 
 class SeeingCoach:

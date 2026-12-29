@@ -78,9 +78,9 @@ def test_level_two_is_untouched(tmp_path):
     assert a.world.positions == b.world.positions and a.world.hunger == b.world.hunger
 
 
-def test_looking_does_not_disturb_the_game_and_paint_is_not_a_tag(tmp_path):
+def test_looking_does_not_disturb_the_game_and_species_colors_are_distinct(tmp_path):
     from .aim import View
-    from .appearance import coat, colors
+    from .appearance import FLOOR, WALL, authored, coat, colors
 
     a, b = (run_in(tmp_path / k, "A", 99013, "4", True) for k in "ab")
     for _ in range(20):
@@ -89,8 +89,10 @@ def test_looking_does_not_disturb_the_game_and_paint_is_not_a_tag(tmp_path):
         assert (one == colors(a.world, v)).all() and one.shape == (4500, 3)
         step(a), step(b)
     assert a.world.positions == b.world.positions
-    tones = {k: np.array([coat(a.world, f"{k}_{i}")[0] for i in range(300)])
-             for k in ("cave_rat", "cave_cricket")}
-    lo, hi = (np.max([t.min(0) for t in tones.values()], 0), np.min([t.max(0) for t in tones.values()], 0))
-    assert (hi - lo > 0.1).all()  # The two coats overlap widely in every channel.
-    assert len({tuple(t) for t in tones["cave_rat"]}) == 300
+    kinds = ("cave_rat_1", "cave_cricket_1", "freight_spider", "freight_shadowbeast")
+    who = b.world.config.characters
+    tones = [np.array(authored(who[k].identity)) for k in kinds] + [WALL, FLOOR]
+    for i, p in enumerate(tones):
+        assert all(np.linalg.norm(p - q) > 0.2 for q in tones[:i])
+    one, two = coat(b.world, "cave_rat_1")[0], coat(b.world, "cave_rat_2")[0]
+    assert 0 < np.linalg.norm(one - two) < 0.15  # Same species, slightly different animals.

@@ -37,7 +37,7 @@ INNER = (
     *(f"last_{k}" for k in LAST),
     "moved_forward", "moved_left", "turned_sin", "turned_cos",
     "bite_hit", "bite_damage", "bite_killed", "ate", "wrapped", "blocked", "first",
-    "bite_too_close",  # Added after the first milestone. Older brains ignore it.
+    "bite_too_close", "bite_too_far",  # Added later. Older brains ignore them.
 )
 
 
@@ -70,7 +70,7 @@ def inner(world, view, obs, before):
         float(bool(last.get("target_defeated"))), (last.get("consumed") or 0) * 10,
         (last.get("wrap_turns") or 0) / 3, float(status == "blocked"),
         float(before is None),
-        float(status == "outside_attack_arc"),
+        float(status == "outside_attack_arc"), float(status == "out_of_range_or_unarmed"),
     ]
 
 
