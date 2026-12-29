@@ -190,3 +190,21 @@ def test_mouth_follows_the_torso_as_spiders_grow(tmp_path):
         w.bodies["freight_spider"] = Body(span, span, span / 2, "spiderling")
         front = w.sockets["freight_spider"]["bite"].origin[0]
         assert abs(front - 0.2 * span) < 1e-9
+
+
+def test_bite_direction_finds_prey_when_the_body_is_tipped(tmp_path):
+    from models.body_geometry import Orientation
+
+    from .aim import View
+    from .live import low
+    from .places import run_in
+
+    r = run_in(tmp_path / "a", "A", 99101, "4", True)
+    w, me, rat = r.world, "freight_spider", "cave_rat_1"
+    x, y, z = w.positions[me]
+    w.positions[rat] = (x + 4.5, y, z)
+    for pitch in (0, 10, 20, 30):
+        w.orientations[me] = Orientation(heading=0, pitch=pitch)
+        view = View(w, r.visible_positions(), me)
+        assert len(view.seen(rat))
+        assert view.at(0, low(view, 0)) == rat, pitch

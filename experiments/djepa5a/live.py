@@ -77,13 +77,21 @@ class VisualPolicy:
 
 
 def low(view, azimuth):
-    """Elevation of the nearest surface within a few degrees of an azimuth."""
+    """Elevation of the nearest thing standing on the floor, near an azimuth.
+
+    Bare floor has to be left out. A bite tips the body forward, and then the floor is
+    nearer than the prey, so the next bites all went into the ground. The spider can tell
+    floor from its own eye height and its sense of which way is down.
+    """
     from .aim import rays
 
     r = rays()
+    eye = view.frame[0][view.actor].body.height / 2
+    height = eye - view.depth * (r @ np.asarray(view.gravity))
     az = np.degrees(np.arctan2(-r[:, 1], r[:, 0]))
     column = np.abs((az - azimuth + 180) % 360 - 180) <= 4
-    best = np.where(column, view.depth, np.inf).argmin()
+    up = column & (height > 0.1)
+    best = np.where(up if up.any() else column, view.depth, np.inf).argmin()
     return float(np.degrees(np.arcsin(r[best, 2])))
 
 

@@ -34,3 +34,9 @@ stored as creature data, in place of overlapping coats. All recordings and train
 *Also changed before training:* the spider's mouth moved from the front of its bounding box,
 at the leg tips, to the front of its torso (Jeff's decision). Reach is still 5 ft from the
 mouth. Crickets are a rat's size, with food unchanged. All arms, v3 included, share this body.
+
+*Changed before Level 3 was run:* the first practice run was stopped at round 7. After a bite the
+body stays tipped forward, and the aiming code then sent the next bites into the floor, so brains
+froze in front of prey. Bites now go to the nearest thing standing on the floor. All seven
+brains restart practice from their first lessons. Final brains are checked in the spare rooms
+(g31–g33) for faults in the code before Level 3 is used, and are not chosen or changed by score.
