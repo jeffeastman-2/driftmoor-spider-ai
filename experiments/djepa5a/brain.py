@@ -8,7 +8,8 @@ import torch
 from torch import nn
 import torch.nn.functional as F
 
-from .record import INNER, KINDS
+from .aim import rays
+from .record import INNER, KINDS, THINGS
 
 COLUMNS = 90
 STEPS = (1.0, 2.0, 3.5, 5.0, 7.5, 10.0)  # Move lengths in feet.
@@ -32,16 +33,32 @@ class Eye(nn.Module):
         up = torch.arange(top - 1, -top, -2).float() / 30
         self.register_buffer("up", up.view(1, 1, rows, 1))
         self.net = nn.Sequential(
-            nn.Conv2d(4, 24, 5, padding=2), nn.ReLU(),
-            nn.Conv2d(24, 32, 3, stride=2, padding=1), nn.ReLU(),
-            nn.Conv2d(32, 48, 3, stride=(2, 1), padding=1), nn.ReLU(),
+            nn.Conv2d(6, 32, 5, padding=2), nn.ReLU(),
+            nn.Conv2d(32, 48, 3, stride=2, padding=1), nn.ReLU(),
+            nn.Conv2d(48, 64, 3, stride=(2, 1), padding=1), nn.ReLU(),
         )
-        self.flat = nn.Linear(48 * -(-(-(-rows // 2)) // 2), size)
+        self.flat = nn.Linear(64 * -(-(-(-rows // 2)) // 2), size)
 
-    def forward(self, depth, silk):
-        x = torch.stack((depth, 1 / (1 + 10 * depth), silk), 1)
+    def forward(self, depth, silk, raised, height):
+        x = torch.stack((depth, 1 / (1 + 10 * depth), silk, raised, height), 1)
         x = torch.cat((x, self.up.expand(len(x), 1, -1, x.shape[-1])), 1)
         return F.relu(self.flat(self.net(x).permute(0, 3, 1, 2).flatten(2)))
+
+
+def ground(depth, inner, directions):
+    """How far each surface stands out from flat ground.
+
+    A spider knows its eye height and which way is down, so it knows where bare
+    floor should appear. Prey is a few rays wide and easy to lose without this.
+    Returns the fraction by which a surface is nearer than floor, and its height
+    above the floor in units of 4 ft.
+    """
+    gravity = inner[:, INNER.index("gravity_forward"):][:, :3]
+    eye = inner[:, INNER.index("size")][:, None]  # 1 ft for a full-grown spider.
+    down = gravity @ directions.T
+    floor = torch.where(down > 1e-3, eye / down.clamp(min=1e-3) / 30, 1.0).clamp(max=1.0)
+    raised = (1 - depth / floor.clamp(min=1e-3)).clamp(0, 1)
+    return raised, ((eye - depth * 30 * down) / 4).clamp(-1, 3)
 
 
 class Brain(nn.Module):
@@ -60,11 +77,12 @@ class Brain(nn.Module):
         self.act = nn.Linear(memory, len(ACTIONS))
         self.step = nn.Linear(memory, len(STEPS))
         self.sees_prey = nn.Linear(memory, 1)
-        # Three pointers over the ring: travel, bite/wrap/feed, and nearest prey.
+        self.register_buffer("rays", torch.tensor(rays(), dtype=torch.float32), persistent=False)
+        # Maps over the ring: travel, bite/wrap/feed, nearest prey, then what is there.
         self.query = nn.Linear(memory, 48)
         self.key = nn.Linear(size, 48)
-        self.point = nn.Linear(48, 3)
-        self.recall = nn.Linear(memory, 3 * COLUMNS)  # Directions not in view now.
+        self.point = nn.Linear(48, 3 + len(THINGS))
+        self.recall = nn.Linear(memory, (3 + len(THINGS)) * COLUMNS)  # Directions not in view now.
 
     def forward(self, depth, silk, inner, hidden=None):
         """depth, silk: [batch, time, 4500]; inner: [batch, time, senses]."""
@@ -72,9 +90,13 @@ class Brain(nn.Module):
         if not self.see:
             depth, silk = torch.zeros_like(depth), torch.zeros_like(silk)
         d, s = depth.flatten(0, 1), silk.flatten(0, 1)
+        raised, height = ground(d, inner.flatten(0, 1), self.rays)
+        if not self.see:
+            raised, height = torch.zeros_like(d), torch.zeros_like(d)
+        views = (d, s, raised, height)
         ring = torch.cat((
-            self.forward_eye(d[:, :2700].view(-1, 30, 90), s[:, :2700].view(-1, 30, 90)),
-            self.rear_eye(d[:, 2700:].view(-1, 20, 90), s[:, 2700:].view(-1, 20, 90)),
+            self.forward_eye(*(v[:, :2700].view(-1, 30, 90) for v in views)),
+            self.rear_eye(*(v[:, 2700:].view(-1, 20, 90) for v in views)),
         ), 1)
         x = torch.cat((
             ring.mean(1), ring.amax(1), self.where(ring).flatten(1),
@@ -83,8 +105,9 @@ class Brain(nn.Module):
         state, hidden = self.memory(self.fuse(x).view(b, t, -1), hidden)
         q = self.query(state).unsqueeze(2)
         maps = self.point(torch.tanh(q + self.key(ring).view(b, t, COLUMNS, -1)))
-        maps = maps + self.recall(state).view(b, t, COLUMNS, 3)
+        maps = maps + self.recall(state).view(b, t, COLUMNS, -1)
         return dict(
             act=self.act(state), step=self.step(state), prey=self.sees_prey(state).squeeze(-1),
             travel=maps[..., 0], aim=maps[..., 1], prey_way=maps[..., 2],
+            things=maps[..., 3:],
         ), hidden

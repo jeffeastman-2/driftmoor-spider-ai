@@ -16,13 +16,17 @@ import torch
 import torch.nn.functional as F
 
 from .brain import ACTIONS, STEPS, Brain, center, column
+from .record import THINGS
 
 DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
 WEIGHTS = torch.tensor([1.0, 0.5, 4.0, 2.0, 1.0])  # Bites are about 1% of decisions.
 
 
-def load(*folders):
-    """Concatenate caverns. Return tensors plus one index array per spider's life."""
+def load(*folders, sighted=False):
+    """Concatenate caverns. Return arrays plus one index array per spider's life.
+
+    `sighted` drops the direction target when v3 was chasing prey no ray touched.
+    """
     parts, lives, start = [], [], 0
     for path in sorted(p.parent for f in folders for p in f.glob("*/answers.npz")):
         a = np.load(path / "answers.npz")
@@ -30,7 +34,7 @@ def load(*folders):
         parts.append(dict(
             depth=np.load(path / "depth.npy"), silk=silk,
             inner=np.load(path / "inner.npy"), kind=a["kind"], aim=a["aim"],
-            prey=a["prey"], hunt=a["goal"] == "hunt",
+            prey=a["prey"], things=a["things"], hunt=a["goal"] == "hunt",
             cavern=np.full(len(a["kind"]), len(parts)),
         ))
         for cid in np.unique(a["actor"]):
@@ -39,6 +43,9 @@ def load(*folders):
             lives.append(index + start)
         start += len(a["kind"])
     data = {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
+    if sighted:
+        chase = data["hunt"] & (data["kind"] == 1) & (data["prey"][:, 3] == 0)
+        data["aim"][chase, 0] = np.nan
     return data, lives
 
 
@@ -47,7 +54,8 @@ def batch(data, index):
     i = np.maximum(index, 0)
     get = lambda k, t=np.float32: torch.from_numpy(data[k][i].astype(t)).to(DEVICE)
     out = dict(depth=get("depth") / 65535, silk=get("silk"), inner=get("inner"),
-               kind=get("kind", np.int64), aim=get("aim"), prey=get("prey"))
+               kind=get("kind", np.int64), aim=get("aim"), prey=get("prey"),
+               things=get("things"))
     out["mask"] = torch.from_numpy(index >= 0).to(DEVICE)
     return out
 
@@ -59,11 +67,14 @@ def loss(out, b):
     total = F.cross_entropy(out["act"][known], kind[known], weight=WEIGHTS.to(DEVICE))
     seen = (prey[..., 3] > 0).float()
     total = total + F.binary_cross_entropy_with_logits(out["prey"][m], seen[m])
+    # Naming what is in view teaches the eyes directly. Few columns hold anything.
+    total = total + 4 * F.binary_cross_entropy_with_logits(
+        out["things"][m], b["things"][m], pos_weight=torch.tensor(4.0, device=DEVICE))
     move = m & (kind == 1)
     size = (aim[..., 2:3].nan_to_num() - torch.tensor(STEPS, device=DEVICE)).abs().argmin(-1)
     total = total + 0.5 * F.cross_entropy(out["step"][move], size[move], reduction="sum") / m.sum()
     for name, on, way in (
-        ("travel", move, aim[..., 0]),
+        ("travel", move & aim[..., 0].isfinite(), aim[..., 0]),
         ("aim", m & (kind >= 2) & (kind < 5), aim[..., 0]),
         ("prey_way", m & (prey[..., 2] <= 30), prey[..., 0]),
     ):
@@ -79,6 +90,7 @@ def predict(net, data, lives, frame, group=12):
     net.eval()
     n = len(data["kind"])
     out = dict(act=np.zeros((n, len(ACTIONS)), np.float32), prey=np.zeros(n, np.float32),
+               things=np.zeros((n, 90, len(THINGS)), np.float32),
                **{k: np.zeros(n, np.float32) for k in ("travel", "aim", "prey_way")})
     total = count = 0.0
     lives = sorted(lives, key=len)
@@ -151,6 +163,8 @@ def score(data, out):
     known = kind < 5
     s = dict(
         prey_in_view_auc=auc(out["prey"], rays > 0),
+        column_auc={k: auc(out["things"][..., i].ravel(), data["things"][..., i].ravel())
+                    for i, k in enumerate(THINGS)},
         recall={a: share(chosen == i, kind == i) for i, a in enumerate(ACTIONS) if i},
         precision={a: share(kind == i, known & (chosen == i))
                    for i, a in enumerate(ACTIONS) if i},

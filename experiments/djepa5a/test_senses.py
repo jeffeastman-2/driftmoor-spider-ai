@@ -99,3 +99,36 @@ def test_ring_columns_match_retinal_azimuths():
     az = torch.tensor([-89.0, -1.0, 1.0, 89.0, 91.0, 179.0, -179.0, -91.0])
     assert column(az).tolist() == [0, 22, 22, 44, 45, 67, 67, 89]
     assert ((center(column(az)) - az + 180) % 360 - 180).abs().max() <= 2
+
+
+def test_coach_advises_from_the_pupils_heading(run):
+    """With nothing in sight, a roaming coach says "carry on", whatever it did before."""
+    from .live import ACTOR
+    from .practise import follow
+
+    coach = run.policies[ACTOR]
+    coach.hunter.locomotion.roam_heading = 0.0
+    obs = {"self": {"heading_deg": 140.0, "local_clearance_ft": [10.0] * 8}}
+    follow(coach, obs, {"action": "move", "heading_deg": 140.0, "distance_ft": 5.0})
+    cmd, _ = coach.hunter.locomotion.roam(obs)
+    assert abs(cmd["heading_deg"] - 140) <= 4
+
+
+def test_flat_floor_does_not_stand_out(run):
+    """Bare floor reads zero, so whatever remains is something."""
+    import torch
+
+    from .brain import ground
+    from .live import ACTOR
+
+    w = run.world
+    view = View(w, run.visible_positions(), ACTOR)
+    obs = w.observation_for(ACTOR)
+    obs["self"].update(speed_ft=30, max_hp=26)
+    senses = torch.tensor([inner(w, view, obs, None)], dtype=torch.float32)
+    depth = torch.tensor(view.depth / view.limit, dtype=torch.float32)[None]
+    raised, height = ground(depth, senses, torch.tensor(rays(), dtype=torch.float32))
+    floor = torch.from_numpy(view.hits == "Floor")[None]
+    wall = torch.from_numpy(view.hits == "Wall")[None]
+    assert floor.any() and raised[floor].max() < 1e-3 and height[floor].abs().max() < 1e-2
+    assert wall.any() and height[wall].max() > 0.3

@@ -3,7 +3,7 @@
 python -m experiments.djepa5a.live OUT v3 NAME=CHECKPOINT ... [--turns 200] [--seeds 10]
 
 The visual spider is the founding female. Every other spider stays v3. The same
-seeds and layouts are used for every arm.
+seeds and layouts are used for every arm. NAME=coach runs v3 on only the creatures its retina can see.
 """
 
 import argparse
@@ -103,7 +103,11 @@ def trial(job):
 
     r = world_run(folder / "live", layout, seed)
     w = r.world
-    if path:
+    if path == "coach":
+        from .practise import SeeingCoach
+
+        install(r, SeeingCoach(r, ACTOR))
+    elif path:
         install(r, VisualPolicy(r, ACTOR, path))
     n = Counter()
     for _ in range(turns):

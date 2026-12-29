@@ -17,8 +17,62 @@ from pathlib import Path
 
 import numpy as np
 
+from .aim import View
+
 FIRST_SEED = 88000
 COACH = (0.5, 0.25)  # Chance that v3's action is used, by round. Zero afterwards.
+
+
+def follow(teacher, obs, taken):
+    """Tell v3 what the body really did, so its advice starts from here.
+
+    v3 remembers a private roaming heading, a detour and its last command. Left
+    alone it keeps advising "back to my old heading", which no pupil could learn.
+    """
+    if taken is None:
+        return
+    teacher.hunter.task.previous = taken
+    motor = teacher.hunter.locomotion
+    motor.last_move = taken if taken["action"] == "move" else None
+    motor.roam_heading = obs["self"]["heading_deg"]
+    motor.detour_steps = 0
+
+
+def in_view(run, actor, obs):
+    """v3's observation, cut down to creatures and meals with a ray on them.
+
+    v3 is told about prey far beyond the retina. Advice to chase something the
+    pupil cannot see is noise to the pupil. Other spiders are left out as well,
+    because mating is not part of the first milestone.
+    """
+    view = View(run.world, run.visible_positions(), actor)
+
+    def seen(c):
+        cid = run.world._target(actor, c["track"])
+        return len(view.seen(cid)) > 0
+
+    return dict(
+        obs,
+        contacts=[c for c in obs["contacts"]
+                  if c["modality"] == "vision" and not c.get("conspecific") and seen(c)],
+        food_in_view=[c for c in obs.get("food_in_view", []) if seen(c)],
+    )
+
+
+class SeeingCoach:
+    """v3 itself, driving on `in_view`. The practical ceiling for copying it."""
+
+    neural = True
+
+    def __init__(self, run, actor):
+        self.run, self.actor, self.v3 = run, actor, run.policies[actor]
+
+    @property
+    def goal(self):
+        return self.v3.goal
+
+    def choose(self, obs):
+        return self.v3.choose(in_view(self.run, self.actor, obs))
 
 
 def lesson(job):
@@ -36,14 +90,16 @@ def lesson(job):
     rec = Recorder(r)
 
     class Pupil(VisualPolicy):
+        taken = None
+
         def choose(self, obs):
-            advice = teacher.choose(obs)
+            follow(teacher, obs, self.taken)
+            advice = teacher.choose(in_view(r, ACTOR, obs))
             self.goal = teacher.goal
             rec(ACTOR, obs, advice)
             mine = super().choose(obs)
             taken = advice if rng.random() < coach else mine
-            # Keep v3's dead reckoning tied to what the body really did.
-            teacher.hunter.task.previous = taken
+            self.taken = taken
             return taken
 
     teacher = r.policies[ACTOR]
@@ -85,7 +141,7 @@ def main():
     net.load_state_dict(saved["state"])
     frame = saved["frame"]
     length, size = (1, 512) if frame else (32, 16)  # Half of each batch.
-    base, base_lives = load(a.corpus / "train")
+    base, base_lives = load(a.corpus / "train", sighted=True)
     path, log, done = a.start.resolve(), [], []
     with ProcessPoolExecutor(a.workers) as pool:
         for n in range(a.rounds):

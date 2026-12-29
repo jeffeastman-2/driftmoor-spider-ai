@@ -23,6 +23,7 @@ SPLITS = {
     "test": range(87201, 87204),
 }
 KINDS = ("wait", "move", "attack", "wrap", "feed", "other")
+THINGS = ("prey", "food", "spider")  # Labels per four-degree column, answers only.
 LAST = ("wait", "move", "attack", "wrap", "feed")
 INNER = (
     "hunger", "health", "speed", "size", "juvenile", "male", "touching_web", "hurt",
@@ -77,6 +78,22 @@ def nearest(world, view, rows):
     return [az, el, gap, float(len(view.seen(target)))]
 
 
+def things(world, view):
+    """Which columns of the view show live prey, a meal or another live spider."""
+    out = np.zeros((90, len(THINGS)), bool)
+    columns = np.concatenate([
+        np.tile(np.arange(90) // 2 + start, rows) for rows, start in ((30, 0), (20, 45))])
+    for cid in view.frame[0]:
+        if world.food.get(cid, {}).get("remaining", 0) > 0:
+            kind = 1
+        elif cid in world.active:
+            kind = 2 if cid in world.spiders else 0
+        else:
+            continue
+        out[columns[view.seen(cid)], kind] = True
+    return out
+
+
 class Recorder:
     def __init__(self, run):
         self.run, self.poses, self.rows = run, {}, []
@@ -101,6 +118,7 @@ class Recorder:
                  act.get("distance_ft", np.nan)],
             goal=self.run.policies[cid].goal,
             prey=nearest(w, view, prey),
+            things=things(w, view),
             food=nearest(w, view, obs.get("food_in_view", [])),
         )
         self.poses[cid] = (w.positions[cid], w.orientations[cid].heading)
@@ -137,7 +155,7 @@ def save(folder, rows):
     np.savez(
         folder / "answers.npz",
         **{k: np.array([x[k] for x in rows])
-           for k in ("actor", "turn", "kind", "aim", "goal", "prey", "food", "result")},
+           for k in ("actor", "turn", "kind", "aim", "goal", "prey", "food", "things", "result")},
     )
 
 
