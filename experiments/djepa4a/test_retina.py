@@ -25,13 +25,19 @@ def test_fields():
     from .spectator import spectator_view
 
     annotated = spectator_view(
-        g, frame, "eye", {"near": "Ms Spider"}, {"near": "female"}
+        g,
+        frame,
+        "eye",
+        {"near": "Ms Spider"},
+        {"near": "female"},
+        resolution="original",
     )
     assert annotated["objects"]["near"] == {"name": "Ms Spider", "kind": "female"}
     assert annotated["forward"]["hits"][2][9] == "near"
     assert annotated["forward"]["hits"][4][9] == "Floor"
     assert annotated["forward"]["hits"][0][0] == "Ceiling"
     assert annotated["rear"]["hits"][1][4] == "behind"
+    assert not annotated.pop("occluded")
     annotated.pop("objects")
     for side in ("forward", "rear"):
         annotated[side].pop("hits")
@@ -71,7 +77,9 @@ def test_passive_replay(tmp_path, monkeypatch):
         frame = capture(w, observed.visible_positions())
         render(w.geometry, frame, "freight_spider")
         if observed.round in (1, 50, 90, 100):
-            render_batch(w.geometry, frame, sorted(set(w.spiders) & w.active), workers=4)
+            render_batch(
+                w.geometry, frame, sorted(set(w.spiders) & w.active), workers=4
+            )
         if observed.round == 50:
             for step_size, area in [
                 (4, False),
@@ -83,3 +91,31 @@ def test_passive_replay(tmp_path, monkeypatch):
                 render_grid(w.geometry, frame, "freight_spider", step_size, area=area)
     assert render(w.geometry, original, "freight_spider") == first
     check(baseline, observed)
+
+
+def test_full_spectator_labels_and_occlusion():
+    from .spectator import spectator_view
+    from spider_sim.retina_grids import grid
+    from spider_sim.retina import _render
+
+    g = SceneGeometry("room", "room", 0, 100, 100, Position(0, 0))
+    g.zones = {"room": Polygon([(-50, -50), (50, -50), (50, 50), (-50, 50)])}
+    pose = Pose((0, 0, 0), Body(2, 3, 2, "test"), Orientation(heading=17, pitch=5), 30)
+    target = Pose((6, 2, 0), pose.body, Orientation(), 30)
+    for other in (target, pose):
+        frame = ({"eye": pose, "other": other}, [((2, -3, 0), (3, 3, 2))])
+        data = spectator_view(g, frame, "eye", {"other": "Neighbor"}, {"other": "male"})
+        expected = []
+        original = _render(g, frame, "eye", fields=grid(2), observer_hits=expected)
+        assert data.pop("occluded") == (other == pose)
+        assert data.pop("objects")["other"]["name"] == "Neighbor"
+        assert [
+            h
+            for side in ("forward", "rear")
+            for row in data[side].pop("hits")
+            for h in row
+        ] == expected
+        assert data == original
+        assert len(expected) == 4500
+        if other != pose:
+            assert "No hit within range" in expected

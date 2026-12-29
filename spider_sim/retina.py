@@ -58,6 +58,8 @@ def capture(world, visible):
             world.orientations.get(key, Orientation()),
             max(30.0, g.ambient_sight_range(zone) or 0.0),
         )
+        if getattr(world, "torsos", None) and key in world.spiders:
+            poses[key] = world.torsos.visual(key, poses[key])
     webs = []
     for item in live_webs(world.config.items).values():
         a, b, c, d, e, f = json.loads(item.state["web_bounds"])

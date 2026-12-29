@@ -43,6 +43,8 @@ def nearby_position(world,origin,body,reserved=()):
             if not all(world.geometry.zone_at(p) and not any(o.contains(p) for o in obstacles) for p in points):continue
             clear,_,_=_check_impassable('hatchling',origin,(x,y,''),world.geometry.impassable,world.geometry.zones)
             if not clear:continue
+            if getattr(world, "torsos", None) and not world.torsos.clear_birth(world,x,y,body):
+                continue
             occupied=[p for cid,p in world.positions.items() if cid in world.active]+list(reserved)
             if any(math.dist((x,y),p[:2])<body.width for p in occupied):continue
             return (x,y,world.geometry.zone_at(Position(x,y)))
@@ -136,6 +138,8 @@ def finish_round(world,policies):
     juvenile_mode = getattr(world.treatment, "brood", 2) > 2
     if juvenile_mode:
         world.treatment.grow(world)
+        if getattr(world, "torsos", None):
+            world.torsos.fit(world)
     for sac in world.egg_sacs.values():
         if sac['hatched'] or world.elapsed_seconds+6<sac['hatch_at']:continue
         if juvenile_mode:
@@ -162,6 +166,8 @@ def finish_round(world,policies):
                 policies[cid]=parent_policy.spawn(hunter,sex) if hasattr(parent_policy,'spawn') else FeedingPolicy(hunter)
             else:policies[cid]=GoalBaseline(seed=world.seed+len(world.contact_ids),min_prey_volume_ft3=SHADOWBEAST_MIN_PREY_VOLUME_FT3)
             positions.append(cid)
+        if getattr(world, "torsos", None):
+            world.torsos.fit(world)
         sac['hatched']=True;sac['children']=positions
         world.config.items[sac['id']].state['egg_sac']='hatched'
         world.config.items[sac['id']].description='Empty, hatched silken egg sac.'

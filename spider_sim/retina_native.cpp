@@ -40,7 +40,8 @@ struct Scene {
             p+=4+2*n;
         }
     }
-    double terrain(Vec eye,Vec d,double limit,std::vector<double>& cuts) const {
+    double terrain(Vec eye,Vec d,double limit,std::vector<double>& cuts,int& hitId) const {
+        hitId=-1; // wall
         auto [x,y,z]=eye;
         auto [dx,dy,dz]=d;
         cuts.clear();
@@ -67,9 +68,13 @@ struct Scene {
             if(!zone || z+start*dz<zone->floor-eps || z+start*dz>zone->roof+eps) return start;
             if(std::abs(dz)>eps) {
                 double hit=((dz>0?zone->roof:zone->floor)-z)/dz;
-                if(start-eps<=hit && hit<=end) return std::max(start,hit);
+                if(start-eps<=hit && hit<=end) {
+                    hitId=dz>0?-2:-3;
+                    return std::max(start,hit);
+                }
             }
         }
+        hitId=-4; // no hit
         return limit;
     }
 };
@@ -108,7 +113,7 @@ double slab(Vec origin,Vec d,Vec lo,Vec hi,double limit) {
     }
     return near;
 }
-struct Box { Vec origin,lo,hi; const double* axes; };
+struct Box { Vec origin,lo,hi; const double* axes; int id; };
 constexpr int stride=22; // anchor, depth/width/height, range, three cos/sin pairs, axes
 constexpr int rays=4500;
 }
@@ -116,7 +121,7 @@ constexpr int rays=4500;
 // Buffer ownership stays with Python. Each worker writes disjoint complete views.
 extern "C" int trace(const double* polys,int np,const double* bodies,int nb,
                      const double* webs,int nw,const double* dirs,const int* ids,
-                     int count,int workers,int compensated,double* depths,unsigned char* silk) {
+                     int count,int workers,int compensated,double* depths,unsigned char* silk,int* labels) {
     try {
         Scene scene(polys,np);
         std::atomic<int> next{0};
@@ -140,19 +145,26 @@ extern "C" int trace(const double* polys,int np,const double* bodies,int nb,
                     double radius=me[6]+p[4]+p[3]+p[5];
                     if(dot(diff.data(),diff,false)>radius*radius) continue;
                     Vec o=inverse(p+13,diff,compensated);
-                    if(std::abs(o[0])<=p[3]/2 && std::abs(o[1])<=p[4]/2 && o[2]>=0 && o[2]<=p[5]) {
+                    if(!labels && std::abs(o[0])<=p[3]/2 && std::abs(o[1])<=p[4]/2 && o[2]>=0 && o[2]<=p[5]) {
                         enclosed=true;
                         break;
                     }
-                    boxes.push_back({o,{-p[3]/2,-p[4]/2,0},{p[3]/2,p[4]/2,p[5]},p+13});
+                    boxes.push_back({o,{-p[3]/2,-p[4]/2,0},{p[3]/2,p[4]/2,p[5]},p+13,i});
                 }
                 // Outputs start at zero. An eye within a solid has no positive-depth ray.
                 if(enclosed) continue;
                 for(int j=0;j<rays;++j) {
                     Vec d=rotate(me+7,read3(dirs+3*j));
-                    double depth=scene.terrain(eye,d,me[6],cuts);
-                    for(auto& box:boxes)
-                        depth=slab(box.origin,inverse(box.axes,d,compensated),box.lo,box.hi,depth);
+                    int hitId;
+                    double depth=scene.terrain(eye,d,me[6],cuts,hitId);
+                    for(auto& box:boxes) {
+                        double candidate=slab(box.origin,inverse(box.axes,d,compensated),box.lo,box.hi,depth);
+                        if(candidate<depth) {
+                            depth=candidate;
+                            hitId=box.id;
+                        }
+                    }
+                    if(labels) labels[k*rays+j]=hitId;
                     depths[k*rays+j]=depth;
                     for(int w=0;w<nw;++w) {
                         auto p=webs+6*w;

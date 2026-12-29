@@ -3,14 +3,23 @@
 from pathlib import Path
 from aiohttp import web
 from spider_sim.retina import capture, _render
+from spider_sim.retina_batch import _batch
 
 SCRIPT = Path(__file__).with_name("eyes.js").read_text()
 
 
-def spectator_view(geometry, frame, actor, names, sexes):
+def spectator_view(geometry, frame, actor, names, sexes, *, resolution="full"):
     """Decorate a private copy for the HTTP viewer only."""
     hits = []
-    data = _render(geometry, frame, actor, observer_hits=hits)
+    if resolution == "full":
+        data = _batch(geometry, frame, [actor], observer_hits=hits)[0]
+    elif resolution == "original":
+        data = _render(geometry, frame, actor, observer_hits=hits)
+    else:
+        raise web.HTTPBadRequest(text="Unknown retinal resolution")
+    data["occluded"] = not any(
+        any(row) for side in ("forward", "rear") for row in data[side]["depth"]
+    )
 
     def category(key):
         if key in sexes:
@@ -72,7 +81,14 @@ def configure_retina(run, world):
         if actor not in alive:
             raise web.HTTPNotFound()
         return web.json_response(
-            spectator_view(world.geometry, frame, actor, names, sexes),
+            spectator_view(
+                world.geometry,
+                frame,
+                actor,
+                names,
+                sexes,
+                resolution=q.get("resolution", "full"),
+            ),
             headers={"Cache-Control": "no-store"},
         )
 

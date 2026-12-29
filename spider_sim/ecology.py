@@ -286,6 +286,9 @@ class EcologyEncounter:
             else:
                 target = _clamp_position(target,origin,budget)
             target = _clamp_to_authored_home(actor,target,character,self.geometry)
+            torsos = getattr(self, "torsos", None) if actor in self.spiders else None
+            if torsos:
+                target = torsos.move(self, actor, origin, target)
             allowed,damage,notes,stop = _check_boundary_crossing(actor,origin,target,character,
                                                              self.geometry.boundaries,self.config.game_time)
             character.current_hp = max(0,character.current_hp-damage)
@@ -294,6 +297,8 @@ class EcologyEncounter:
             clear,notes,stop = _check_impassable(actor,origin,target,self.geometry.impassable,self.geometry.zones)
             if not clear:
                 target = (*stop,"") if stop else origin
+            if torsos and (not clear or not allowed):
+                target = torsos.move(self, actor, origin, target)
             zone = self.geometry.zone_at(Position(*target[:2]))
             if zone:
                 destination = (target[0],target[1],zone)

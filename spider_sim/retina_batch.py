@@ -73,6 +73,7 @@ def _library():
         Int,
         P,
         ct.POINTER(ct.c_ubyte),
+        ct.POINTER(Int),
     ]
     lib.trace.restype = Int
     return lib
@@ -141,6 +142,12 @@ class PackedViews:
 
 def render_batch(g, frame, actors, *, workers=None, native=True, packed=False):
     """Return ordinary 2° views in input order. Snapshot before calling."""
+    return _batch(g, frame, actors, workers=workers, native=native, packed=packed)
+
+
+def _batch(
+    g, frame, actors, *, workers=None, native=True, packed=False, observer_hits=None
+):
     actors = tuple(actors)
     if not actors:
         return PackedViews((D * 0)(), (ct.c_ubyte * 0)(), ()) if packed else []
@@ -153,6 +160,13 @@ def render_batch(g, frame, actors, *, workers=None, native=True, packed=False):
     if scene is None:
         if packed:
             raise RuntimeError("Packed views require a native build and flat zones")
+        if observer_hits is not None:
+            from .retina import _render
+
+            return [
+                _render(g, frame, key, fields=grid(2), observer_hits=observer_hits)
+                for key in actors
+            ]
         return [render_grid(g, frame, key, 2, native=False) for key in actors]
     poses, webs = frame
     index = {key: i for i, key in enumerate(poses)}
@@ -163,6 +177,7 @@ def render_batch(g, frame, actors, *, workers=None, native=True, packed=False):
     n = len(actors) * 4500
     depth = (D * n)()
     silk = (ct.c_ubyte * n)()
+    labels = (Int * n)() if observer_hits is not None else None
     if lib.trace(
         scene,
         len(g.zones) + len(g.impassable),
@@ -177,8 +192,13 @@ def render_batch(g, frame, actors, *, workers=None, native=True, packed=False):
         int(sys.version_info >= (3, 12)),
         depth,
         silk,
+        labels,
     ):
         raise RuntimeError("Native retina render failed")
+    if labels is not None:
+        keys = list(poses)
+        terrain = {-1: "Wall", -2: "Ceiling", -3: "Floor", -4: "No hit within range"}
+        observer_hits.extend(keys[i] if i >= 0 else terrain[i] for i in labels)
     if packed:
         return PackedViews(
             depth, silk, tuple(gravity(poses[key].orientation) for key in actors)
