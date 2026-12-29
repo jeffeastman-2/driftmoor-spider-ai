@@ -132,3 +132,34 @@ def test_flat_floor_does_not_stand_out(run):
     wall = torch.from_numpy(view.hits == "Wall")[None]
     assert floor.any() and raised[floor].max() < 1e-3 and height[floor].abs().max() < 1e-2
     assert wall.any() and height[wall].max() > 0.3
+
+
+def test_only_the_color_brain_reads_paint():
+    import torch
+
+    from .brain import Brain
+    from .record import INNER
+
+    n = len(INNER)
+    depth, silk = torch.rand(1, 2, 4500), torch.zeros(1, 2, 4500)
+    inner, paint = torch.zeros(1, 2, n), torch.rand(1, 2, 4500, 3)
+    for color in (True, False):
+        torch.manual_seed(0)
+        net = Brain(paint=True, color=color, senses=n)
+        a = net(depth, silk, inner, color=paint)[0]["act"]
+        b = net(depth, silk, inner, color=1 - paint)[0]["act"]
+        assert torch.equal(a, b) != color
+
+
+def test_coach_steps_back_from_prey_underfoot(tmp_path):
+    from types import SimpleNamespace
+
+    from .practise import make_room
+
+    w = SimpleNamespace(positions={"me": (0, 0, ""), "rat": (1, 0, "")},
+                        orientations={}, _target=lambda *_: "rat")
+    bite = {"action": "attack", "target": "x"}
+    step = make_room(w, "me", bite)
+    assert step["action"] == "move" and step["heading_deg"] == 180 and step["distance_ft"] == 3.5
+    w.positions["rat"] = (4, 0, "")
+    assert make_room(w, "me", bite) == bite

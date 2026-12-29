@@ -3,7 +3,7 @@
 python -m experiments.djepa5a.record OUT [--turns 300] [--workers 24]
 
 Per cavern, OUT/<split>/<layout>-<seed>/ holds
-  depth.npy, silk.npy, inner.npy   everything a visual brain may read
+  depth, silk, color, inner .npy   everything a visual brain may read
   answers.npz                      v3's action, true prey positions and outcomes,
                                    for training targets and scoring only
 Rows are in decision order. `actor` and `turn` rebuild each spider's history.
@@ -22,6 +22,12 @@ SPLITS = {
     "val": range(87101, 87103),
     "test": range(87201, 87204),
 }
+# Many sets of rooms, without lizards or goblin (`places.py`). Level 3 is kept out.
+ROOMS = {
+    "train": ("2", "2m", "4", "4m", *(f"g{i}" for i in range(1, 13))),
+    "val": ("g21", "g22", "g23"),
+    "test": ("g31", "g32", "g33"),
+}
 KINDS = ("wait", "move", "attack", "wrap", "feed", "other")
 THINGS = ("prey", "food", "spider")  # Labels per four-degree column, answers only.
 LAST = ("wait", "move", "attack", "wrap", "feed")
@@ -31,6 +37,7 @@ INNER = (
     *(f"last_{k}" for k in LAST),
     "moved_forward", "moved_left", "turned_sin", "turned_cos",
     "bite_hit", "bite_damage", "bite_killed", "ate", "wrapped", "blocked", "first",
+    "bite_too_close",  # Added after the first milestone. Older brains ignore it.
 )
 
 
@@ -63,6 +70,7 @@ def inner(world, view, obs, before):
         float(bool(last.get("target_defeated"))), (last.get("consumed") or 0) * 10,
         (last.get("wrap_turns") or 0) / 3, float(status == "blocked"),
         float(before is None),
+        float(status == "outside_attack_arc"),
     ]
 
 
@@ -101,6 +109,7 @@ class Recorder:
 
     def __call__(self, cid, obs, cmd, *_):
         from .aim import View, describe
+        from .appearance import colors
 
         w = self.run.world
         if cid not in w.spiders:
@@ -111,7 +120,7 @@ class Recorder:
                 if c["modality"] == "vision" and not c.get("conspecific")]
         row = dict(
             depth=np.round(view.depth / view.limit * 65535).astype(np.uint16),
-            silk=np.packbits(view.silk),
+            silk=np.packbits(view.silk), color=colors(w, view),
             inner=inner(w, view, obs, self.poses.get(cid)),
             actor=cid, turn=self.run.round, kind=KINDS.index(act["action"]),
             aim=[act.get("azimuth", np.nan), act.get("elevation", np.nan),
@@ -149,7 +158,7 @@ def world_run(folder, layout, seed):
 
 
 def save(folder, rows):
-    for key in ("depth", "silk"):
+    for key in ("depth", "silk", "color"):
         np.save(folder / f"{key}.npy", np.stack([x[key] for x in rows]))
     np.save(folder / "inner.npy", np.array([x["inner"] for x in rows], np.float32))
     np.savez(
@@ -159,13 +168,18 @@ def save(folder, rows):
     )
 
 
-def cavern(root, split, layout, seed, turns):
-    folder = root / split / f"{layout}-{seed}"
+def cavern(root, split, layout, seed, turns, place=None):
+    folder = root / split / f"{place or 2}-{layout}-{seed}"
     folder.mkdir(parents=True)
     os.environ["DRIFTMOOR_WORLD_DB"] = str(folder / "world.sqlite3")
     from experiments.djepa3a0.state import step
 
-    r = world_run(folder / "live", layout, seed)
+    from .places import run_in
+
+    if place:
+        r = run_in(folder / "live", layout, seed, place, moving=True)
+    else:
+        r = world_run(folder / "live", layout, seed)
     rec = Recorder(r)
     for _ in range(turns):
         rec.finish(step(r, rec))
@@ -178,12 +192,18 @@ def main():
     p.add_argument("out", type=Path)
     p.add_argument("--turns", type=int, default=300)
     p.add_argument("--workers", type=int, default=24)
+    p.add_argument("--rooms", action="store_true", help="Many sets of rooms, no lizards")
     a = p.parse_args()
     out = a.out.resolve()
     out.mkdir(parents=True)
     with ProcessPoolExecutor(a.workers) as pool:
-        jobs = [pool.submit(cavern, out, k, g, s, a.turns)
-                for k, seeds in SPLITS.items() for s in seeds for g in "ABC"]
+        if a.rooms:
+            todo = [(k, "ABC"[(i + j) % 3], 89000 + 100 * i + j, a.turns, place)
+                    for k, places in ROOMS.items()
+                    for i, place in enumerate(places) for j in range(2)]
+        else:
+            todo = [(k, g, s, a.turns) for k, seeds in SPLITS.items() for s in seeds for g in "ABC"]
+        jobs = [pool.submit(cavern, out, *job) for job in todo]
         total = 0
         for job in as_completed(jobs):
             name, n = job.result()

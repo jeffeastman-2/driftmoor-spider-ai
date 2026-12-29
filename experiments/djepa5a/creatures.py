@@ -1,6 +1,6 @@
 """Can v3 hunt each engine creature on Level 4, and can the creature hurt it?
 
-The two rats become the species (a * makes it hunt). Exploratory: six seeds each.
+The two rats become the species (a * makes it hunt). Exploratory: twelve seeds each.
 python -m experiments.djepa5a.creatures
 """
 import os,sys,tempfile
@@ -40,15 +40,17 @@ def one(a):
                     if q["action"]=="feed" and v and v.startswith("cave_rat_"):n["ate_it"]+=q.get("consumed") or 0
                     n["food"]+=q.get("consumed") or 0
                 elif a.startswith("cave_rat_") and q["action"]=="attack":
-                    n["bitten"]+=bool(q.get("hit"));n["dmg"]+=q.get("damage") or 0;n["it_kills_spider"]+=bool(q.get("target_defeated")) and v in w.spiders
+                    who="adult" if v in adults else "young" if v in w.spiders else "other"
+                    n["bites_"+who]+=bool(q.get("hit"));n["dmg_"+who]+=q.get("damage") or 0;n["kills_"+who]+=bool(q.get("target_defeated"))
+            n["young"]=max(n["young"],len(set(w.juveniles or {})&w.active))
             arm()
     n["founders_alive"]=sum(x in w.active for x in adults)
     return kind,dict(n,body=(b.width,b.depth,b.height))
 if __name__=="__main__":
-    J=[(k,s) for k in ZOO for s in range(99101,99107)]
+    J=[(k,s) for k in ZOO for s in range(99101,99113)]
     with ProcessPoolExecutor(8) as p:R=list(p.map(one,J))
     for k in ZOO:
         q=[r for a,r in R if a==k]
         if "error" in q[0]:print(k,q[0]);continue
         m=lambda x:round(sum(r.get(x,0) for r in q)/len(q),2)
-        print(f"{k:14s} body {q[0]['body']} hp {m('hp')} food worth {m('value')} | v3 attacks {m('att')} hits {m('hit')} kills {m('kill')} eaten {m('ate_it')} (all food {m('food')}) | bites on spiders {m('bitten')} dmg {m('dmg')} spiders killed {m('it_kills_spider')} founders alive {m('founders_alive')}/2")
+        print(f"{k:14s} body {q[0]['body']} hp {m('hp')} food worth {m('value')} | v3 attacks {m('att')} hits {m('hit')} kills {m('kill')} eaten {m('ate_it')} (all food {m('food')}) | bites adults {m('bites_adult')} young {m('bites_young')} others {m('bites_other')} | damage to adults {m('dmg_adult')} young {m('dmg_young')} | kills adults {m('kills_adult')} young {m('kills_young')} others {m('kills_other')} | most young alive {m('young')} | founders alive {m('founders_alive')}/2")

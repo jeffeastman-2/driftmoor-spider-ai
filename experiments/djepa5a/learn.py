@@ -1,10 +1,11 @@
 """Train and score one arm on recorded decisions.
 
-python -m experiments.djepa5a.learn CORPUS OUT {history,frame,blind} [--steps 1200]
+python -m experiments.djepa5a.learn CORPUS OUT ARM [--steps 1200]
 
 history  retina, internal senses and memory
 frame    the same, with memory cleared before every decision
 blind    history with the retina blanked
+color, depth, dark   the same size of network: with color, without it, and blind
 """
 
 import argparse
@@ -16,10 +17,12 @@ import torch
 import torch.nn.functional as F
 
 from .brain import ACTIONS, STEPS, Brain, center, column
-from .record import THINGS
+from .record import INNER, THINGS
 
 DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
 WEIGHTS = torch.tensor([1.0, 0.5, 2.0, 2.0, 1.0])  # Bites are about 1% of decisions.
+PAINTED = {k: dict(paint=True, color=k == "color", senses=len(INNER))
+           for k in ("color", "depth", "dark")}
 TURN = 3.0  # Most moves go straight on, so a real turn counts for more.
 
 
@@ -34,6 +37,7 @@ def load(*folders, sighted=False):
         silk = np.unpackbits(np.load(path / "silk.npy"), axis=1, count=4500)
         parts.append(dict(
             depth=np.load(path / "depth.npy"), silk=silk,
+            **({"color": np.load(path / "color.npy")} if (path / "color.npy").exists() else {}),
             inner=np.load(path / "inner.npy"), kind=a["kind"], aim=a["aim"],
             prey=a["prey"], things=a["things"], hunt=a["goal"] == "hunt",
             cavern=np.full(len(a["kind"]), len(parts)),
@@ -57,6 +61,8 @@ def batch(data, index):
     out = dict(depth=get("depth") / 65535, silk=get("silk"), inner=get("inner"),
                kind=get("kind", np.int64), aim=get("aim"), prey=get("prey"),
                things=get("things"))
+    if "color" in data:
+        out["color"] = get("color") / 255
     out["mask"] = torch.from_numpy(index >= 0).to(DEVICE)
     return out
 
@@ -110,7 +116,7 @@ def predict(net, data, lives, frame, group=12):
                 part = part.reshape(-1, 1)
                 hidden = None
             b = batch(data, part)
-            p, hidden = net(b["depth"], b["silk"], b["inner"], hidden)
+            p, hidden = net(b["depth"], b["silk"], b["inner"], hidden, b.get("color"))
             k = part >= 0
             if k.any() and (b["kind"][b["mask"]] < 5).any():
                 total += float(loss(p, b)) * k.sum()
@@ -136,7 +142,7 @@ def windows(rng, lives, length, size):
 
 def update(net, opt, b):
     net.train()
-    value = loss(net(b["depth"], b["silk"], b["inner"])[0], b)
+    value = loss(net(b["depth"], b["silk"], b["inner"], color=b.get("color"))[0], b)
     opt.zero_grad()
     value.backward()
     torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0)
@@ -192,7 +198,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("corpus", type=Path)
     p.add_argument("out", type=Path)
-    p.add_argument("arm", choices=("history", "frame", "blind"))
+    p.add_argument("arm", choices=("history", "frame", "blind", *PAINTED))
     p.add_argument("--steps", type=int, default=1200)
     p.add_argument("--seed", type=int, default=0)
     a = p.parse_args()
@@ -202,7 +208,7 @@ def main():
     train, lives = load(a.corpus / "train")
     val, val_lives = load(a.corpus / "val")
     frame = a.arm == "frame"
-    net = Brain(see=a.arm != "blind").to(DEVICE)
+    net = Brain(see=a.arm not in ("blind", "dark"), **PAINTED.get(a.arm, {})).to(DEVICE)
     opt = torch.optim.AdamW(net.parameters(), 1e-3, weight_decay=1e-2)
     plan = torch.optim.lr_scheduler.OneCycleLR(opt, 1e-3, total_steps=a.steps)
     length, size = (1, 1024) if frame else (32, 32)

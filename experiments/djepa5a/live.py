@@ -43,12 +43,16 @@ class VisualPolicy:
         import torch
 
         from .aim import View, command
+        from .appearance import colors
         from .brain import ACTIONS, STEPS, center
         from .record import inner
 
         w = self.run.world
         view = View(w, self.run.visible_positions(), self.actor)
         senses = inner(w, view, obs, self.pose)
+        paint = None
+        if self.net.color:
+            paint = torch.tensor(colors(w, view), dtype=torch.float32)[None, None] / 255
         self.pose = (w.positions[self.actor], w.orientations[self.actor].heading)
 
         def tensor(x):
@@ -57,7 +61,7 @@ class VisualPolicy:
         with torch.no_grad():
             # Match the recorded 16-bit depths exactly.
             depth = np.round(view.depth / view.limit * 65535) / 65535
-            out, hidden = self.net(tensor(depth), tensor(view.silk), tensor(senses), self.hidden)
+            out, hidden = self.net(tensor(depth), tensor(view.silk), tensor(senses), self.hidden, paint)
         self.hidden = None if self.frame else hidden
         kind = ACTIONS[int(out["act"][0, 0].argmax())]
         act = {"action": kind}
@@ -94,7 +98,7 @@ def install(run, policy):
 
 
 def trial(job):
-    out, name, path, layout, seed, turns, level = job
+    out, name, path, layout, seed, turns, level, moving = job
     folder = out / f"{name}-{layout}-{seed}"
     folder.mkdir()
     os.environ["DRIFTMOOR_WORLD_DB"] = str(folder / "world.sqlite3")
@@ -102,7 +106,7 @@ def trial(job):
 
     from .places import run_in
 
-    r = run_in(folder / "live", layout, seed, level)
+    r = run_in(folder / "live", layout, seed, level, moving)
     w = r.world
     if path == "coach":
         from .practise import SeeingCoach
@@ -144,13 +148,14 @@ def main():
     p.add_argument("--turns", type=int, default=200)
     p.add_argument("--seeds", type=int, default=10)
     p.add_argument("--first-seed", type=int, default=FIRST_SEED)
-    p.add_argument("--level", type=int, default=2, help="Which cavern level's rooms")
+    p.add_argument("--level", default="2", help="Which set of rooms, see places.py")
+    p.add_argument("--moving", action="store_true", help="Leave out lizards and goblin")
     p.add_argument("--workers", type=int, default=24)
     a = p.parse_args()
     out = a.out.resolve()
     out.mkdir(parents=True)
     arms = [(x.partition("=")[0], x.partition("=")[2]) for x in a.arms]
-    jobs = [(out, name, path, g, s, a.turns, a.level) for name, path in arms
+    jobs = [(out, name, path, g, s, a.turns, a.level, a.moving) for name, path in arms
             for s in range(a.first_seed, a.first_seed + a.seeds) for g in "ABC"]
     with ProcessPoolExecutor(a.workers) as pool:
         rows = list(pool.map(trial, jobs))
@@ -158,21 +163,24 @@ def main():
         c = csv.DictWriter(f, list(rows[0]), lineterminator="\n")
         c.writeheader()
         c.writerows(rows)
+    for r in rows:
+        r["moving_prey"] = round(r["food_rat"] + r["food_cricket"], 3)
     for name, _ in arms:
         mine = [r for r in rows if r["arm"] == name]
         print(name, {k: round(float(np.mean([r[k] for r in mine])), 2)
                      for k in rows[0] if k not in ("arm", "layout", "seed")},
               "ate in", sum(r["food"] > 0 for r in mine), "of", len(mine))
-    # Paired food differences, resampling whole seeds so the three layouts stay together.
-    food = {(r["arm"], r["seed"], r["layout"]): r["food"] for r in rows}
-    seeds = sorted({r["seed"] for r in rows})
-    rng = np.random.default_rng(0)
-    for i, (one, _) in enumerate(arms):
-        for two, _ in arms[i + 1:]:
-            d = np.array([np.mean([food[one, s, g] - food[two, s, g] for g in "ABC"])
-                          for s in seeds])
-            lo, hi = np.percentile(rng.choice(d, (10000, len(d))).mean(1), (2.5, 97.5))
-            print(f"food {one} - {two}: {d.mean():+.2f} (95% {lo:+.2f} to {hi:+.2f})")
+    # Paired differences, resampling whole seeds so the three layouts stay together.
+    for what in ("food", "moving_prey"):
+        food = {(r["arm"], r["seed"], r["layout"]): r[what] for r in rows}
+        seeds = sorted({r["seed"] for r in rows})
+        rng = np.random.default_rng(0)
+        for i, (one, _) in enumerate(arms):
+            for two, _ in arms[i + 1:]:
+                d = np.array([np.mean([food[one, s, g] - food[two, s, g] for g in "ABC"])
+                              for s in seeds])
+                lo, hi = np.percentile(rng.choice(d, (10000, len(d))).mean(1), (2.5, 97.5))
+                print(f"{what} {one} - {two}: {d.mean():+.2f} (95% {lo:+.2f} to {hi:+.2f})")
 
 
 if __name__ == "__main__":

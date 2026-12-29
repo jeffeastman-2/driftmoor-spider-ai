@@ -28,19 +28,19 @@ def center(index):
 class Eye(nn.Module):
     """One retinal field to a feature vector per four-degree column."""
 
-    def __init__(self, rows, top, size):
+    def __init__(self, rows, top, size, channels=6):
         super().__init__()
         up = torch.arange(top - 1, -top, -2).float() / 30
         self.register_buffer("up", up.view(1, 1, rows, 1))
         self.net = nn.Sequential(
-            nn.Conv2d(6, 32, 5, padding=2), nn.ReLU(),
+            nn.Conv2d(channels, 32, 5, padding=2), nn.ReLU(),
             nn.Conv2d(32, 48, 3, stride=2, padding=1), nn.ReLU(),
             nn.Conv2d(48, 64, 3, stride=(2, 1), padding=1), nn.ReLU(),
         )
         self.flat = nn.Linear(64 * -(-(-(-rows // 2)) // 2), size)
 
-    def forward(self, depth, silk, raised, height):
-        x = torch.stack((depth, 1 / (1 + 10 * depth), silk, raised, height), 1)
+    def forward(self, depth, silk, raised, height, *paint):
+        x = torch.stack((depth, 1 / (1 + 10 * depth), silk, raised, height, *paint), 1)
         x = torch.cat((x, self.up.expand(len(x), 1, -1, x.shape[-1])), 1)
         return F.relu(self.flat(self.net(x).permute(0, 3, 1, 2).flatten(2)))
 
@@ -62,13 +62,19 @@ def ground(depth, inner, directions):
 
 
 class Brain(nn.Module):
-    def __init__(self, size=64, memory=160, see=True):
+    """`paint` adds three color inputs. With `color` off they stay zero, so a depth-only
+    brain has the same size. `senses` keeps brains trained before a sense was added working.
+    """
+
+    def __init__(self, size=64, memory=160, see=True, paint=False, color=False, senses=28):
         super().__init__()
         self.see = see
-        self.config = dict(size=size, memory=memory, see=see)
-        self.forward_eye = Eye(30, 30, size)
-        self.rear_eye = Eye(20, 20, size)
-        self.inner = nn.Sequential(nn.Linear(len(INNER), 64), nn.ReLU())
+        self.config = dict(size=size, memory=memory, see=see, paint=paint, color=color,
+                           senses=senses)
+        self.paint, self.color, self.senses = paint, color, senses
+        self.forward_eye = Eye(30, 30, size, 6 + 3 * paint)
+        self.rear_eye = Eye(20, 20, size, 6 + 3 * paint)
+        self.inner = nn.Sequential(nn.Linear(senses, 64), nn.ReLU())
         self.where = nn.Linear(size, 8)  # Keeps coarse layout for fusion.
         self.fuse = nn.Sequential(
             nn.Linear(2 * size + 8 * COLUMNS + 64, memory), nn.ReLU()
@@ -90,9 +96,10 @@ class Brain(nn.Module):
         nn.init.zeros_(self.follow.bias)
         self.recall = nn.Linear(memory, (3 + len(THINGS)) * COLUMNS)  # Directions not in view now.
 
-    def forward(self, depth, silk, inner, hidden=None):
+    def forward(self, depth, silk, inner, hidden=None, color=None):
         """depth, silk: [batch, time, 4500]; inner: [batch, time, senses]."""
         b, t = depth.shape[:2]
+        inner = inner[..., :self.senses]
         if not self.see:
             depth, silk = torch.zeros_like(depth), torch.zeros_like(silk)
         d, s = depth.flatten(0, 1), silk.flatten(0, 1)
@@ -100,6 +107,9 @@ class Brain(nn.Module):
         if not self.see:
             raised, height = torch.zeros_like(d), torch.zeros_like(d)
         views = (d, s, raised, height)
+        if self.paint:
+            on = self.color and self.see
+            views += tuple(color.flatten(0, 1).unbind(-1)) if on else (torch.zeros_like(d),) * 3
         ring = torch.cat((
             self.forward_eye(*(v[:, :2700].view(-1, 30, 90) for v in views)),
             self.rear_eye(*(v[:, 2700:].view(-1, 20, 90) for v in views)),
