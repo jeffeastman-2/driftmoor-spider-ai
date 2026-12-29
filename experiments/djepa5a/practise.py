@@ -125,6 +125,7 @@ def main():
     p.add_argument("--caverns", type=int, default=90)
     p.add_argument("--turns", type=int, default=200)
     p.add_argument("--workers", type=int, default=8)
+    p.add_argument("--resume", type=Path, help="Earlier output whose lessons to keep")
     a = p.parse_args()
     out = a.out.resolve()
     out.mkdir(parents=True)
@@ -138,13 +139,20 @@ def main():
     torch.manual_seed(0)
     saved = torch.load(a.start, weights_only=True)
     net = Brain(**saved["config"]).to(DEVICE)
-    net.load_state_dict(saved["state"])
+    # Checkpoints from before the gaze layers still load. Those layers start at zero.
+    missing = net.load_state_dict(saved["state"], strict=False)
+    assert not missing.unexpected_keys
+    assert all(k.startswith(("follow", "look")) for k in missing.missing_keys)
+    torch.save(dict(saved, state=net.state_dict()), out / "round0.pt")
     frame = saved["frame"]
     length, size = (1, 512) if frame else (32, 16)  # Half of each batch.
     base, base_lives = load(a.corpus / "train", sighted=True)
-    path, log, done = a.start.resolve(), [], []
+    path, log, done, past = out / "round0.pt", [], [], 0
+    if a.resume:  # Same pupil, more lessons, no more turns taken by the coach.
+        done = sorted(x for x in a.resume.resolve().glob("round*") if x.is_dir())
+        past = len(done)
     with ProcessPoolExecutor(a.workers) as pool:
-        for n in range(a.rounds):
+        for n in range(past, past + a.rounds):
             folder = out / f"round{n + 1}"
             folder.mkdir()
             coach = COACH[n] if n < len(COACH) else 0.0

@@ -19,7 +19,8 @@ from .brain import ACTIONS, STEPS, Brain, center, column
 from .record import THINGS
 
 DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
-WEIGHTS = torch.tensor([1.0, 0.5, 4.0, 2.0, 1.0])  # Bites are about 1% of decisions.
+WEIGHTS = torch.tensor([1.0, 0.5, 2.0, 2.0, 1.0])  # Bites are about 1% of decisions.
+TURN = 3.0  # Most moves go straight on, so a real turn counts for more.
 
 
 def load(*folders, sighted=False):
@@ -79,8 +80,10 @@ def loss(out, b):
         ("prey_way", m & (prey[..., 2] <= 30), prey[..., 0]),
     ):
         # Average over the whole batch, so a rare action has a small but steady pull.
-        ce = F.cross_entropy(out[name][on], column(way[on].nan_to_num()), reduction="sum")
-        total = total + 0.5 * ce / m.sum()
+        ce = F.cross_entropy(out[name][on], column(way[on].nan_to_num()), reduction="none")
+        if name == "travel":
+            ce = ce * torch.where(way[on].abs() > 30, TURN, 1.0)
+        total = total + (1.0 if name == "travel" else 0.5) * ce.sum() / m.sum()
     return total
 
 

@@ -82,6 +82,12 @@ class Brain(nn.Module):
         self.query = nn.Linear(memory, 48)
         self.key = nn.Linear(size, 48)
         self.point = nn.Linear(48, 3 + len(THINGS))
+        # "Go where the prey is" and "bite what I am looking at" are one gate away.
+        self.follow = nn.Linear(memory, 2 * (1 + len(THINGS)))
+        self.look = nn.Linear(size, len(ACTIONS) + len(STEPS), bias=False)
+        for layer in (self.follow, self.look):
+            nn.init.zeros_(layer.weight)
+        nn.init.zeros_(self.follow.bias)
         self.recall = nn.Linear(memory, (3 + len(THINGS)) * COLUMNS)  # Directions not in view now.
 
     def forward(self, depth, silk, inner, hidden=None):
@@ -106,8 +112,15 @@ class Brain(nn.Module):
         q = self.query(state).unsqueeze(2)
         maps = self.point(torch.tanh(q + self.key(ring).view(b, t, COLUMNS, -1)))
         maps = maps + self.recall(state).view(b, t, COLUMNS, -1)
+        evidence = maps[..., 2:]
+        gates = self.follow(state).view(b, t, 2, -1)
+        steer = maps[..., :2] + torch.einsum("btcn,btkn->btck", evidence, gates)
+        gaze = maps[..., 2].softmax(-1).unsqueeze(-1)
+        look = self.look((gaze * ring.view(b, t, COLUMNS, -1)).sum(2))
+        act, step = look.split((len(ACTIONS), len(STEPS)), -1)
         return dict(
-            act=self.act(state), step=self.step(state), prey=self.sees_prey(state).squeeze(-1),
-            travel=maps[..., 0], aim=maps[..., 1], prey_way=maps[..., 2],
+            act=self.act(state) + act, step=self.step(state) + step,
+            prey=self.sees_prey(state).squeeze(-1),
+            travel=steer[..., 0], aim=steer[..., 1], prey_way=maps[..., 2],
             things=maps[..., 3:],
         ), hidden
