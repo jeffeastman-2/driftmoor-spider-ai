@@ -105,19 +105,14 @@ through the engine at every half foot of all four levels.
 | Level | Floor | Ready to run? |
 |---|---|---|
 | 2, training map | Flat at −55 ft everywhere, no steps. | Yes |
-| 4 | Flat at −125 ft in all 8 rooms, no steps. | Nearly. A throwaway adapter ran v3 there for 100 turns in layout A, with prey caught and eaten and the retina rendering. |
+| 4 | Flat at −125 ft in all 8 rooms, no steps. | Yes, through `experiments/djepa5a/places.py`. |
 | 3 | Flat at −95 ft in 5 of 6 rooms. **Chainworks slopes** about 7°, and its fitted floor meets the avenue with a step of up to 1.6 ft. | No. The fast retina refuses any map with a sloped room. |
 | 1 | Seven rooms are flat, each at its own height from 0 to −20 ft. Four passages slope: First and Rocky (3°), Deep (10°) and Pool (27°). The Collapsed Tunnel (45°) is marked impassable, which cuts off the Hidden Cavern. | No |
 
-**Levels 3 and 4 have geometry but no residents.** There is no scene file, starting
-position or prey site for either. The runner is also tied to Level 2 by:
-
-- the scene name in `spider_sim/ecology.py`;
-- the courier's two stops in `spider_sim/messengers.py`, found by Level 2 landmark names;
-- the B and C prey sites in `experiments/djepa2g1/factories.py`. Layout A needs none.
-
-The adapter kept Level 2's residents, drew new starting positions, moved the courier's
-stops and removed Level 2's authored webs. A proper version belongs in a new file here.
+**Levels 3 and 4 have geometry but no residents.** `places.py` supplies Level 4's: Level 2's
+residents, fixed starting places, rat and cricket factories (7 sites in layout B, 14 in C) and
+the courier's stops. Level 2's authored webs and props are left out. Level 3 needs one more
+entry in that file's `LEVELS`.
 
 **Before Level 3**, either level Chainworks for the test or finish the slope work below.
 
@@ -172,7 +167,14 @@ export DRIFTMOOR_WORLD_DB="$(mktemp -d)/world.sqlite3"
 - 2026-12-29: **first milestone passed.** On 60 unused episodes the visual spider ate
   0.73 against 0.09 for the blind control (difference 95% +0.35 to +0.95). v3 ate 2.06.
   See [the results](experiments/djepa5a/README.md).
+- 2026-12-29, **correction:** 82% of that food was chained lizards. Rats and crickets
+  gave 0.05 of the 0.73. The rule was met, but the brain does not yet catch moving prey.
+- 2026-12-29: Level 4 test run with rat and cricket factories (`places.py`). Visual 0.18,
+  blind 0.04, v3 1.95. The rule is met barely (+0.01 to +0.32) and the skill mostly does not carry over.
 - Things that cost time: v3's own roaming heading made bad lessons until the coach was
   synced to the pupil's body; the coach had to be limited to prey the retina can see;
   and the pupil saw prey but did not steer to it until steering was linked to what it sees.
-- **Next:** build the Level 4 adapter and fix its protocol before running it (step 6b).
+- **Next, recommended:** back to step 5. Record and practise with the lizards removed, on
+  more than one set of rooms, until it catches rats and crickets. From now on score rats and
+  crickets separately, with the rule written that way. Keep Level 3 unseen for the test.
+- **Later:** other creatures, once Jeff has chosen from [this list](experiments/djepa5a/CREATURES.md).

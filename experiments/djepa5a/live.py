@@ -17,6 +17,7 @@ import numpy as np
 
 FIRST_SEED = 87301  # Development caverns, separate from every recorded one.
 ACTOR = "freight_spider_female"
+MEALS = ("rat", "cricket", "lizard", "shadowbeast")  # What the food came from.
 
 
 class VisualPolicy:
@@ -126,10 +127,14 @@ def trial(job):
             n["bites_spider"] += hit and victim in w.spiders
             n["kills"] += bool(q.get("target_defeated"))
             n["food"] += q.get("consumed") or 0
+            if q.get("consumed"):
+                kind = next((k for k in MEALS if k in victim), "other")
+                n[f"food_{kind}"] += q["consumed"]
     return dict(arm=name, layout=layout, seed=seed, alive=int(ACTOR in w.active),
                 hunger=round(w.hunger[ACTOR], 3),
                 **{k: round(n[k], 3) for k in ("turns", "move", "attack", "empty_bites",
-                   "bites_prey", "bites_spider", "kills", "wrap", "feed", "food")})
+                   "bites_prey", "bites_spider", "kills", "wrap", "feed", "food",
+                   *(f"food_{k}" for k in (*MEALS, "other")))})
 
 
 def main():
