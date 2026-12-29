@@ -13,7 +13,7 @@ import json
 import os
 import random
 from concurrent.futures import ProcessPoolExecutor
-from math import atan2, degrees, hypot
+from math import atan2, cos, degrees, hypot, radians, sin
 from pathlib import Path
 
 import numpy as np
@@ -40,13 +40,24 @@ def follow(teacher, obs, taken):
     motor.detour_steps = 0
 
 
+def clear(view, azimuth):
+    """Feet of open floor in a direction, from the retina's own level rays."""
+    from .aim import rays
+
+    r = rays()
+    az = np.degrees(np.arctan2(-r[:, 1], r[:, 0]))
+    level = np.abs(r @ np.asarray(view.gravity)) < 0.06
+    column = np.abs((az - azimuth + 180) % 360 - 180) <= 4
+    return float(view.depth[level & column].min()) if (level & column).any() else 0.0
+
+
 def in_view(run, actor, obs, feel=False):
     """v3's observation, cut down to creatures and meals with a ray on them.
 
     v3 is told about prey far beyond the retina. Advice to chase something the
     pupil cannot see is noise to the pupil. Other spiders are left out as well,
     because mating is not part of the first milestone. With `feel`, walking prey that
-    shakes the ground is added, with its place rounded to 5 ft and 22.5 degrees.
+    shakes the ground is added, with its place rounded to 10 ft and 22.5 degrees.
     """
     view = View(run.world, run.visible_positions(), actor)
 
@@ -61,15 +72,25 @@ def in_view(run, actor, obs, feel=False):
 
         w, known = run.world, {c["track"] for c in contacts}
         x, y = w.positions[actor][:2]
-        for cid in sorted(tremor(run).feel(actor)[1]):
+        # Sight comes first: a seen animal or meal beats a distant footstep. And only an
+        # open way is worth following, because footsteps come through rock.
+        busy = contacts or any(seen(c) for c in obs.get("food_in_view", []))
+        for cid in () if busy else sorted(tremor(run).feel(actor)[1]):
             track = w.tokens[actor][cid]
             if cid in w.spiders or track in known:
                 continue
+            # v3 hardly acts on a vibration cue, so state it as a small animal standing
+            # at the rounded place. It then walks over to look, and sight takes over.
             dx, dy = w.positions[cid][0] - x, w.positions[cid][1] - y
+            gap = max(10, round(hypot(dx, dy) / 10) * 10)
+            way = radians(round(degrees(atan2(dy, dx)) / 22.5) * 22.5)
+            if clear(view, w.orientations[actor].heading - degrees(way)) < 8:
+                continue
             contacts.append(dict(
-                track=track, modality="web", elevation_angle_deg=None,
-                range_ft=round(hypot(dx, dy) / 5) * 5,
-                bearing_deg=round(degrees(atan2(dy, dx)) / 22.5) * 22.5 % 360))
+                track=track, modality="vision", range_ft=gap,
+                bearing_deg=degrees(way) % 360, elevation_angle_deg=0.0,
+                relative_position_ft=[gap * cos(way), gap * sin(way), 0.0],
+                body_dimensions_ft=[0.5, 1.0, 0.5]))
     return dict(
         obs,
         contacts=contacts,
@@ -186,6 +207,7 @@ def main():
     p.add_argument("--resume", type=Path, help="Earlier output whose lessons to keep")
     p.add_argument("--rooms", action="store_true", help="Many sets of rooms, no lizards")
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--wide", action="store_true", help="With --rooms: large caverns as well")
     p.add_argument("--trained", action="store_true", help="The pupil already hunts alone")
     p.add_argument("--first-seed", type=int, default=90000)
     a = p.parse_args()
@@ -196,7 +218,7 @@ def main():
 
     from .brain import Brain
     from .learn import DEVICE, batch, load, update, windows
-    from .record import ROOMS
+    from .record import ROOMS, WIDE
 
     rng = np.random.default_rng(a.seed)
     torch.manual_seed(a.seed)
@@ -221,7 +243,7 @@ def main():
             folder.mkdir()
             coach = COACH[n] if n < len(COACH) and not a.trained else 0.0
             if a.rooms:  # Every set of rooms in turn, with the layouts cycling as well.
-                places = ROOMS["train"]
+                places = (WIDE if a.wide else ROOMS)["train"]
                 todo = [(folder, path, "ABC"[(i + i // len(places)) % 3],
                          a.first_seed + 1000 * n + i, a.turns, coach, places[i % len(places)])
                         for i in range(a.caverns)]

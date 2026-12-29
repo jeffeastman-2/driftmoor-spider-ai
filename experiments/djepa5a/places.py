@@ -96,17 +96,22 @@ def mirrored(g):
     return g
 
 
-def generated(number):
-    """Seven to nine rectangular rooms sharing part of a wall, with a few boulders."""
+def generated(number, wide=False):
+    """Seven to nine rectangular rooms sharing part of a wall, with a few boulders.
+
+    `wide` rooms are 30 to 80 ft across, like the authored levels, so prey is often out of sight.
+    """
+    low_ft, high_ft = (30, 80) if wide else (14, 42)
     g = authored(4)
     from models.space_time import Polygon, Position
 
-    rng = random.Random(f"rooms {number}")
-    done = [(100, 100, 100 + rng.randint(24, 42), 100 + rng.randint(24, 42))]
+    rng = random.Random(f"{'wide ' * wide}rooms {number}")
+    first = max(low_ft, 24), high_ft
+    done = [(100, 100, 100 + rng.randint(*first), 100 + rng.randint(*first))]
     want = rng.randint(7, 9)
     while len(done) < want:
         a, b, c, d = rng.choice(done)
-        w, h = rng.randint(14, 42), rng.randint(14, 42)
+        w, h = rng.randint(low_ft, high_ft), rng.randint(low_ft, high_ft)
         if rng.random() < 0.5:  # Left or right of an existing room.
             x = rng.choice((a - w, c))
             y = rng.randint(b - h + 8, d - 8)
@@ -166,8 +171,8 @@ def planned(g, name, courier):
 
 @lru_cache(maxsize=None)
 def _place(name):
-    if name.startswith("g"):
-        g, courier = generated(int(name[1:])), ("one_end", "other_end")
+    if name[0] in "gw":
+        g, courier = generated(int(name[1:]), name[0] == "w"), ("one_end", "other_end")
     else:
         g = authored(int(name[0]))
         if name.endswith("m"):
@@ -188,7 +193,8 @@ def _place(name):
 
 
 def rooms(name):
-    """(rooms, plan). "2", "3" and "4" are authored, "2m" and "4m" mirrored, "g7" generated."""
+    """(rooms, plan). "2", "3" and "4" are authored, "2m" and "4m" mirrored, "g7" generated,
+    "w7" generated with large rooms."""
     g, plan = copy.deepcopy(_place(str(name)))
     from models.space_time import Position  # Importable once the game is located.
 

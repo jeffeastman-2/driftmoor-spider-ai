@@ -28,6 +28,12 @@ ROOMS = {
     "val": ("g21", "g22", "g23"),
     "test": ("g31", "g32", "g33"),
 }
+# The same with large caverns added, where prey is often out of sight.
+WIDE = {
+    "train": (*ROOMS["train"], *(f"w{i}" for i in range(1, 9))),
+    "val": (*ROOMS["val"], "w21"),
+    "test": (*ROOMS["test"], "w31"),
+}
 KINDS = ("wait", "move", "attack", "wrap", "feed", "other")
 THINGS = ("prey", "food", "spider")  # Labels per four-degree column, answers only.
 LAST = ("wait", "move", "attack", "wrap", "feed")
@@ -197,13 +203,14 @@ def main():
     p.add_argument("--turns", type=int, default=300)
     p.add_argument("--workers", type=int, default=24)
     p.add_argument("--rooms", action="store_true", help="Many sets of rooms, no lizards")
+    p.add_argument("--wide", action="store_true", help="With --rooms: large caverns as well")
     a = p.parse_args()
     out = a.out.resolve()
     out.mkdir(parents=True)
     with ProcessPoolExecutor(a.workers) as pool:
         if a.rooms:
             todo = [(k, "ABC"[(i + j) % 3], 89000 + 100 * i + j, a.turns, place)
-                    for k, places in ROOMS.items()
+                    for k, places in (WIDE if a.wide else ROOMS).items()
                     for i, place in enumerate(places) for j in range(2)]
         else:
             todo = [(k, g, s, a.turns) for k, seeds in SPLITS.items() for s in seeds for g in "ABC"]

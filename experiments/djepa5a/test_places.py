@@ -7,9 +7,9 @@ from experiments.djepa3a0.state import step
 from spider_sim.retina_batch import _scene
 
 from .places import clear, rooms, run_in
-from .record import ROOMS
+from .record import ROOMS, WIDE
 
-ALL = ["3", *(p for v in ROOMS.values() for p in v if p != "2")]
+ALL = ["3", *(p for v in WIDE.values() for p in v if p != "2")]
 
 
 def connected(g):
@@ -41,7 +41,7 @@ def test_places_are_flat_joined_and_on_open_floor():
 
 
 def test_level_three_is_not_practised_on():
-    assert not any(p.startswith("3") for v in ROOMS.values() for p in v)
+    assert not any(p.startswith("3") or p[1:] in map(str, range(41, 47)) for v in WIDE.values() for p in v)
 
 
 def test_rooms_differ():
@@ -49,7 +49,7 @@ def test_rooms_differ():
     assert len(shapes) == len(set(("4", *ALL)))
 
 
-@pytest.mark.parametrize("place", ["4", "3", "4m", "g5"])
+@pytest.mark.parametrize("place", ["4", "3", "4m", "g5", "w5"])
 def test_rooms_run_and_prey_return_at_factories(tmp_path, place):
     r = run_in(tmp_path / "b", "B", 99011, place, moving=place != "4")
     w = r.world

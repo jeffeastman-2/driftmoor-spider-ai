@@ -80,3 +80,32 @@ def test_new_feet_change_nothing_until_trained_and_mute_feet_never_do():
             torch.nn.init.normal_(p)
         a, b = (net(depth, silk, v, color=paint)[0]["travel"] for v in (x, y))
         assert torch.equal(a, b) != feel
+
+
+def test_coach_follows_footsteps_only_when_nothing_is_in_view_and_the_way_is_open(tmp_path):
+    from .practise import in_view
+
+    r = quiet(tmp_path)
+    w, me = r.world, "freight_spider"
+    from .places import clear
+
+    x, y, z = w.positions[me]
+    while clear(w.geometry, x + 1, y, 2):  # Stand beside a wall.
+        x += 1
+    w.positions[me] = (x, y, z)
+    for cid in w.active - {me, "cave_rat_1"}:
+        w.positions[cid] = (x + 500, y, z)
+    obs = lambda: w.observation_for(me)
+    results = set()
+    for side in range(0, 360, 15):
+        step = np.array((np.cos(np.radians(side)), np.sin(np.radians(side))))
+        walk(r, "cave_rat_1", step * 50, step * 45)
+        r.tremor = Tremor(r)
+        r.tremor.before[me] = {me: (x, y), "cave_rat_1": (x + step[0] * 50, y + step[1] * 50)}
+        r.round += 1
+        told = in_view(r, me, obs(), True)["contacts"]
+        assert not in_view(r, me, obs(), False)["contacts"]
+        results.add(len(told))
+        for c in told:  # Rounded, never exact.
+            assert c["range_ft"] % 10 == 0 and c["body_dimensions_ft"] == [0.5, 1.0, 0.5]
+    assert results == {0, 1}  # Open one way, walled another.
