@@ -9,14 +9,16 @@ from pathlib import Path
 from .factories import Sources, replace_with_sources
 
 
-def main(*, developmental=False, dispersal=False, overlap=False):
+def main(*, developmental=False, dispersal=False, overlap=False, retina=False):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("group", choices=list("ABC"))
     parser.add_argument("--seed", type=int, default=727)
     parser.add_argument(
         "--port",
         type=int,
-        default=8098
+        default=8104
+        if retina
+        else 8098
         if overlap
         else 8097
         if dispersal
@@ -54,7 +56,9 @@ def main(*, developmental=False, dispersal=False, overlap=False):
                         [
                             str(python),
                             "-m",
-                            "experiments.djepa3a1.view"
+                            "experiments.djepa4a.view"
+                            if retina
+                            else "experiments.djepa3a1.view"
                             if overlap
                             else "experiments.djepa2g4.view"
                             if dispersal
@@ -96,7 +100,7 @@ def main(*, developmental=False, dispersal=False, overlap=False):
         version = "2G.4"
     if overlap:
         version = "3A.1"
-    print(version, "layout", args.group)
+    print("4A" if retina else version, "layout", args.group)
     from .overlay import decorate, label
 
     def configure(run, world):
@@ -111,6 +115,10 @@ def main(*, developmental=False, dispersal=False, overlap=False):
                 world.allow_prey_overlap = True
                 run.controller_signature["allow_prey_overlap"] = True
                 run.mode = run.mode.replace("2G.3", "3A.1") + " · prey overlap allowed"
+            if retina:
+                from experiments.djepa4a.spectator import configure_retina
+
+                configure_retina(run, world)
             if dispersal:
                 from experiments.djepa2g4.policy import Learned, HERE
                 from experiments.djepa2a.run import digest

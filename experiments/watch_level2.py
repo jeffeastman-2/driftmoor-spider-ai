@@ -486,6 +486,10 @@ def create_app(run,interval=2.):
                     web.post('/refresh-geometry',refresh)])
     if not getattr(run, "display_interval", None):
         app.cleanup_ctx.append(lifecycle)
+    if hasattr(run, "retina_response"):
+        async def retina(request):
+            return run.retina_response(request)
+        app.router.add_get("/retina", retina)
     return app
 
 
