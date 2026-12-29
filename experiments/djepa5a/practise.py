@@ -18,8 +18,6 @@ from pathlib import Path
 
 import numpy as np
 
-from models.body_geometry import Orientation
-
 from .aim import View
 
 FIRST_SEED = 88000
@@ -72,6 +70,8 @@ def make_room(world, actor, advice):
     """
     if advice["action"] != "attack":
         return advice
+    from models.body_geometry import Orientation
+
     cid = world._target(actor, advice["target"])
     (x, y, _), (u, v, _) = world.positions[actor], world.positions[cid]
     gap, mouth = hypot(u - x, v - y), world.sockets[actor]["bite"]
@@ -190,7 +190,7 @@ def main():
     torch.save(dict(saved, state=net.state_dict()), out / "round0.pt")
     frame = saved["frame"]
     length, size = (1, 512) if frame else (32, 16)  # Half of each batch.
-    base, base_lives = load(a.corpus / "train", sighted=True)
+    base, base_lives = load(a.corpus / "train", sighted=True, color=net.config["color"])
     path, log, done, past = out / "round0.pt", [], [], 0
     if a.resume:  # Same pupil, more lessons, no more turns taken by the coach.
         done = sorted(x for x in a.resume.resolve().glob("round*") if x.is_dir())
@@ -210,7 +210,7 @@ def main():
                 todo = [(folder, path, g, s, a.turns, coach, None) for s in seeds for g in "ABC"]
             rows = list(pool.map(lesson, todo))
             done.append(folder)
-            mine, my_lives = load(*done)
+            mine, my_lives = load(*done, color=net.config["color"])
             opt = torch.optim.AdamW(net.parameters(), 5e-4, weight_decay=1e-2)
             for step in range(a.steps):
                 opt.param_groups[0]["lr"] = 5e-4 * (1 - 0.9 * step / a.steps)

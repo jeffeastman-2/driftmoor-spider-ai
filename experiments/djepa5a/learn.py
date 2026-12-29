@@ -26,18 +26,19 @@ PAINTED = {k: dict(paint=True, color=k == "color", senses=len(INNER))
 TURN = 3.0  # Most moves go straight on, so a real turn counts for more.
 
 
-def load(*folders, sighted=False):
+def load(*folders, sighted=False, color=True):
     """Concatenate caverns. Return arrays plus one index array per spider's life.
 
     `sighted` drops the direction target when v3 was chasing prey no ray touched.
     """
+    # Leaving paint out for brains that ignore it halves the memory.
     parts, lives, start = [], [], 0
     for path in sorted(p.parent for f in folders for p in f.glob("*/answers.npz")):
         a = np.load(path / "answers.npz")
         silk = np.unpackbits(np.load(path / "silk.npy"), axis=1, count=4500)
         parts.append(dict(
             depth=np.load(path / "depth.npy"), silk=silk,
-            **({"color": np.load(path / "color.npy")} if (path / "color.npy").exists() else {}),
+            **({"color": np.load(path / "color.npy")} if color and (path / "color.npy").exists() else {}),
             inner=np.load(path / "inner.npy"), kind=a["kind"], aim=a["aim"],
             prey=a["prey"], things=a["things"], hunt=a["goal"] == "hunt",
             cavern=np.full(len(a["kind"]), len(parts)),
