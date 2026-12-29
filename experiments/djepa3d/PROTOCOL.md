@@ -1,0 +1,15 @@
+# 3D · Frozen ten-turn outcome prediction experiment
+
+Use 3A.1 physics, private observations and frozen life-cycle and pursuit policies. Train on the 60 3B.1 decisions (all 25 paired draws, no longer a test set) and new seeds 73101–73120 in A/B/C. Take the first 3B.1-eligible hunt in each consecutive 40-turn window starting at turn 10 through 329. Use four matched draws per action per new training hunt. Give each decision equal weight, averaging over draws. Keep all eligible hunts including ties. Missing windows remain empty.
+
+Fresh test seeds 74101–74120 each run in A/B/C. Use one hunt per cavern with the 3B.1 anchor schedule indexed by ordinal seed, same fallback and no-offer handling. No test examples in model preprocessing, fitting, validation or selection. Freeze predictions before scoring. Draws 0–19 supply the original shuffled-label placebo and a simulator oracle reference. Evaluate all policies and predictions on independent matched draws 20–24 only.
+
+## Models
+
+Predict ten-turn any feeding probability, expected food in adult-equivalent portions, mean hunger and final hunger. Average hunger includes all ten post-action readings and death counts as full hunger. Final hunger requires new simulations, so omit that target on archived examples. Use 3C private sensory context, lifecycle and pursuit hidden state and initial juvenile status. Add candidate type, capped movement length, relative direction and candidate-specific static path geometry only to the conditioned model. No IDs, true species, seed, layout, population, oracle score or future measurements as predictors.
+
+Fit parallel ensembles of five small two-hidden-layer MLPs (64/32 SiLU, initializations 310–314), train-only z normalization clipped at 5, AdamW learning rate .003 and weight decay .01, 100 epochs, shuffled batches of 64 hunts, no tuning. Use binary cross entropy for any feeding, squared errors for food and both hunger targets, with an additional matched-difference squared error for food and mean hunger. The agnostic network has the same architecture and objectives with no candidate-specific input. Select the higher predicted 3B.1 utility, 0.5 × (normalized food + 1 − mean hunger), with original on ties within 1e-9. Report ensemble disagreement as a diagnostic, not calibrated uncertainty.
+
+## Evaluation
+
+Score both candidate actions on held-out draws with feeding Brier score, food RMSE and mean and terminal hunger RMSE. Include unchanged initial hunger as a forecast reference. Compare realized individual utility against original, always alternative, longer, bite, 3B.1 placebo and the agnostic model. Report simulator oracle separately. Average decisions within seed, then seeds equally. Resample entire test seeds 10,000 times with Random(310031), reselecting the strongest fixed rule or placebo or agnostic comparator on each replicate. Require a positive lower 2.5th percentile of the model's margin and 20 represented seeds across all layouts before claiming a policy gain. Report errors and action ranking separately. No colony deployment or whole-cavern inference.

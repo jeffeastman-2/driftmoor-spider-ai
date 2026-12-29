@@ -53,16 +53,10 @@ def choose(c, pairs):
     return ans
 
 
-def sample(folder, seed, g):
-    from experiments.djepa3a.run import allow_deferred
-    from experiments.djepa3a0.state import freeze, start, step
+def capture_hunt(r, saved):
+    from experiments.djepa3a0.state import freeze
 
-    r = start(folder / "live", g, seed)
     w = r.world
-    w.allow_prey_overlap = True
-    allow_deferred(r)
-    target = anchor(seed, g)
-    saved = {}
 
     def before(*args):
         cid, obs, cmd, young, _, _ = args
@@ -107,6 +101,23 @@ def sample(folder, seed, g):
             blob=freeze(r, args),
         )
 
+    return before
+
+
+def sample(folder, seed, g, target=None):
+    from experiments.djepa3a.run import allow_deferred
+    from experiments.djepa3a0.state import start, step
+
+    r = start(folder / "live", g, seed)
+    w = r.world
+    w.allow_prey_overlap = True
+    allow_deferred(r)
+    if target is None:
+        target = anchor(seed, g)
+    saved = {}
+
+    before = capture_hunt(r, saved)
+
     while r.round < 990:
         t = r.round + 1
         search = t >= 10 and (
@@ -131,7 +142,7 @@ def sample(folder, seed, g):
     return c
 
 
-def simulate(blob, c, draw, action):
+def simulate(blob, c, draw, action, *, terminal=False):
     from experiments.djepa3a0.state import step
 
     r, rows = branch(blob, draw, c["alternative"] if action else None)
@@ -164,6 +175,7 @@ def simulate(blob, c, draw, action):
         mean_food=mean(food.values()),
         mean_hunger=mean(hungry.values()) / 10,
         survival=mean(int(k in w.active) for k in ids),
+        **({"end": w.hunger[actor] if actor in w.active else 1.0} if terminal else {}),
     )
 
 
