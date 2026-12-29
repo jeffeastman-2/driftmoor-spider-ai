@@ -240,6 +240,9 @@ export DRIFTMOOR_WORLD_DB="$(mktemp -d)/world.sqlite3"
 - 2026-12-29: practice without lizards in 16 sets of rooms, with color, depth-only and blind
   brains. The rule for the Level 3 test was fixed first, in
   [PROTOCOL_COLOR.md](experiments/djepa5a/PROTOCOL_COLOR.md).
+- 2026-12-29, **second correction:** an aiming bug sent repeat bites into the floor, so the results
+  above understate the brain. Fixed, it ate 0.94 on Level 2 and 0.33 on Level 4, with 0.19 and 0.17
+  from rats and crickets. See the README. The first practice run in the new rooms had the same bug and was restarted.
 - **Reading the comparison:** v3 is told each prey's kind and position, so treat it as an upper
   reference. Judge the visual brain by its gain over the blind one and over its earlier versions.
 - **Later:** other creatures, once Jeff has chosen from [this list](experiments/djepa5a/CREATURES.md).

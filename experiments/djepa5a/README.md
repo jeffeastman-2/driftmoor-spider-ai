@@ -5,7 +5,27 @@ never receives creature positions, names or tags. The plan is in
 [VISUAL_BRAIN.md](../../VISUAL_BRAIN.md) and the test rules, fixed beforehand, in
 [PROTOCOL.md](PROTOCOL.md).
 
-## Milestone result: rule passed, but mostly on chained lizards
+## Correction, 2026-12-29: the brain was held back by an aiming bug
+
+After a bite the body stays tipped forward. The code that turns the brain's chosen direction into
+a target then took the nearest surface, which was the floor. The spider aimed at the prey and bit
+the ground, often until it starved. Bites now go to the nearest thing standing on the floor.
+The same brains, without new training, on the same episodes:
+
+| Food per episode | As first reported | Aim fixed | Blind, aim fixed |
+|---|---:|---:|---:|
+| Level 2, all | 0.73 | 0.94 | 0.15 |
+| Level 2, rats and crickets | 0.05 | 0.19 | 0.00 |
+| Level 4, all | 0.18 | 0.33 | 0.04 |
+| Level 4, rats and crickets | 0.03 | 0.17 | 0.00 |
+
+With the fix, visual minus blind is +0.79 on Level 2 (95% +0.38 to +1.17) and +0.30 on Level 4
+(+0.14 to +0.48). For rats and crickets it is +0.19 (+0.12 to +0.27) and +0.17 (+0.09 to +0.26).
+These are reruns of used episodes, so they correct the record rather than count as a new test.
+Data: `trials-aim-fixed.csv` and `level4-aim-fixed.csv`. The sections below are as first written.
+To repeat their numbers, check out commit 22165ac.
+
+## Milestone result as first reported: rule passed, but mostly on chained lizards
 
 The visual brain ate more than the blind control, which was the rule fixed beforehand.
 A later check of what it ate changes the meaning. **82% of its food came from Level 2's
