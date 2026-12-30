@@ -202,6 +202,31 @@ v3 colonies survive in most of 24 seeds, or the numbers are tuned until they do.
 **Why it matters later.** "Attack it, avoid it or hide?" depends on its hunger, which the spider
 cannot see directly but could infer from how it moves. That is a fair test of the world model.
 
+## Planned: does body chemistry help? (not built)
+
+Jeff agreed on 2026-12-30 to test this after the hunting lizard. The idea is the developer's, in Driftmoor's
+`docs/neurotransmitters/SPIDER_AI_NEUROMODULATION_DESIGN.md`: four levels that rise with events and fade
+over time. They are food drive (D), recent injury or danger (C), sudden change (N) and comfort (E), each computed from the
+spider's own senses.
+
+**Comments on that design**
+
+1. **Too little danger.** It uses the v3 colony. In 70 logged runs of that colony's two earlier versions, all 19,454
+   spider deaths were starvation. C and N respond to being hurt, so they would have little to do.
+2. **No frozen-chemistry version.** It mainly asks whether multiplying the brain's signals by the levels beats adding
+   them in. If both helped equally, its main test would still fail.
+3. **It looks for a tiny effect.** It hopes for one more survivor per cavern, where the average is 93. By a rough
+   estimate, 60 seeds can only measure that to within about 2 to 4 survivors either way.
+
+**Test instead, in the visual brain, once rattlesnakes and the lizard are both in**
+
+1. **Cheap check first.** Can recent attacks be read from the memory the brain already has? If they can, the levels may add nothing.
+2. **Three versions, trained equally:** live levels, the same levels frozen at their average, and no levels.
+3. **Score** food eaten, bites taken and survival in unseen rooms, as in the rattlesnake test, with the rule written first.
+4. **If live does not beat frozen, drop the idea.**
+
+Most of the danger here is snakes, at about 2.4 bites per run after practice. In early checks the lizard bites about once every two runs.
+
 ## Rules that keep the result honest
 
 1. The live brain reads only the senses file format. Positions, tags, names and
@@ -269,4 +294,5 @@ export DRIFTMOOR_WORLD_DB="$(mktemp -d)/world.sqlite3"
 - **Next, recommended:** the free-roaming lizard, next in Jeff's order. Its hunting design is above.
   Then the shadowbeast. Scent can come at any point. Level 1 is the only authored map still unseen.
 - **Known gap:** the coach has the same senses and does much better (1.36 hunted, 77% alive), so there is still a lot to learn.
+- **After the lizard:** the body-chemistry test, planned above.
 - **Later:** other creatures, once Jeff has chosen from [this list](experiments/djepa5a/CREATURES.md).
