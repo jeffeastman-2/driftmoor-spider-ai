@@ -5,7 +5,55 @@ never receives creature positions, names or tags. The plan is in
 [VISUAL_BRAIN.md](../../VISUAL_BRAIN.md) and the test rules, fixed beforehand, in
 [PROTOCOL.md](PROTOCOL.md).
 
-## Latest result: it catches rats and crickets in rooms it has never seen
+## Latest result: feeling footsteps helps, most of all in large caverns
+
+Each of the three color brains got eight feet ([tremor.py](tremor.py)) and ten more rounds of practice. The same
+brains had the same extra practice with feet that report nothing. Test: twelve generated sets of
+rooms never used before, 360 episodes per brain, run once under [this rule](PROTOCOL_TREMOR.md).
+Rats and crickets eaten per episode:
+
+| Driver | All rooms | Small rooms | Large caverns | Alive at turn 200 |
+|---|---:|---:|---:|---:|
+| **Color and vibration** | **0.76** | **0.92** | **0.60** | **56%** |
+| Color, same extra practice, no vibration | 0.56 | 0.75 | 0.36 | 48% |
+| Color, as tested on Level 3 | 0.46 | 0.63 | 0.29 | 45% |
+| Blind, with vibration | 0.00 | 0.00 | 0.00 | 1% |
+| Sight-limited v3 | 0.67 | 0.99 | 0.36 | 55% |
+| v3 told also the rough place of prey it can feel | 1.04 | 1.27 | 0.80 | 74% |
+| v3, told what and where prey is | 1.08 | 1.26 | 0.90 | 76% |
+
+- **The rule is passed, so vibration stays.** It adds +0.21 over the same practice without it (95% +0.16 to
+  +0.25) and +0.31 over the Level 3 brains (+0.23 to +0.37). Both are up in all twelve sets of rooms.
+- **It is still behind v3** by 0.32 (0.24 to 0.39), in every set of rooms.
+- **The Level 3 match with v3 does not hold here.** The same color brains reach 0.46 against v3's 1.08. Level 3 was a
+  favourable place for them.
+
+**Checks.** The feet carry no names, positions or distances. In large development caverns (90 runs per
+condition) the vibration brains caught 0.70. With feet silenced they caught 0.35, with the felt direction turned
+around 0.07, and with colors turned gray nothing. Rerunning 27 test episodes gave identical results.
+
+**Limits**
+
+- The rooms are new but come from the generator that made most practice rooms.
+- Sensing through rock to 60 ft, and telling spiders from other animals by gait, are modelling choices.
+- The coach also differed: with vibration it could advise on prey the feet can feel. So the gain is for the sense and
+  its lessons together. The silenced-feet check shows the brain does use the sense.
+- A blind spider with feet learned nothing. Footsteps say where to look, not when to bite.
+- Rooms g41–g46 and w41–w46 with seeds 87701–87710 are used up.
+
+To repeat the test, with `W` a work folder, `R=experiments/djepa5a/results` and each `ROOM` in g41–g46 and w41–w46:
+
+```sh
+"$PY" -m experiments.djepa5a.live $W/$ROOM v3 coach=coach feeling=feeling-coach \
+  feel-1=$R/tremor/feel-1.pt mute-1=$R/tremor/mute-1.pt color-1=$R/level3/color-1.pt \
+  touch-1=$R/tremor/touch-1.pt --level $ROOM --moving --first-seed 87701 --seeds 10   # and 2, 3
+"$PY" experiments/djepa5a/score_tremor.py $R/tremor/trials
+```
+
+Training: `record OUT --rooms --wide`, then `brain.add_touch` on a color brain, then `practise` with
+`--rooms --wide --trained --rounds 10 --caverns 192 --first-seed 110000 --seed N`.
+
+## Level 3: it catches rats and crickets in rooms it has never seen
 
 Level 3, 60 episodes (seeds 87601–87620, layouts A, B and C), 200 turns, run once under
 [this rule](PROTOCOL_COLOR.md). Color and depth-only are averages of three separately trained

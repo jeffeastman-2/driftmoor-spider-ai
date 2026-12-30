@@ -145,6 +145,13 @@ follow later. A creature without one is drawn in a neutral tone.
 - The brain gets the color on each ray, never a name. With distinct colors that is still close
   to being told the species, so a depth-only brain with identical lessons is always run beside it.
 
+## Vibration
+
+`tremor.py` gives eight feet three signals each: light steps, heavy steps and the patter of many legs. Walking
+animals are felt through rock out to 60 ft, fading with distance and blurred by noise, more so when the spider itself
+walks. The still and the dead are silent. The game's own silk sense stops at the edge of the room, so
+reaching through rock is a choice made here. Within one room, vibration added little for the coach.
+
 ## Body changes, 2026-12-29
 
 These apply to all new runs, v3 included. Older tests keep the old body by default
@@ -250,6 +257,9 @@ export DRIFTMOOR_WORLD_DB="$(mktemp -d)/world.sqlite3"
   reference. Judge the visual brain by its gain over the blind one and over its earlier versions.
 - 2026-12-29, **Level 3 passed.** In rooms no brain had seen, the color brain ate 0.91 from rats and crickets,
   depth-only 0.56, blind 0 and v3 0.89. Both rules in PROTOCOL_COLOR.md are met. See the README for the limits.
-- **Next, recommended:** step 7, add vibration. Before new creatures arrive, vary colors a little more in
-  practice, because the brain now fails completely when colors change. Level 1 is the only unseen map left.
+- 2026-12-29, **vibration added and kept** (step 7, first sense). In twelve unseen sets of rooms the brain ate
+  0.76 from rats and crickets, 0.56 with the same practice but no vibration, and v3 1.08. The gain is
+  largest in big caverns. The Level 3 brains reach only 0.46 there, so their match with v3 was not general.
+- **Next, recommended:** practise with varied colors, the requirement above. It removes the brain's
+  biggest known weakness and clears the way for rattlesnakes. Then scent. Level 1 is the only authored map still unseen.
 - **Later:** other creatures, once Jeff has chosen from [this list](experiments/djepa5a/CREATURES.md).
