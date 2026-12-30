@@ -5,7 +5,46 @@ never receives creature positions, names or tags. The plan is in
 [VISUAL_BRAIN.md](../../VISUAL_BRAIN.md) and the test rules, fixed beforehand, in
 [PROTOCOL.md](PROTOCOL.md).
 
-## Latest result: it learned to hunt rattlesnakes
+## Latest result: it learned to hunt the lizard that hunts
+
+The cave monitor ([monitor.py](monitor.py)) roams, hunts when hungry, rests when full and runs when badly hurt. The brains
+practised ten rounds with it, and a control had the same practice without it. Twelve unused sets of rooms, 360
+episodes per brain and condition, run once under [this rule](PROTOCOL_MONITOR.md). Per episode, with the
+lizard and three snakes about, three brains each:
+
+| Driver | Lizards killed | Food hunted: lizard, snakes, rats, crickets | Bites from lizard | Alive at turn 200 |
+|---|---:|---:|---:|---:|
+| **Practised with the lizard (`monitor`)** | **0.41** | **1.04** | **0.42** | **61%** |
+| Same practice, no lizard (`plain`) | 0.24 | 0.94 | 0.36 | 59% |
+| Before (`snake`) | 0.20 | 0.92 | 0.34 | 57% |
+| Coach: v3 with sight and vibration only | 0.41 | 1.34 | 0.42 | 80% |
+| v3, told what and where prey is | 0.39 | 1.36 | 0.44 | 82% |
+
+All three conditions are met:
+
+1. With the lizard, food hunted, `monitor` minus `plain`: +0.10 (95% +0.04 to +0.16).
+2. With the lizard, alive, `monitor` minus `snake`: +0.05 (−0.00 to +0.09), above the −0.05 allowed.
+3. Without the lizard, food hunted, `monitor` minus `snake`: +0.01 (−0.04 to +0.08), above the −0.10 allowed.
+
+**Reading it**
+
+- It now kills as many lizards as v3 and the coach do. The control shows this comes from meeting the lizard, not from more practice.
+- The lizard is more meal than threat. It bites the spider less than once every two runs, and is worth three rats. It
+  takes a grown spider only when very hungry, as designed. A fiercer one is a matter of the numbers at the top of `monitor.py`.
+- The gap to the coach has not closed: 0.30 less food and 19 points less survival, with the same senses. Rats, crickets and snakes make
+  up all of it. Ten more rounds of ordinary practice again changed nothing (`plain` minus `snake` is +0.02), as in
+  two earlier tests. More of the same practice will not close it.
+
+**Limits.** The rooms come from the generator that made most practice rooms. The lizard's behavior is written here. The
+monitor's sheet has to be in Driftmoor (`scenario/creatures/miscellaneous/cave_monitor/`). Rooms g81–g86 and w81–w86 with seeds
+96101–96110 are used up. Rerunning nine test episodes gave identical results.
+
+To score again: `python experiments/djepa5a/score_monitor.py experiments/djepa5a/results/monitor/trials`. The brains are
+`results/monitor/monitor-1..3.pt`. To train: `record OUT --rooms --wide --snakes --monitor --paint mostly-new`, then `practise`
+from `results/snakes/snake-N.pt` with `--rooms --wide --snakes --monitor --paint mostly-new --rounds 10 --steps 600 --caverns 192
+--first-seed 190000 --seed N`.
+
+## Rattlesnakes: it learned to hunt them
 
 Rattlesnakes ([snakes.py](snakes.py)) are the first new animal: small prey that lies coiled, warns, then bites with
 venom. Ten rounds of practice among them, then twelve unused sets of rooms, 360 episodes per brain and condition, run

@@ -163,7 +163,7 @@ These apply to all new runs, v3 included. Older tests keep the old body by defau
 - **Cricket.** It is now a rat's size, 0.5 × 1 × 0.5 ft, with food still 0.2. In 24 matched v3 runs
   this made no clear difference to the colony. Raising its food to 0.5 about doubled the colony.
 
-## Design: a lizard that hunts (not built)
+## Design: a lizard that hunts (built 2026-12-30, `monitor.py`)
 
 A **new species**, working name *cave monitor*. The chained giant lizards, their data and all past
 results stay as they are. It comes after rats and crickets, then rattlesnakes.
@@ -195,6 +195,10 @@ bounding box and color. One lizard at a time, and a dead one is replaced only af
 3. Dead spiders as food. Today they leave no meal. Whether spiders may eat them too is Jeff's choice.
 4. A controller with the states above, limited to its senses.
 5. A slow factory, separate from the rat and cricket ones.
+
+**As built.** A cave monitor of 2 × 5 × 1.5 ft, dark green (#1F6B32), 19 HP. It rests where it is, not at a fixed place, and heals
+slowly when not hungry. It judges animals by body size only. Dead spiders feed only the monitor, until Jeff decides otherwise.
+In 24 v3 colonies 23 survived, the same as without it.
 
 **Tests before use:** it stops hunting when full; chained lizards and past runs are unchanged; and
 v3 colonies survive in most of 24 seeds, or the numbers are tuned until they do.
@@ -291,8 +295,12 @@ export DRIFTMOOR_WORLD_DB="$(mktemp -d)/world.sqlite3"
 - 2026-12-30, **rattlesnakes added**, in generated rooms only. After practice the brain hunted 0.92 among snakes (0.72 before,
   v3 1.23), and 50% were alive at the end (35% before, v3 77%). It lost nothing where there are no snakes.
 - **Waiting for Jeff:** accept or change vibration through rock (60 ft).
-- **Next, recommended:** the free-roaming lizard, next in Jeff's order. Its hunting design is above.
-  Then the shadowbeast. Scent can come at any point. Level 1 is the only authored map still unseen.
-- **Known gap:** the coach has the same senses and does much better (1.36 hunted, 77% alive), so there is still a lot to learn.
-- **After the lizard:** the body-chemistry test, planned above.
+- 2026-12-30, **hunting lizard added.** After practice the brain kills 0.41 a run, as many as v3 (0.39), where the same practice
+  without lizards gives 0.24. Food hunted rose to 1.04 (0.94 for that control, v3 1.36). Nothing else got worse.
+- **Next, agreed with Jeff:** the body-chemistry test, planned above, starting with its cheap check.
+- **Known gap:** the coach has the same senses and does better (1.34 hunted and 80% alive, against 1.04 and 61%). Three tests now
+  show that more of the same practice does not help, so closing it needs a different way of learning, such as
+  learning from its own results instead of only copying.
+- **For Jeff:** is this lizard dangerous enough? It bites the spider less than once every two runs.
+- **After that:** the shadowbeast, next in Jeff's order. Scent can come at any point. Level 1 is the only authored map still unseen.
 - **Later:** other creatures, once Jeff has chosen from [this list](experiments/djepa5a/CREATURES.md).
