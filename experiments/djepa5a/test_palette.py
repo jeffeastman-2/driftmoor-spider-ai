@@ -23,6 +23,8 @@ def test_practice_never_shows_the_held_back_blues_and_tests_do(run):
             repaint(w, "mix")
             kinds[len(w.palette) > 0] += 1
             assert not any(blue(t) for t in w.palette.values())
+            repaint(w, "mostly-new")
+            assert not any(blue(t) for t in w.palette.values())
             for how in ("new-prey", "new-all"):
                 repaint(w, how)
                 for old, who in tones(w).items():

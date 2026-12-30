@@ -23,6 +23,8 @@ DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
 WEIGHTS = torch.tensor([1.0, 0.5, 2.0, 2.0, 1.0])  # Bites are about 1% of decisions.
 PAINTED = {k: dict(paint=True, color=k == "color", senses=len(INNER))
            for k in ("color", "depth", "dark")}
+# Every sense so far, learned together from the start.
+PAINTED["all"] = dict(PAINTED["color"], touch=True, feel=True)
 TURN = 3.0  # Most moves go straight on, so a real turn counts for more.
 
 

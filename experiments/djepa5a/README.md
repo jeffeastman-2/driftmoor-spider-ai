@@ -5,7 +5,31 @@ never receives creature positions, names or tags. The plan is in
 [VISUAL_BRAIN.md](../../VISUAL_BRAIN.md) and the test rules, fixed beforehand, in
 [PROTOCOL.md](PROTOCOL.md).
 
-## Latest result: feeling footsteps helps, most of all in large caverns
+## Varied colors, first try: rule not met
+
+Ten more rounds of practice in which a third of runs shifted every color and a third replaced them
+([rule](PROTOCOL_PALETTE.md)). Twelve new sets of rooms, 360 episodes per brain and color set, run once.
+Rats and crickets eaten per episode, three brains each:
+
+| Brain | Normal colors | Prey in unfamiliar blues | Everything recolored |
+|---|---:|---:|---:|
+| **Practised with varied colors** | **0.87** | **0.26** | **0.19** |
+| Same practice, normal colors | 0.88 | 0.01 | 0.00 |
+| Before this practice | 0.89 | 0.01 | 0.00 |
+| v3, which does not see color | 1.15 | | |
+
+1. **Met.** With unfamiliar prey, varied minus plain is +0.25 (95% +0.21 to +0.30).
+2. **Not met.** It keeps 30% of its normal catch. The rule asked for half.
+3. **Met.** With normal colors it loses nothing measurable: −0.02 (−0.05 to +0.02).
+
+**Why.** In development rooms I gave prey one color at a time (36 runs each, everything else normal). It caught
+0.7 to 0.9 with red, orange, yellow and pink prey, 0.4 with yellow-green, and only 0.1 to 0.3 with green, blue or
+violet. Greens and violets were in practice, so the held-back blues are not the whole story. It has
+learned that warm means prey, and hardly uses shape.
+
+Ten more rounds with normal colors also added nothing (0.88 against 0.89), so plain practice has levelled off.
+
+## Vibration: feeling footsteps helps, most of all in large caverns
 
 Each of the three color brains got eight feet ([tremor.py](tremor.py)) and ten more rounds of practice. The same
 brains had the same extra practice with feet that report nothing. Test: twelve generated sets of
