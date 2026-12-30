@@ -46,6 +46,7 @@ def authored(identity):
 def coat(world, cid):
     """One animal's color, a slight variation on its species, fixed for its life."""
     tone = authored(world.config.characters[cid].identity) or PLAIN
+    tone = getattr(world, "palette", {}).get(tone, tone)  # See palette.py.
     rng = np.random.default_rng(crc32(f"{world.seed}:{cid}".encode()))
     return np.array(tone) + rng.normal(0, 0.015, 3), 0.03, 0.25
 
@@ -72,7 +73,9 @@ def colors(world, view):
             out[on] = (1 - wrapped) * paint + wrapped * SILK
         elif hit in ("Wall", "Floor", "Ceiling"):
             s = salt + ("Wall", "Floor", "Ceiling").index(hit)
-            paint = (FLOOR if hit == "Floor" else WALL) + 0.05 * (2 * patches(p, 3, s + 7) - 1)
+            rock = FLOOR if hit == "Floor" else WALL
+            rock = getattr(world, "palette", {}).get("Floor" if hit == "Floor" else "Wall", rock)
+            paint = rock + 0.05 * (2 * patches(p, 3, s + 7) - 1)
             out[on] = paint + 0.04 * (2 * patches(p, 0.5, s + 13) - 1)
     light = np.random.default_rng(world.seed + 7)
     out *= light.uniform(0.9, 1.1)

@@ -178,18 +178,20 @@ def save(folder, rows):
     )
 
 
-def cavern(root, split, layout, seed, turns, place=None):
+def cavern(root, split, layout, seed, turns, place=None, paint="normal"):
     folder = root / split / f"{place or 2}-{layout}-{seed}"
     folder.mkdir(parents=True)
     os.environ["DRIFTMOOR_WORLD_DB"] = str(folder / "world.sqlite3")
     from experiments.djepa3a0.state import step
 
+    from .palette import repaint
     from .places import run_in
 
     if place:
         r = run_in(folder / "live", layout, seed, place, moving=True)
     else:
         r = world_run(folder / "live", layout, seed)
+    repaint(r.world, paint)
     rec = Recorder(r)
     for _ in range(turns):
         rec.finish(step(r, rec))
@@ -203,13 +205,14 @@ def main():
     p.add_argument("--turns", type=int, default=300)
     p.add_argument("--workers", type=int, default=24)
     p.add_argument("--rooms", action="store_true", help="Many sets of rooms, no lizards")
+    p.add_argument("--paint", default="normal", help="With --rooms: colors, see palette.py")
     p.add_argument("--wide", action="store_true", help="With --rooms: large caverns as well")
     a = p.parse_args()
     out = a.out.resolve()
     out.mkdir(parents=True)
     with ProcessPoolExecutor(a.workers) as pool:
         if a.rooms:
-            todo = [(k, "ABC"[(i + j) % 3], 89000 + 100 * i + j, a.turns, place)
+            todo = [(k, "ABC"[(i + j) % 3], 89000 + 100 * i + j, a.turns, place, a.paint)
                     for k, places in (WIDE if a.wide else ROOMS).items()
                     for i, place in enumerate(places) for j in range(2)]
         else:

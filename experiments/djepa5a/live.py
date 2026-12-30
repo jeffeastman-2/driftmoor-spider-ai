@@ -108,16 +108,18 @@ def install(run, policy):
 
 
 def trial(job):
-    out, name, path, layout, seed, turns, level, moving = job
+    out, name, path, layout, seed, turns, level, moving, paint = job
     folder = out / f"{name}-{layout}-{seed}"
     folder.mkdir()
     os.environ["DRIFTMOOR_WORLD_DB"] = str(folder / "world.sqlite3")
     from experiments.djepa3a0.state import step
 
+    from .palette import repaint
     from .places import run_in
 
     r = run_in(folder / "live", layout, seed, level, moving)
     w = r.world
+    repaint(w, paint)
     if path in ("coach", "feeling-coach"):
         from .practise import SeeingCoach
 
@@ -160,12 +162,13 @@ def main():
     p.add_argument("--first-seed", type=int, default=FIRST_SEED)
     p.add_argument("--level", default="2", help="Which set of rooms, see places.py")
     p.add_argument("--moving", action="store_true", help="Leave out lizards and goblin")
+    p.add_argument("--paint", default="normal", help="Which colors, see palette.py")
     p.add_argument("--workers", type=int, default=24)
     a = p.parse_args()
     out = a.out.resolve()
     out.mkdir(parents=True)
     arms = [(x.partition("=")[0], x.partition("=")[2]) for x in a.arms]
-    jobs = [(out, name, path, g, s, a.turns, a.level, a.moving) for name, path in arms
+    jobs = [(out, name, path, g, s, a.turns, a.level, a.moving, a.paint) for name, path in arms
             for s in range(a.first_seed, a.first_seed + a.seeds) for g in "ABC"]
     with ProcessPoolExecutor(a.workers) as pool:
         rows = list(pool.map(trial, jobs))

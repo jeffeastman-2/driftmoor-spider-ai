@@ -148,17 +148,19 @@ class SeeingCoach:
 
 
 def lesson(job):
-    out, path, layout, seed, turns, coach, place = job
+    out, path, layout, seed, turns, coach, place, paint = job
     folder = out / f"{place or 2}-{layout}-{seed}"
     folder.mkdir()
     os.environ["DRIFTMOOR_WORLD_DB"] = str(folder / "world.sqlite3")
     from experiments.djepa3a0.state import step
 
     from .live import ACTOR, VisualPolicy, install
+    from .palette import repaint
     from .places import run_in
     from .record import Recorder, save
 
     r = run_in(folder / "live", layout, seed, place or "2", moving=bool(place))
+    repaint(r.world, paint)
     rng = random.Random(seed)
     rec = Recorder(r)
 
@@ -207,6 +209,7 @@ def main():
     p.add_argument("--resume", type=Path, help="Earlier output whose lessons to keep")
     p.add_argument("--rooms", action="store_true", help="Many sets of rooms, no lizards")
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--paint", default="normal", help="Colors, see palette.py")
     p.add_argument("--wide", action="store_true", help="With --rooms: large caverns as well")
     p.add_argument("--trained", action="store_true", help="The pupil already hunts alone")
     p.add_argument("--first-seed", type=int, default=90000)
@@ -245,11 +248,11 @@ def main():
             if a.rooms:  # Every set of rooms in turn, with the layouts cycling as well.
                 places = (WIDE if a.wide else ROOMS)["train"]
                 todo = [(folder, path, "ABC"[(i + i // len(places)) % 3],
-                         a.first_seed + 1000 * n + i, a.turns, coach, places[i % len(places)])
+                         a.first_seed + 1000 * n + i, a.turns, coach, places[i % len(places)], a.paint)
                         for i in range(a.caverns)]
             else:
                 seeds = range(FIRST_SEED + 100 * n, FIRST_SEED + 100 * n + a.caverns // 3)
-                todo = [(folder, path, g, s, a.turns, coach, None) for s in seeds for g in "ABC"]
+                todo = [(folder, path, g, s, a.turns, coach, None, a.paint) for s in seeds for g in "ABC"]
             rows = list(pool.map(lesson, todo))
             done.append(folder)
             mine, my_lives = load(*done, color=net.config["color"])
