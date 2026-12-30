@@ -5,6 +5,42 @@ never receives creature positions, names or tags. The plan is in
 [VISUAL_BRAIN.md](../../VISUAL_BRAIN.md) and the test rules, fixed beforehand, in
 [PROTOCOL.md](PROTOCOL.md).
 
+## Latest result: it can hunt prey in colors it has never seen (second try)
+
+The first try, below, missed the rule. In the second only one practice run in five had normal colors
+([rule](PROTOCOL_PALETTE.md)). Twelve more unused sets of rooms, 360 episodes per brain and color set, run once.
+Rats and crickets eaten per episode, three brains each:
+
+| Brain | Normal colors | Prey in unfamiliar blues | Everything recolored |
+|---|---:|---:|---:|
+| **More varied practice (`again`)** | **0.94** | **0.52** | **0.36** |
+| Before it (`feel`) | 0.89 | 0.01 | 0.00 |
+| v3, which does not see color | 1.13 | | |
+
+All three conditions are met:
+
+1. With unfamiliar prey, the gain is +0.51 (95% +0.44 to +0.58).
+2. It keeps 55% of its normal catch (51% to 59%). The rule asked for half, so this is a narrow pass.
+3. With normal colors nothing is lost: +0.06 (+0.01 to +0.10).
+
+**Version choice.** Starting fresh, with all senses learned together, was worse in the development rooms: 0.80 normal
+and 0.17 unfamiliar, against 0.86 and 0.54. It was not tested further.
+
+**Limits**
+
+- This was the second attempt at the rule, on new rooms and seeds.
+- One brain of the three is weaker: 0.53, 0.39 and 0.63 with unfamiliar prey.
+- In development rooms (36 runs per color) strong prey colors gave 0.47 to 0.87. Pale green gave 0.41 and pale
+  blue 0.20, so dull colors close to rock are still hard.
+- Only colors changed. Shapes and sizes were the same, so this does not show it can handle a new animal.
+- Rooms g51–g56, w51–w56 (seeds 87801–87810) and g61–g66, w61–w66 (seeds 87901–87910) are used up.
+
+Rerunning nine test episodes gave identical results. To score again:
+`python experiments/djepa5a/score_palette.py experiments/djepa5a/results/palette2/trials again feel`.
+The brains are `results/palette2/again-1..3.pt`. To train: `record OUT --rooms --wide --paint mostly-new`, then `practise`
+from `results/tremor/feel-N.pt` with `--rooms --wide --paint mostly-new --rounds 10 --steps 600 --caverns 192
+--first-seed 150000 --seed N`.
+
 ## Varied colors, first try: rule not met
 
 Ten more rounds of practice in which a third of runs shifted every color and a third replaced them

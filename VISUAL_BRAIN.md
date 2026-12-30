@@ -260,6 +260,10 @@ export DRIFTMOOR_WORLD_DB="$(mktemp -d)/world.sqlite3"
 - 2026-12-29, **vibration added and kept** (step 7, first sense). In twelve unseen sets of rooms the brain ate
   0.76 from rats and crickets, 0.56 with the same practice but no vibration, and v3 1.08. The gain is
   largest in big caverns. The Level 3 brains reach only 0.46 there, so their match with v3 was not general.
-- **Next, recommended:** practise with varied colors, the requirement above. It removes the brain's
-  biggest known weakness and clears the way for rattlesnakes. Then scent. Level 1 is the only authored map still unseen.
+- 2026-12-29, **varied colors practised** (the requirement above). The first try missed its rule, keeping 30% of
+  the catch with unfamiliar prey colors. The second, with far more color change, passed narrowly on new rooms: 55%
+  kept (0.52 against 0.94), where the earlier brain caught almost nothing. Normal colors lost nothing. v3 is at 1.13.
+- **Waiting for Jeff:** look at these results before any rattlesnake is added, and accept or change
+  vibration through rock (60 ft).
+- **Next, recommended after that:** rattlesnakes, the first test with a new animal. Then scent. Level 1 is the only authored map still unseen.
 - **Later:** other creatures, once Jeff has chosen from [this list](experiments/djepa5a/CREATURES.md).
