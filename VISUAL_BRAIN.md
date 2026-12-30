@@ -225,9 +225,16 @@ spider's own senses.
 **Test instead, in the visual brain, once rattlesnakes and the lizard are both in**
 
 1. **Cheap check first.** Can recent attacks be read from the memory the brain already has? If they can, the levels may add nothing.
+   *Done 2026-12-30: they cannot.* The memory reads an attack level at 0.19, below the 0.25 from current senses alone. The brain
+   also plays the same when it cannot feel being hurt at all. So the levels would be new information, but a brain that only copies
+   v3 has little reason to use them.
 2. **Three versions, trained equally:** live levels, the same levels frozen at their average, and no levels.
 3. **Score** food eaten, bites taken and survival in unseen rooms, as in the rattlesnake test, with the rule written first.
 4. **If live does not beat frozen, drop the idea.**
+
+**Recommended change, for Jeff to decide:** train all three versions on their own results (food, injury, survival) and not only by copying v3.
+Copying would probably show no effect whatever the levels are worth. Learning from results is also the most likely way to close the
+gap to the coach, so it is worth building first, without chemistry.
 
 Most of the danger here is snakes, at about 2.4 bites per run after practice. In early checks the lizard bites about once every two runs.
 
@@ -297,7 +304,8 @@ export DRIFTMOOR_WORLD_DB="$(mktemp -d)/world.sqlite3"
 - **Waiting for Jeff:** accept or change vibration through rock (60 ft).
 - 2026-12-30, **hunting lizard added.** After practice the brain kills 0.41 a run, as many as v3 (0.39), where the same practice
   without lizards gives 0.24. Food hunted rose to 1.04 (0.94 for that control, v3 1.36). Nothing else got worse.
-- **Next, agreed with Jeff:** the body-chemistry test, planned above, starting with its cheap check.
+- 2026-12-30, **memory check done:** the brain does not keep track of recent attacks and hardly reacts to being hurt.
+- **Next, recommended:** let the brain learn from its own results, then run the body-chemistry test that way. Waiting for Jeff.
 - **Known gap:** the coach has the same senses and does better (1.34 hunted and 80% alive, against 1.04 and 61%). Three tests now
   show that more of the same practice does not help, so closing it needs a different way of learning, such as
   learning from its own results instead of only copying.

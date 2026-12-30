@@ -5,6 +5,36 @@ never receives creature positions, names or tags. The plan is in
 [VISUAL_BRAIN.md](../../VISUAL_BRAIN.md) and the test rules, fixed beforehand, in
 [PROTOCOL.md](PROTOCOL.md).
 
+## Memory check: the brain does not keep track of recent attacks
+
+The cheap check before the body-chemistry test ([rule](PROTOCOL_MEMORY.md), [full output](results/memory/report.txt)). 216
+episodes in development rooms, 36,345 turns, 569 of them with a bite. How well a simple linear readout can tell
+a fading "was I attacked lately" level, on rooms it was not fitted on (1 is perfect, 0 is no better than a constant):
+
+| Read from | Attack level | "Recent danger" as the developer defines it |
+|---|---:|---:|
+| Current senses, which include health | 0.25 | 0.80 |
+| **The brain's memory** | **0.19** (95% 0.16 to 0.22) | **0.21** |
+| Memory of an untrained brain | 0.25 | 0.69 |
+
+By the rule the answer is **no**: it is below 0.2 and worse than the senses alone. Training has made the memory drop
+information that even an untrained one passes along.
+
+**It hardly uses being hurt either.** Erasing the feeling of one bite changes 10% of actions that same turn, 3 to 5% for the next
+three, and about 1% or less after that. With the hurt sense silenced for whole runs, or health hidden as well, food, bites
+and survival do not measurably change: 1.19 meals, 2.87 bites and 63% alive normally, 1.20, 2.85 and 64% with both silenced.
+
+**What it means.** The levels would tell the brain something new. But it already ignores the injuries it can feel, probably because
+it learns by copying v3, and copying rewards only what v3 reacts to. If the chemistry test is trained the same way, the likely result is
+no effect, whatever the levels are worth. It is a fairer test if the brain learns from its own results: food, injury and
+survival.
+
+**Limits.** A linear readout can miss what is stored in a tangled way. The rooms are development rooms, not unseen ones.
+
+```sh
+"$PY" -m experiments.djepa5a.memory_check OUT monitor-1=experiments/djepa5a/results/monitor/monitor-1.pt   # and 2, 3
+```
+
 ## Latest result: it learned to hunt the lizard that hunts
 
 The cave monitor ([monitor.py](monitor.py)) roams, hunts when hungry, rests when full and runs when badly hurt. The brains
