@@ -228,13 +228,18 @@ spider's own senses.
    *Done 2026-12-30: they cannot.* The memory reads an attack level at 0.19, below the 0.25 from current senses alone. The brain
    also plays the same when it cannot feel being hurt at all. So the levels would be new information, but a brain that only copies
    v3 has little reason to use them.
-2. **Three versions, trained equally:** live levels, the same levels frozen at their average, and no levels.
-3. **Score** food eaten, bites taken and survival in unseen rooms, as in the rattlesnake test, with the rule written first.
-4. **If live does not beat frozen, drop the idea.**
+2. **Learning from results comes first,** without chemistry. A brain that only copies v3 would probably show no effect whatever the
+   levels are worth. Then repeat the erased-bite and silenced-hurt checks. If it still ignores being hurt, find out why.
 
-**Recommended change, for Jeff to decide:** train all three versions on their own results (food, injury, survival) and not only by copying v3.
-Copying would probably show no effect whatever the levels are worth. Learning from results is also the most likely way to close the
-gap to the coach, so it is worth building first, without chemistry.
+**Revised 2026-12-30** with the neurochemistry thread and the developer (last section of the design file). A recommendation, not yet confirmed by Jeff.
+
+3. **One level, not four:** a fading "recently hurt" trace that jumps to 1 when hurt and halves every 6 turns.
+4. **Three versions, trained equally:** the fading trace, current hurt only, and no level. The frozen version is dropped: every layer that
+   reads the memory has its own bias, so a constant input adds nothing. Trace against current hurt shows whether *remembering* matters.
+5. **Size.** The lizard test measured survival to about plus or minus 5 points with 12 room sets and three brains. Seeing a gain of 5
+   points needs roughly 23 or more room sets and more than three training runs per version.
+6. **Rule.** Pass if the survival gain is clearly above zero and food does not suffer. Drop the idea if the interval rules out a gain of 5 points. Anything else
+   is inconclusive. Write the exact rule before training.
 
 Most of the danger here is snakes, at about 2.4 bites per run after practice. In early checks the lizard bites about once every two runs.
 
