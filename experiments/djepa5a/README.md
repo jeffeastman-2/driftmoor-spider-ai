@@ -5,7 +5,46 @@ never receives creature positions, names or tags. The plan is in
 [VISUAL_BRAIN.md](../../VISUAL_BRAIN.md) and the test rules, fixed beforehand, in
 [PROTOCOL.md](PROTOCOL.md).
 
-## Latest result: it can hunt prey in colors it has never seen (second try)
+## Latest result: it learned to hunt rattlesnakes
+
+Rattlesnakes ([snakes.py](snakes.py)) are the first new animal: small prey that lies coiled, warns, then bites with
+venom. Ten rounds of practice among them, then twelve unused sets of rooms, 360 episodes per brain and condition, run
+once under [this rule](PROTOCOL_SNAKES.md). Per episode with three snakes about, three brains each:
+
+| Driver | Food hunted: snakes, rats, crickets | Snakes killed | Bites taken | Alive at turn 200 |
+|---|---:|---:|---:|---:|
+| **After snake practice (`snake`)** | **0.92** | **1.47** | **2.4** | **50%** |
+| Before it (`again`) | 0.72 | 0.75 | 3.9 | 35% |
+| Coach: v3 with sight and vibration only | 1.36 | 2.33 | 2.1 | 77% |
+| v3, told what and where prey is | 1.23 | 2.10 | 2.0 | 77% |
+
+All three conditions are met:
+
+1. Food hunted among snakes: +0.20 (95% +0.12 to +0.29).
+2. Alive at turn 200 among snakes: +0.15 (+0.09 to +0.22).
+3. Without snakes, rats and crickets: +0.02 (−0.03 to +0.08), 0.85 against 0.83. Nothing lost.
+
+With unfamiliar colors on every animal and the rock, it still gained: 0.57 hunted against 0.33, and 35% alive against 17%.
+
+**Reading it.** Before any practice the brain already killed some snakes, so what it knew of small prey carried over
+in part. It is still well behind the coach, which has the same senses: 0.43 less food (0.33 to 0.51) and 27 points
+less survival. So the shortfall is in what the brain has learned, not in what it can sense. Without snakes, 63% are alive
+at the end, against 81% for v3.
+
+**Limits**
+
+- The rooms are new, but come from the generator that made most practice rooms.
+- `again` had less practice in total. Earlier tests found that more ordinary practice adds nothing, but it was not repeated here.
+- The snake's temper is written here, following its sheet. The spider cannot hear the rattle.
+- Rooms g71–g76 and w71–w76 with seeds 96001–96010 are used up.
+
+Rerunning nine test episodes gave identical results. To score again:
+`python experiments/djepa5a/score_snakes.py experiments/djepa5a/results/snakes/trials`. The brains are
+`results/snakes/snake-1..3.pt`. To train: `record OUT --rooms --wide --snakes --paint mostly-new`, then `practise` from
+`results/palette2/again-N.pt` with `--rooms --wide --snakes --paint mostly-new --rounds 10 --steps 600 --caverns 192
+--first-seed 170000 --seed N`.
+
+## Varied colors, second try: it can hunt prey in colors it has never seen
 
 The first try, below, missed the rule. In the second only one practice run in five had normal colors
 ([rule](PROTOCOL_PALETTE.md)). Twelve more unused sets of rooms, 360 episodes per brain and color set, run once.

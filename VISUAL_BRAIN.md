@@ -263,7 +263,10 @@ export DRIFTMOOR_WORLD_DB="$(mktemp -d)/world.sqlite3"
 - 2026-12-29, **varied colors practised** (the requirement above). The first try missed its rule, keeping 30% of
   the catch with unfamiliar prey colors. The second, with far more color change, passed narrowly on new rooms: 55%
   kept (0.52 against 0.94), where the earlier brain caught almost nothing. Normal colors lost nothing. v3 is at 1.13.
-- **Waiting for Jeff:** look at these results before any rattlesnake is added, and accept or change
-  vibration through rock (60 ft).
-- **Next, recommended after that:** rattlesnakes, the first test with a new animal. Then scent. Level 1 is the only authored map still unseen.
+- 2026-12-30, **rattlesnakes added**, in generated rooms only. After practice the brain hunted 0.92 among snakes (0.72 before,
+  v3 1.23), and 50% were alive at the end (35% before, v3 77%). It lost nothing where there are no snakes.
+- **Waiting for Jeff:** accept or change vibration through rock (60 ft).
+- **Next, recommended:** the free-roaming lizard, next in Jeff's order. Its hunting design is above.
+  Then the shadowbeast. Scent can come at any point. Level 1 is the only authored map still unseen.
+- **Known gap:** the coach has the same senses and does much better (1.36 hunted, 77% alive), so there is still a lot to learn.
 - **Later:** other creatures, once Jeff has chosen from [this list](experiments/djepa5a/CREATURES.md).
