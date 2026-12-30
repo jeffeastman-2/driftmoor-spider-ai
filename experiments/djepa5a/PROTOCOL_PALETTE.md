@@ -39,3 +39,20 @@ whole sets of rooms.
 
 **Limits known in advance.** The rooms come from the generator used for most practice rooms. Shapes and sizes stay
 the same, so this tests new colors on known animals, not new animals. No creature is added.
+
+## Second try, fixed before its training
+
+The first try met conditions 1 and 3 and missed 2 (30% kept, half required). It had learned that warm colors
+mean prey. In the second try only one practice run in five has normal colors. In two of five everything is
+new, and in two of five only the prey is. Clear blues are still held back. Two versions, three brains each,
+ten rounds of 192 episodes and 600 training steps a round, coach helping in the first two rounds:
+
+- `again`: from the color-and-vibration brains (`feel`).
+- `fresh`: all senses learned together from the start, 1,200 steps of lessons and then practice.
+
+**Choice.** The version with the higher average of its catch with `normal` and with `new-prey` colors, in the
+development rooms g31–g33 and w31–w33.
+
+**Test.** The chosen version only, once, in twelve more unused sets of rooms (g61–g66, w61–w66), seeds
+87901–87910, layouts A, B and C. The same three conditions, with `feel` in place of `plain`, because ten more
+rounds with normal colors made no difference. This is a second attempt at the same rule, and will be reported as one.
