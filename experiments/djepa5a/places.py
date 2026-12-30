@@ -233,14 +233,20 @@ class TorsoMouths(dict):
         return dict(held, bite=ActionSocket((front, 0, b.height / 2), (1, 0, 0)))
 
 
-def run_in(folder, layout, seed, place="2", moving=False, mouth=None, cricket=None):
+def run_in(folder, layout, seed, place="2", moving=False, mouth=None, cricket=None,
+           snakes=False):
     """`moving` leaves out the chained lizards and the goblin, who never wakes.
 
     `mouth` is "torso", or "box" for the position used before 2026-12-29. By default
     `moving` runs use the torso and the older tests keep the box. `cricket` is "small"
     (a rat's size, food unchanged) or "authored" (1 x 2 x 1 ft), with the same default.
+    `snakes` adds rattlesnakes, see `snakes.py`.
     """
-    r = _run_in(folder, layout, seed, place, moving)
+    r = _run_in(folder, layout, seed, place, moving, snakes)
+    if snakes:
+        from .snakes import Den
+
+        r.den = Den(r)
     if (mouth or ("torso" if moving else "box")) == "torso":
         r.world.sockets = TorsoMouths(r.world)
     if (cricket or ("small" if moving else "authored")) == "small":
@@ -253,9 +259,9 @@ def run_in(folder, layout, seed, place="2", moving=False, mouth=None, cricket=No
     return r
 
 
-def _run_in(folder, layout, seed, place, moving):
+def _run_in(folder, layout, seed, place, moving, snakes=False):
     place = str(place)
-    if place == "2" and not moving:
+    if place == "2" and not moving and not snakes:
         return world_run(folder, layout, seed)
     from spider_sim import ecology
 
@@ -271,6 +277,10 @@ def _run_in(folder, layout, seed, place, moving):
             for cid in [c for c in config.characters if c.startswith(STILL)]:
                 del config.characters[cid]
                 config.scene_geometry.starting_positions.pop(cid, None)
+        if snakes:
+            from .snakes import add
+
+            add(config, seed)
         return config
 
     with patch.object(ecology, "configure_from_md", moved):

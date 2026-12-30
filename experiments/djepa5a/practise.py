@@ -148,7 +148,7 @@ class SeeingCoach:
 
 
 def lesson(job):
-    out, path, layout, seed, turns, coach, place, paint = job
+    out, path, layout, seed, turns, coach, place, paint, snakes = job
     folder = out / f"{place or 2}-{layout}-{seed}"
     folder.mkdir()
     os.environ["DRIFTMOOR_WORLD_DB"] = str(folder / "world.sqlite3")
@@ -159,7 +159,7 @@ def lesson(job):
     from .places import run_in
     from .record import Recorder, save
 
-    r = run_in(folder / "live", layout, seed, place or "2", moving=bool(place))
+    r = run_in(folder / "live", layout, seed, place or "2", moving=bool(place), snakes=snakes)
     repaint(r.world, paint)
     rng = random.Random(seed)
     rec = Recorder(r)
@@ -181,7 +181,7 @@ def lesson(job):
 
     teacher = r.policies[ACTOR]
     install(r, Pupil(r, ACTOR, path))
-    food = prey = 0.0
+    food = prey = snake = 0.0
     for _ in range(turns):
         if ACTOR not in r.world.active:
             break
@@ -192,8 +192,10 @@ def lesson(job):
             food += ate
             if ate and r.world._target(ACTOR, q["result"]["target"]).startswith("cave_"):
                 prey += ate
+            if ate and "snake" in r.world._target(ACTOR, q["result"]["target"]):
+                snake += ate
     save(folder, rec.rows)
-    return food, prey, len(rec.rows)
+    return food, prey, snake, len(rec.rows)
 
 
 def main():
@@ -209,6 +211,7 @@ def main():
     p.add_argument("--resume", type=Path, help="Earlier output whose lessons to keep")
     p.add_argument("--rooms", action="store_true", help="Many sets of rooms, no lizards")
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--snakes", action="store_true", help="Add rattlesnakes")
     p.add_argument("--paint", default="normal", help="Colors, see palette.py")
     p.add_argument("--wide", action="store_true", help="With --rooms: large caverns as well")
     p.add_argument("--trained", action="store_true", help="The pupil already hunts alone")
@@ -248,11 +251,11 @@ def main():
             if a.rooms:  # Every set of rooms in turn, with the layouts cycling as well.
                 places = (WIDE if a.wide else ROOMS)["train"]
                 todo = [(folder, path, "ABC"[(i + i // len(places)) % 3],
-                         a.first_seed + 1000 * n + i, a.turns, coach, places[i % len(places)], a.paint)
+                         a.first_seed + 1000 * n + i, a.turns, coach, places[i % len(places)], a.paint, a.snakes)
                         for i in range(a.caverns)]
             else:
                 seeds = range(FIRST_SEED + 100 * n, FIRST_SEED + 100 * n + a.caverns // 3)
-                todo = [(folder, path, g, s, a.turns, coach, None, a.paint) for s in seeds for g in "ABC"]
+                todo = [(folder, path, g, s, a.turns, coach, None, a.paint, a.snakes) for s in seeds for g in "ABC"]
             rows = list(pool.map(lesson, todo))
             done.append(folder)
             mine, my_lives = load(*done, color=net.config["color"])
@@ -264,10 +267,11 @@ def main():
                 value = update(net, opt, {k: torch.cat((b1[k], b2[k])) for k in b1})
             path = out / f"round{n + 1}.pt"
             torch.save(dict(config=net.config, frame=frame, state=net.state_dict()), path)
-            food, prey, turns = np.array(rows).T
+            food, prey, snake, turns = np.array(rows).T
             log.append(dict(round=n + 1, coach=coach, food=round(food.mean(), 3),
                             ate=round(float((food > 0).mean()), 3),
                             moving_prey=round(prey.mean(), 3),
+                            snake=round(snake.mean(), 3),
                             turns=round(turns.mean(), 1), loss=round(value.item(), 3)))
             print(log[-1], flush=True)
             (out / "log.json").write_text(json.dumps(log, indent=1) + "\n")
