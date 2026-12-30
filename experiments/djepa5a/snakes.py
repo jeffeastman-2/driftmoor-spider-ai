@@ -24,20 +24,36 @@ PREFIX = "rattlesnake_"
 SHEET = "scenario/creatures/miscellaneous/rattlesnake/"
 
 
-def resident(number):
-    """One snake, built in the same steps as the game's own scene loader."""
+def resident(cid, name, sheet):
+    """One animal, built in the same steps as the game's own scene loader."""
     from engine import md_loader as game
 
-    cid = f"{PREFIX}{number}"
-    cfg = dict(type="creature", name="Rattlesnake", faction="neutral",
-               creature_file=SHEET + "CREATURE.md", identity_file=SHEET + "IDENTITY.md",
-               soul_file=SHEET + "SOUL.md")
+    cfg = dict(type="creature", name=name, faction="neutral",
+               creature_file=sheet + "CREATURE.md", identity_file=sheet + "IDENTITY.md",
+               soul_file=sheet + "SOUL.md")
     stats = game._actor_record(game.ROOT / cfg["identity_file"], "identity")["stats"]
     game._merge_identity_defaults(cfg, stats)
     session = game._build_creature(cid, cfg, {})
     game._apply_equipment(session, stats, cfg, {}, {}, {}, {})
-    assert session.weapons, "A snake without a bite"
-    return cid, session
+    assert session.weapons, f"{name} has no bite"
+    return session
+
+
+def newborn(world, template, parent, cid, place):
+    """Another animal like `parent`, alive at `place`. The caller gives it a policy."""
+    from models.body_geometry import Orientation
+
+    w, session = world, copy.deepcopy(template)
+    session.character.id = cid
+    w.config.characters[cid] = session
+    w.positions[cid] = place
+    w.heights[cid] = 0.0
+    w.bodies[cid], w.sockets[cid] = w.bodies[parent], w.sockets[parent]
+    w.orientations[cid] = Orientation()
+    w.max_hp[cid] = w.max_hp[parent]
+    w.active.add(cid)
+    w.contact_ids[cid] = f"contact_{len(w.contact_ids) + 1}"
+    w.tokens = {a: {c: t for c, t in w.contact_ids.items() if c != a} for a in w.positions}
 
 
 def spot(g, rng, avoid, apart):
@@ -63,10 +79,10 @@ def add(config, seed):
     g, rng = config.scene_geometry, random.Random(f"snakes {seed}")
     taken = [(p.x, p.y) for p in g.starting_positions.values()]
     for n in range(1, ALIVE + 1):
-        cid, session = resident(n)
+        cid = f"{PREFIX}{n}"
         x, y, _ = spot(g, rng, taken, 12)
         taken.append((x, y))
-        config.characters[cid] = session
+        config.characters[cid] = resident(cid, "Rattlesnake", SHEET)
         g.starting_positions[cid] = Position(x, y)
 
 
@@ -95,6 +111,8 @@ class Coiled:
 
 class Den:
     """Applies the venom and replaces dead snakes."""
+
+    kind = "snake"
 
     def __init__(self, run):
         w = self.world = run.world
@@ -147,20 +165,8 @@ class Den:
         return births
 
     def newborn(self, parent):
-        from models.body_geometry import Orientation
-
         w = self.world
         cid = f"{PREFIX}{1 + max(int(c[len(PREFIX):]) for c in self.snakes())}"
-        session = copy.deepcopy(self.template)
-        session.character.id = cid
         spiders = [w.positions[c] for c in w.spiders if c in w.active]
-        w.config.characters[cid] = session
-        w.positions[cid] = spot(w.geometry, self.random, spiders, 30)
-        w.heights[cid] = 0.0
-        w.bodies[cid], w.sockets[cid] = w.bodies[parent], w.sockets[parent]
-        w.orientations[cid] = Orientation()
-        w.max_hp[cid] = w.max_hp[parent]
-        w.active.add(cid)
-        w.contact_ids[cid] = f"contact_{len(w.contact_ids) + 1}"
-        w.tokens = {a: {c: t for c, t in w.contact_ids.items() if c != a} for a in w.positions}
+        newborn(w, self.template, parent, cid, spot(w.geometry, self.random, spiders, 30))
         self.policies[cid] = Coiled(f"{w.seed} {cid}")

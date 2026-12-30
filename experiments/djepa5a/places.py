@@ -234,19 +234,26 @@ class TorsoMouths(dict):
 
 
 def run_in(folder, layout, seed, place="2", moving=False, mouth=None, cricket=None,
-           snakes=False):
+           snakes=False, monitor=False):
     """`moving` leaves out the chained lizards and the goblin, who never wakes.
 
     `mouth` is "torso", or "box" for the position used before 2026-12-29. By default
     `moving` runs use the torso and the older tests keep the box. `cricket` is "small"
     (a rat's size, food unchanged) or "authored" (1 x 2 x 1 ft), with the same default.
-    `snakes` adds rattlesnakes, see `snakes.py`.
+    `snakes` adds rattlesnakes, see `snakes.py`. `monitor` adds a hunting lizard, see `monitor.py`.
     """
-    r = _run_in(folder, layout, seed, place, moving, snakes)
+    r = _run_in(folder, layout, seed, place, moving, snakes, monitor)
+    r.beasts = []
     if snakes:
         from .snakes import Den
 
         r.den = Den(r)
+        r.beasts.append(r.den)
+    if monitor:
+        from .monitor import Lair
+
+        r.lair = Lair(r)
+        r.beasts.append(r.lair)
     if (mouth or ("torso" if moving else "box")) == "torso":
         r.world.sockets = TorsoMouths(r.world)
     if (cricket or ("small" if moving else "authored")) == "small":
@@ -259,9 +266,9 @@ def run_in(folder, layout, seed, place="2", moving=False, mouth=None, cricket=No
     return r
 
 
-def _run_in(folder, layout, seed, place, moving, snakes=False):
+def _run_in(folder, layout, seed, place, moving, snakes=False, monitor=False):
     place = str(place)
-    if place == "2" and not moving and not snakes:
+    if place == "2" and not (moving or snakes or monitor):
         return world_run(folder, layout, seed)
     from spider_sim import ecology
 
@@ -281,6 +288,10 @@ def _run_in(folder, layout, seed, place, moving, snakes=False):
             from .snakes import add
 
             add(config, seed)
+        if monitor:
+            from .monitor import add as add_monitor
+
+            add_monitor(config, seed)
         return config
 
     with patch.object(ecology, "configure_from_md", moved):
