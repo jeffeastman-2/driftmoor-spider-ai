@@ -139,8 +139,8 @@ follow later. A creature without one is drawn in a neutral tone.
 - `appearance.py` gives every ray red, green and blue: the species color with a slight individual
   variation and light texture. Rock walls and floors have two colors of their own.
 - **Required before any new creature is added:** practise with colors that vary far more between
-  individuals and rooms. Today's color brain catches nothing when the colors change, so a new color
-  could break it.
+  individuals and rooms. Done on 2026-12-29 (`palette.py`): the brain before it caught nothing when prey
+  colors changed, and the brain after it keeps about half its catch.
 - A fresh carcass looks like the live animal. Only silk wrapping turns it white.
 - The brain gets the color on each ray, never a name. With distinct colors that is still close
   to being told the species, so a depth-only brain with identical lessons is always run beside it.
