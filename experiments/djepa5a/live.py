@@ -45,6 +45,10 @@ class VisualPolicy:
         self.run, self.actor = run, actor
         self.hidden = self.pose = None
 
+    def decide(self, scores):
+        """Always the best-scoring choice. `earn.py` samples instead."""
+        return {k: int(v.argmax()) for k, v in scores.items()}
+
     def choose(self, obs):
         import torch
 
@@ -70,13 +74,14 @@ class VisualPolicy:
             depth = np.round(view.depth / view.limit * 65535) / 65535
             out, hidden = self.net(tensor(depth), tensor(view.silk), tensor(senses), self.hidden, paint)
         self.hidden = None if self.frame else hidden
-        kind = ACTIONS[int(out["act"][0, 0].argmax())]
+        pick = self.decide({k: out[k][0, 0] for k in ("act", "step", "travel", "aim")})
+        kind = ACTIONS[pick["act"]]
         act = {"action": kind}
         if kind == "move":
-            act["azimuth"] = float(center(out["travel"][0, 0].argmax()))
-            act["distance_ft"] = STEPS[int(out["step"][0, 0].argmax())]
+            act["azimuth"] = float(center(torch.tensor(pick["travel"])))
+            act["distance_ft"] = STEPS[pick["step"]]
         elif kind != "wait":
-            act["azimuth"] = float(center(out["aim"][0, 0].argmax()))
+            act["azimuth"] = float(center(torch.tensor(pick["aim"])))
             # The ring has no elevation, so use the nearest thing in that column.
             act["elevation"] = low(view, act["azimuth"])
         self.act = act

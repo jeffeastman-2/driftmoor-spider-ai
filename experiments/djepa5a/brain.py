@@ -110,10 +110,11 @@ class Brain(nn.Module):
 
     def forward(self, depth, silk, inner, hidden=None, color=None):
         """depth, silk: [batch, time, 4500]; inner: [batch, time, senses]."""
+        return self.think(self.see_ring(depth, silk, inner, color), inner, hidden)
+
+    def see_ring(self, depth, silk, inner, color=None):
+        """What the eyes make of the view: [batch, time, columns, size]."""
         b, t = depth.shape[:2]
-        felt = None
-        if self.touch:
-            felt = inner[..., -SIZE:] * float(self.feel)
         inner = inner[..., :self.senses]
         if not self.see:
             depth, silk = torch.zeros_like(depth), torch.zeros_like(silk)
@@ -129,6 +130,15 @@ class Brain(nn.Module):
             self.forward_eye(*(v[:, :2700].view(-1, 30, 90) for v in views)),
             self.rear_eye(*(v[:, 2700:].view(-1, 20, 90) for v in views)),
         ), 1)
+        return ring.view(b, t, COLUMNS, -1)
+
+    def think(self, ring, inner, hidden=None):
+        """From the eyes' output and the other senses to memory and decisions."""
+        b, t = ring.shape[:2]
+        ring = ring.flatten(0, 1)
+        if self.touch:
+            felt = inner[..., -SIZE:] * float(self.feel)
+        inner = inner[..., :self.senses]
         body = inner.flatten(0, 1)
         if self.touch:
             # Lay the feet around the same ring as the eyes: strength by side, for each kind.
@@ -157,7 +167,7 @@ class Brain(nn.Module):
             act=self.act(state) + act, step=self.step(state) + step,
             prey=self.sees_prey(state).squeeze(-1),
             travel=steer[..., 0], aim=steer[..., 1], prey_way=maps[..., 2],
-            things=maps[..., 3:],
+            things=maps[..., 3:], state=state,
         ), hidden
 
 
