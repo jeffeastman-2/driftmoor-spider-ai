@@ -48,7 +48,7 @@ def advantages(reward, value, died):
 
 def play(job):
     """One episode with sampled choices. Returns everything the learner needs."""
-    folder, path, place, layout, seed, turns, warm, paint = job
+    folder, path, place, layout, seed, turns, warm, paint, shade = job
     folder = folder / f"{place}-{layout}-{seed}"
     folder.mkdir()
     os.environ["DRIFTMOOR_WORLD_DB"] = str(folder / "world.sqlite3")
@@ -61,7 +61,7 @@ def play(job):
     from .places import run_in
 
     torch.set_num_threads(1)
-    r = run_in(folder / "live", layout, seed, place, True, snakes=True, monitor=True)
+    r = run_in(folder / "live", layout, seed, place, True, snakes=True, monitor=True, shade=shade)
     w = r.world
     repaint(w, paint)
     dice = np.random.default_rng((seed, 11))
@@ -149,6 +149,7 @@ def main():
     p.add_argument("--rate", type=float, default=1e-4)
     p.add_argument("--pull", type=float, default=0.02, help="Pull toward the starting brain")
     p.add_argument("--paint", default="mostly-new")
+    p.add_argument("--shade", action="store_true", help="A hunting shadowbeast in every other cavern")
     p.add_argument("--level", choices=("trace", "now"), help="Add one signal, see brain.py")
     p.add_argument("--first-seed", type=int, default=210000)
     p.add_argument("--seed", type=int, default=0)
@@ -185,7 +186,8 @@ def main():
             folder = out / f"play{n + 1}"
             folder.mkdir()
             jobs = [(folder, path, places[i % len(places)], "ABC"[(i + i // len(places)) % 3],
-                     a.first_seed + 1000 * n + i, a.turns, a.warm, a.paint) for i in range(a.caverns)]
+                     a.first_seed + 1000 * n + i, a.turns, a.warm, a.paint,
+                     a.shade and i % 2 == 0) for i in range(a.caverns)]
             lives = list(pool.map(play, jobs))
             long = max(len(x["pick"]) for x in lives)
 

@@ -234,15 +234,16 @@ class TorsoMouths(dict):
 
 
 def run_in(folder, layout, seed, place="2", moving=False, mouth=None, cricket=None,
-           snakes=False, monitor=False):
+           snakes=False, monitor=False, shade=False):
     """`moving` leaves out the chained lizards and the goblin, who never wakes.
 
     `mouth` is "torso", or "box" for the position used before 2026-12-29. By default
     `moving` runs use the torso and the older tests keep the box. `cricket` is "small"
     (a rat's size, food unchanged) or "authored" (1 x 2 x 1 ft), with the same default.
     `snakes` adds rattlesnakes, see `snakes.py`. `monitor` adds a hunting lizard, see `monitor.py`.
+    `shade` adds a hunting shadowbeast, see `shade.py`.
     """
-    r = _run_in(folder, layout, seed, place, moving, snakes, monitor)
+    r = _run_in(folder, layout, seed, place, moving, snakes, monitor, shade)
     r.beasts = []
     if snakes:
         from .snakes import Den
@@ -254,6 +255,11 @@ def run_in(folder, layout, seed, place="2", moving=False, mouth=None, cricket=No
 
         r.lair = Lair(r)
         r.beasts.append(r.lair)
+    if shade:
+        from .shade import Gloom
+
+        r.gloom = Gloom(r)
+        r.beasts.append(r.gloom)
     if (mouth or ("torso" if moving else "box")) == "torso":
         r.world.sockets = TorsoMouths(r.world)
     if (cricket or ("small" if moving else "authored")) == "small":
@@ -266,9 +272,9 @@ def run_in(folder, layout, seed, place="2", moving=False, mouth=None, cricket=No
     return r
 
 
-def _run_in(folder, layout, seed, place, moving, snakes=False, monitor=False):
+def _run_in(folder, layout, seed, place, moving, snakes=False, monitor=False, shade=False):
     place = str(place)
-    if place == "2" and not (moving or snakes or monitor):
+    if place == "2" and not (moving or snakes or monitor or shade):
         return world_run(folder, layout, seed)
     from spider_sim import ecology
 
@@ -292,6 +298,10 @@ def _run_in(folder, layout, seed, place, moving, snakes=False, monitor=False):
             from .monitor import add as add_monitor
 
             add_monitor(config, seed)
+        if shade:
+            from .shade import add as add_shade
+
+            add_shade(config, seed)
         return config
 
     with patch.object(ecology, "configure_from_md", moved):

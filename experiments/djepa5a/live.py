@@ -118,7 +118,7 @@ def install(run, policy):
 
 
 def trial(job):
-    out, name, path, layout, seed, turns, level, moving, paint, snakes, monitor = job
+    out, name, path, layout, seed, turns, level, moving, paint, snakes, monitor, shade = job
     folder = out / f"{name}-{layout}-{seed}"
     folder.mkdir()
     os.environ["DRIFTMOOR_WORLD_DB"] = str(folder / "world.sqlite3")
@@ -127,7 +127,7 @@ def trial(job):
     from .palette import repaint
     from .places import run_in
 
-    r = run_in(folder / "live", layout, seed, level, moving, snakes=snakes, monitor=monitor)
+    r = run_in(folder / "live", layout, seed, level, moving, snakes=snakes, monitor=monitor, shade=shade)
     w = r.world
     repaint(w, paint)
     if path in ("coach", "feeling-coach"):
@@ -153,6 +153,7 @@ def trial(job):
             n["bites_spider"] += hit and victim in w.spiders
             n["kills"] += bool(q.get("target_defeated"))
             n["snakes_killed"] += bool(q.get("target_defeated")) and "snake" in victim
+            n["shades_killed"] += bool(q.get("target_defeated")) and victim.startswith("shade")
             n["monitors_killed"] += bool(q.get("target_defeated")) and "monitor" in victim
             n["food"] += q.get("consumed") or 0
             if q.get("consumed"):
@@ -167,6 +168,7 @@ def trial(job):
                    "bites_prey", "bites_spider", "kills", "wrap", "feed", "food",
                    "snakes_killed", "snake_bites", "snake_damage",
                    "monitors_killed", "monitor_bites", "monitor_damage",
+                   *(("shades_killed", "shade_bites", "shade_damage") if shade else ()),
                    *(f"food_{k}" for k in (*MEALS, "other")))})
 
 
@@ -181,13 +183,14 @@ def main():
     p.add_argument("--moving", action="store_true", help="Leave out lizards and goblin")
     p.add_argument("--snakes", action="store_true", help="Add rattlesnakes")
     p.add_argument("--monitor", action="store_true", help="Add a hunting lizard")
+    p.add_argument("--shade", action="store_true", help="Add a hunting shadowbeast")
     p.add_argument("--paint", default="normal", help="Which colors, see palette.py")
     p.add_argument("--workers", type=int, default=24)
     a = p.parse_args()
     out = a.out.resolve()
     out.mkdir(parents=True)
     arms = [(x.partition("=")[0], x.partition("=")[2]) for x in a.arms]
-    jobs = [(out, name, path, g, s, a.turns, a.level, a.moving, a.paint, a.snakes, a.monitor) for name, path in arms
+    jobs = [(out, name, path, g, s, a.turns, a.level, a.moving, a.paint, a.snakes, a.monitor, a.shade) for name, path in arms
             for s in range(a.first_seed, a.first_seed + a.seeds) for g in "ABC"]
     with ProcessPoolExecutor(a.workers) as pool:
         rows = list(pool.map(trial, jobs))

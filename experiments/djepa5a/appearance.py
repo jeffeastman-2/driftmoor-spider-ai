@@ -68,6 +68,10 @@ def colors(world, view):
             o = poses[hit].orientation
             axes = np.array([o.rotate(v) for v in ((1, 0, 0), (0, 1, 0), (0, 0, 1))])
             own = (p - np.array(poses[hit].anchor)) @ axes.T
+            veil = getattr(world, "veiled", {}).get(hit, 0)  # See shade.py.
+            if veil:
+                rock = getattr(world, "palette", {}).get("Wall", WALL)
+                tone = (1 - veil) * tone + veil * np.array(rock)
             paint = tone + strength * (2 * patches(own, size, crc32(hit.encode())) - 1)
             wrapped = min(1.0, world.food.get(hit, {}).get("wrap_turns", 0) / 3) * 0.85
             out[on] = (1 - wrapped) * paint + wrapped * SILK

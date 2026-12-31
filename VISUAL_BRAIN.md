@@ -206,6 +206,24 @@ v3 colonies survive in most of 24 seeds, or the numbers are tuned until they do.
 **Why it matters later.** "Attack it, avoid it or hide?" depends on its hunger, which the spider
 cannot see directly but could infer from how it moves. That is a fair test of the world model.
 
+## Design: a shadowbeast that hunts (built 2026-12-31, `shade.py`)
+
+The first animal here that is more danger than dinner. **These are Claude's picks, made while Jeff was away. Any of them is easy to change.**
+
+| Choice | Picked | Why, and the alternative |
+|---|---|---|
+| The courier | Stays as it is: it walks through, never fights and leaves a 2.5-meal carcass | The colony relies on that food. Making it fight back would change every earlier result |
+| Hunger | None. It kills and does not eat | Its sheet says to attack, not to feed. The lizard already covers hunger |
+| Targets | The weakest-looking animal nearby, from a hatched spider up to a grown one, and the lizard | From its sheet: "weaker party members first" |
+| Attack | A claw, or a sweep that hits everything within 10 ft and slows it for a turn | From its sheet, with the same dice and saves |
+| Retreat | After three attacks, a kill, losing half its health, or meeting three large animals. Then it rests 30 turns, 50 after a kill | From its sheet. The number of turns was tuned so most v3 colonies survive |
+| Silence | Its steps cannot be felt through the ground | From its sheet: "movements are silent". So the spider can only see it |
+| Shadow | Its purple sinks 85% into the rock's color until it strikes. Its shape and distance can still be seen | The caverns have no light levels, so real hiding is not possible |
+| Death | It dissolves and leaves no food | From its sheet. The courier's carcass contradicts this, but is kept |
+| Number | One at a time, replaced 40 turns after it dies | As for the lizard |
+
+**In v3 colonies:** 31 of 36 survive it, against all 36 without it. The lizard cost nothing by the same measure.
+
 ## Does body chemistry help? (tested 2026-12-30: the hurt trace does not)
 
 Jeff agreed on 2026-12-30 to test this after the hunting lizard. The idea is the developer's, in Driftmoor's
@@ -314,7 +332,7 @@ export DRIFTMOOR_WORLD_DB="$(mktemp -d)/world.sqlite3"
   v3; food hunted 1.47 against 1.17 and 1.44. Brains: `experiments/djepa5a/results/earn/earned-1..3.pt`.
 - 2026-12-30, **hurt-trace test: drop the idea.** A fading "recently hurt" signal added 0.7 points of survival (−2.5 to +4.0) in 24 unseen sets of rooms.
   Forty more rounds of practice without it added about 5, to 89% alive against 81% for v3. Best brains: `experiments/djepa5a/results/trace/none-1..6.pt`.
-- **Next, recommended:** the shadowbeast, which was next in Jeff's order. Waiting for Jeff.
+- 2026-12-31, **shadowbeast built**, see its design above. Practice and the test come next (`PROTOCOL_SHADE.md`).
 - **Known gap:** the coach has the same senses and does better (1.34 hunted and 80% alive, against 1.04 and 61%). Three tests now
   show that more of the same practice does not help, so closing it needs a different way of learning, such as
   learning from its own results instead of only copying.

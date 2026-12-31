@@ -1,7 +1,7 @@
 """What eight feet feel through the ground: how hard it shakes, and from which side.
 
 A living animal shakes the ground when it walks. Standing still, being dead and turning
-on the spot are silent. The shaking spreads through rock, so walls do not block it, and
+on the spot are silent, and so is a hunting shadowbeast (`shade.py`). The shaking spreads through rock, so walls do not block it, and
 fades to nothing at 60 ft. Each foot feels sources on its own side more strongly.
 
 There are three kinds of shaking: light steps, heavy steps and the quick patter of many
@@ -48,7 +48,7 @@ class Tremor:
         power, felt = np.zeros((len(FEET), len(KINDS))), {}
         own = hypot(here[0] - old[cid][0], here[1] - old[cid][1]) if cid in old else 0.0
         for c in sorted(w.active):
-            if c == cid or c not in old:
+            if c == cid or c not in old or c in getattr(w, "silent", ()):
                 continue
             x, y = w.positions[c][:2]
             step = hypot(x - old[c][0], y - old[c][1])
