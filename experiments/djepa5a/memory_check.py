@@ -65,7 +65,7 @@ def play(job):
     torch.set_num_threads(1)
     r = run_in(folder / "live", layout, seed, place, True, snakes=True, monitor=True)
     policy = VisualPolicy(r, ACTOR, path)
-    net, seen, states, acts, meals = policy.net, [], [], [], []
+    net, seen, states, kept, acts, meals = policy.net, [], [], [], [], []
     torch.manual_seed(7)
     blank = Brain(**net.config).eval()
     old, other = net.forward, []
@@ -80,10 +80,12 @@ def play(job):
         result, hidden_now = old(depth, silk, inner, hidden, color)
         if not mute:
             seen.append((depth, silk, inner, color))
-            states.append(hidden_now[0, 0].numpy().copy())
+            kept.append(hidden_now)
+            h = hidden_now[0] if net.level else hidden_now
+            states.append(h[0, 0].numpy().copy())
             acts.append(int(result["act"][0, 0].argmax()))
             _, past[0] = blank(depth, silk, inner, past[0], color)
-            other.append(past[0][0, 0].numpy().copy())
+            other.append((past[0][0] if net.level else past[0])[0, 0].numpy().copy())
         return result, hidden_now
 
     net.forward = forward
@@ -115,7 +117,7 @@ def play(job):
         for t in hurt:
             if ((hurt > t) & (hurt <= t + LAGS)).any() or t + LAGS >= len(seen):
                 continue
-            hidden = torch.tensor(states[t - 1])[None, None] if t else None
+            hidden = kept[t - 1] if t else None
             row = []
             for k in range(LAGS + 1):
                 depth, silk, inner, color = seen[t + k]

@@ -149,6 +149,7 @@ def main():
     p.add_argument("--rate", type=float, default=1e-4)
     p.add_argument("--pull", type=float, default=0.02, help="Pull toward the starting brain")
     p.add_argument("--paint", default="mostly-new")
+    p.add_argument("--level", choices=("trace", "now"), help="Add one signal, see brain.py")
     p.add_argument("--first-seed", type=int, default=210000)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--workers", type=int, default=8)
@@ -156,7 +157,7 @@ def main():
     import torch
     from torch import nn
 
-    from .brain import Brain
+    from .brain import Brain, add_level
     from .learn import DEVICE
     from .record import WIDE
 
@@ -165,12 +166,15 @@ def main():
     torch.manual_seed(a.seed)
     rng = np.random.default_rng(a.seed)
     saved = torch.load(a.start, weights_only=True)
+    if a.level:
+        saved = add_level(saved, a.level)
     net, first = (Brain(**saved["config"]).to(DEVICE) for _ in range(2))
     for x in (net, first):
         x.load_state_dict(saved["state"])
     for x in (*first.parameters(), *net.forward_eye.parameters(), *net.rear_eye.parameters()):
         x.requires_grad_(False)
     width = saved["config"]["memory"] + 54
+    torch.manual_seed(a.seed)  # Every version gets the same critic to start with.
     judge = nn.Sequential(nn.Linear(width, 128), nn.Tanh(), nn.Linear(128, 1)).to(DEVICE)
     opt = torch.optim.Adam([x for x in net.parameters() if x.requires_grad], a.rate)
     judge_opt = torch.optim.Adam(judge.parameters(), 1e-3)

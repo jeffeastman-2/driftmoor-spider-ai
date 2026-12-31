@@ -15,6 +15,8 @@ from .tremor import FEET, SIZE
 COLUMNS = 90
 STEPS = (1.0, 2.0, 3.5, 5.0, 7.5, 10.0)  # Move lengths in feet.
 ACTIONS = KINDS[:5]
+HURT = INNER.index("hurt")
+FADE = 2 ** (-1 / 6)  # The hurt trace halves every six turns.
 
 
 def column(azimuth):
@@ -65,14 +67,20 @@ def ground(depth, inner, directions):
 class Brain(nn.Module):
     """`paint` adds three color inputs. With `color` off they stay zero, so a depth-only
     brain has the same size. `senses` keeps brains trained before a sense was added working.
+    `level` adds one signal to the memory before every decision: "trace" jumps to 1 when the spider
+    is hurt and fades, "now" is 1 only on the turn it is hurt. It is not fed back into the memory.
     """
 
     def __init__(self, size=64, memory=160, see=True, paint=False, color=False, senses=28,
-                 touch=False, feel=False):
+                 touch=False, feel=False, level=None):
         super().__init__()
         self.see = see
         self.config = dict(size=size, memory=memory, see=see, paint=paint, color=color,
                            senses=senses, touch=touch, feel=feel)
+        assert level in (None, "trace", "now")
+        self.level = level
+        if level:
+            self.config["level"] = level
         self.touch, self.feel = touch, feel
         self.paint, self.color, self.senses = paint, color, senses
         self.forward_eye = Eye(30, 30, size, 6 + 3 * paint)
@@ -107,6 +115,9 @@ class Brain(nn.Module):
             for x in (self.shake.weight, self.heed.weight, self.heed.bias):
                 nn.init.zeros_(x)
         self.recall = nn.Linear(memory, (3 + len(THINGS)) * COLUMNS)  # Directions not in view now.
+        if level:  # Starts with no effect.
+            self.tell = nn.Linear(1, memory, bias=False)
+            nn.init.zeros_(self.tell.weight)
 
     def forward(self, depth, silk, inner, hidden=None, color=None):
         """depth, silk: [batch, time, 4500]; inner: [batch, time, senses]."""
@@ -132,6 +143,16 @@ class Brain(nn.Module):
         ), 1)
         return ring.view(b, t, COLUMNS, -1)
 
+    def signal(self, hurt, level):
+        """The added signal for each turn, and its last value. hurt: [batch, time]."""
+        now = (hurt > 0).float()
+        level = torch.zeros_like(now[:, 0]) if level is None else level
+        rows = []
+        for x in now.unbind(1):
+            level = torch.maximum(x, level * FADE) if self.level == "trace" else x
+            rows.append(level)
+        return torch.stack(rows, 1), level
+
     def think(self, ring, inner, hidden=None):
         """From the eyes' output and the other senses to memory and decisions."""
         b, t = ring.shape[:2]
@@ -150,7 +171,14 @@ class Brain(nn.Module):
             ring.mean(1), ring.amax(1), self.where(ring).flatten(1),
             self.inner(body),
         ), -1)
-        state, hidden = self.memory(self.fuse(x).view(b, t, -1), hidden)
+        level = None
+        if self.level and hidden is not None:
+            hidden, level = hidden
+        recalled, hidden = self.memory(self.fuse(x).view(b, t, -1), hidden)
+        state = recalled
+        if self.level:
+            signal, level = self.signal(inner[..., HURT], level)
+            state, hidden = state + self.tell(signal[..., None]), (hidden, level)
         q = self.query(state).unsqueeze(2)
         maps = self.point(torch.tanh(q + self.key(ring).view(b, t, COLUMNS, -1)))
         maps = maps + self.recall(state).view(b, t, COLUMNS, -1)
@@ -167,8 +195,16 @@ class Brain(nn.Module):
             act=self.act(state) + act, step=self.step(state) + step,
             prey=self.sees_prey(state).squeeze(-1),
             travel=steer[..., 0], aim=steer[..., 1], prey_way=maps[..., 2],
-            things=maps[..., 3:], state=state,
+            things=maps[..., 3:], state=recalled,
         ), hidden
+
+
+def add_level(saved, level):
+    """A trained brain with one added signal. It behaves as before until it is trained on."""
+    net = Brain(**dict(saved["config"], level=level))
+    left = net.load_state_dict(saved["state"], strict=False)
+    assert not left.unexpected_keys and left.missing_keys == ["tell.weight"]
+    return dict(config=net.config, frame=saved["frame"], state=net.state_dict())
 
 
 def add_touch(saved, feel):
