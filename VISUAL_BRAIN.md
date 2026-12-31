@@ -222,6 +222,8 @@ The first animal here that is more danger than dinner. **These are Claude's pick
 | Death | It dissolves and leaves no food | From its sheet. The courier's carcass contradicts this, but is kept |
 | Number | One at a time, replaced 40 turns after it dies | As for the lizard |
 
+**Practice with it:** no gain, see the [results](experiments/djepa5a/README.md).
+
 **In v3 colonies:** 31 of 36 survive it, against all 36 without it. The lizard cost nothing by the same measure.
 
 ## Does body chemistry help? (tested 2026-12-30: the hurt trace does not)
@@ -332,10 +334,9 @@ export DRIFTMOOR_WORLD_DB="$(mktemp -d)/world.sqlite3"
   v3; food hunted 1.47 against 1.17 and 1.44. Brains: `experiments/djepa5a/results/earn/earned-1..3.pt`.
 - 2026-12-30, **hurt-trace test: drop the idea.** A fading "recently hurt" signal added 0.7 points of survival (−2.5 to +4.0) in 24 unseen sets of rooms.
   Forty more rounds of practice without it added about 5, to 89% alive against 81% for v3. Best brains: `experiments/djepa5a/results/trace/none-1..6.pt`.
-- 2026-12-31, **shadowbeast built**, see its design above. Practice and the test come next (`PROTOCOL_SHADE.md`).
-- **Known gap:** the coach has the same senses and does better (1.34 hunted and 80% alive, against 1.04 and 61%). Three tests now
-  show that more of the same practice does not help, so closing it needs a different way of learning, such as
-  learning from its own results instead of only copying.
-- **For Jeff:** is this lizard dangerous enough? It bites the spider less than once every two runs.
-- **After that:** the shadowbeast, next in Jeff's order. Scent can come at any point. Level 1 is the only authored map still unseen.
+- 2026-12-31, **shadowbeast built and tested: practice with it does not help.** In 24 unseen sets of rooms, 85.8% survive after practicing with it and 85.5% after the
+  same practice without it (difference +0.3 points, −2.5 to +3.1). v3 is at 66.1%. The brains already move away from it, and bite back once hurt.
+  Best brains: `experiments/djepa5a/results/shade/control-1..6.pt`.
+- **For Jeff:** are the shadowbeast design picks above right? Is the lizard dangerous enough? It bites the spider less than once every two runs.
+- **Next, suggested:** scent. That finishes Jeff's creature order (rats and crickets, snakes, lizard, shadowbeast). Level 1 is still the only authored map unseen.
 - **Later:** other creatures, once Jeff has chosen from [this list](experiments/djepa5a/CREATURES.md).

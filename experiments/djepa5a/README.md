@@ -5,7 +5,45 @@ never receives creature positions, names or tags. The plan is in
 [VISUAL_BRAIN.md](../../VISUAL_BRAIN.md) and the test rules, fixed beforehand, in
 [PROTOCOL.md](PROTOCOL.md).
 
-## Latest result: remembering being hurt does not help, but more practice does
+## Latest result: practice with the shadowbeast does not help, but the brain already copes better than v3
+
+A shadowbeast that hunts ([animal](shade.py), [rule](PROTOCOL_SHADE.md), [full output](results/shade/report.txt)). Six pairs of training runs, 40 rounds,
+with it in every other cavern or without it. One test in 24 unseen sets of rooms, 720 episodes per brain.
+
+| With snakes, the lizard and the shadowbeast | Alive at turn 200 | Food hunted | All food | Hits from it | Killed |
+|---|---:|---:|---:|---:|---:|
+| Practiced with it | 85.8% | 1.51 | 2.12 | 2.19 | 0.02 |
+| **Same practice without it** | **85.5%** | 1.49 | 2.10 | 2.16 | 0.03 |
+| The brains they started from | 81.7% | 1.47 | 2.03 | 2.12 | 0.02 |
+| Coach | 63.6% | 1.22 | 1.63 | 1.75 | 0.30 |
+| v3 | 66.1% | 1.24 | 1.64 | 1.49 | 0.54 |
+
+| The same, without the shadowbeast | Alive at turn 200 | Food hunted | All food |
+|---|---:|---:|---:|
+| Practiced with it | 91.6% | 1.56 | 2.20 |
+| **Same practice without it** | **91.5%** | 1.56 | 2.19 |
+| The brains they started from | 88.1% | 1.52 | 2.11 |
+| Coach | 75.7% | 1.42 | 1.84 |
+| v3 | 74.9% | 1.36 | 1.74 |
+
+**By the rule: not passed.** Practiced against control: +0.3 points of survival with it (95% −2.5 to +3.1), so the first condition fails. The other two hold:
+food hunted +0.02 (−0.04 to +0.09), and survival without it +0.2 points (−1.7 to +2.1). Practice with it costs nothing and gains nothing.
+
+**What they do about it** ([development rooms](results/shade/near.txt), [script](near_shade.py), not part of the rule). Both kinds act alike. Close to it but not lately hurt, they move
+away on 34% of turns and bite at it on 4%. Just after it hurts them, they bite at it on about 36% and move away on 8%. So they already avoid it, then fight back.
+v3 bites at it far more, 23% and 60%, and dies more.
+
+**Against v3** (not part of the rule), the practiced brains survive 19.7 points more often with it (+15.8 to +23.5), though it hits them more. v3 has not been retrained
+here, and it does not get to learn from its own results.
+
+**More practice helped again** (not part of the rule): the control gained 3.7 points over its start (+0.7 to +6.9) with the shadowbeast it had never met,
+and 3.4 (+0.6 to +6.0) without.
+
+**Limits.** One design of the animal, one amount of practice, one reward. A gain under about 3 points would go unseen. Killing it earns no food, so the reward gives
+little reason to fight it. Best brains now: `results/shade/control-1..6.pt`. The six practiced brains are not in the repo because of their size; `earn.py --shade` remakes them.
+A rerun of 72 episodes from the saved brains matched exactly.
+
+## Earlier result: remembering being hurt does not help, but more practice does
 
 The body-chemistry test, in its simplest form ([rule](PROTOCOL_TRACE.md), [full output](results/trace/report.txt)). A fading "recently hurt" signal,
 a signal only on the turn it is hurt, and no signal. Six training runs of each, 40 rounds, from the brains below. One test in 24

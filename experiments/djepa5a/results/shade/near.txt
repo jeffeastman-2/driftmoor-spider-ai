@@ -1,0 +1,9 @@
+v3: 180 runs, alive 0.57, visits a run 0.84, hits a visit 1.62
+  near (1032 turns): at_it 0.23 attack 0.28 away 0.15 court 0.01 feed 0.09 move 0.53 spin_web 0.01 toward 0.17 vibrate_web 0.00 wait 0.03 wrap 0.05
+  hurt (350 turns): at_it 0.60 attack 0.62 away 0.04 move 0.23 toward 0.10 wait 0.09 wrap 0.06
+control: 324 runs, alive 0.84, visits a run 1.31, hits a visit 1.87
+  near (2325 turns): at_it 0.04 attack 0.09 away 0.34 feed 0.10 move 0.72 toward 0.10 wait 0.02 wrap 0.06
+  hurt (1136 turns): at_it 0.36 attack 0.47 away 0.08 feed 0.14 move 0.28 toward 0.07 wait 0.03 wrap 0.08
+practiced: 324 runs, alive 0.84, visits a run 1.44, hits a visit 1.75
+  near (2394 turns): at_it 0.04 attack 0.11 away 0.34 feed 0.11 move 0.71 toward 0.10 wait 0.00 wrap 0.06
+  hurt (1160 turns): at_it 0.37 attack 0.50 away 0.07 feed 0.13 move 0.26 toward 0.06 wait 0.03 wrap 0.09

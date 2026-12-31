@@ -1,0 +1,32 @@
+
+== with the shadowbeast: 24 room sets
+                   alive        hunted   shade_bites shades_killed   snake_bites monitor_bites  bites_spider   empty_bites         turns        hunger
+start              0.817         1.473         2.121         0.023         1.366         0.411         0.031         0.967       182.450         0.282
+control            0.855         1.489         2.163         0.028         1.206         0.384         0.023         0.877       184.841         0.237
+practiced          0.858         1.510         2.185         0.024         1.187         0.406         0.028         0.747       185.475         0.229
+coach              0.636         1.217         1.749         0.296         1.719         0.421         0.000         0.000       165.489         0.492
+v3                 0.661         1.238         1.494         0.536         1.413         0.349         0.000         0.000       172.862         0.556
+practiced - control: alive +0.003 (-0.025, +0.031) hunted +0.021 (-0.043, +0.086) shade_bites +0.022 (-0.132, +0.178) shades_killed -0.005 (-0.016, +0.007) snake_bites -0.019 (-0.160, +0.119) monitor_bites +0.022 (-0.038, +0.089)
+   survival, run by run: +0.037 -0.004 +0.008 +0.001 +0.013 -0.036
+practiced - start: alive +0.041 (+0.013, +0.066) hunted +0.037 (-0.011, +0.085) shade_bites +0.065 (-0.078, +0.213) shades_killed +0.001 (-0.010, +0.011) snake_bites -0.179 (-0.366, -0.005) monitor_bites -0.005 (-0.059, +0.049)
+   survival, run by run: +0.037 +0.050 +0.014 +0.056 +0.064 +0.022
+control - start: alive +0.037 (+0.007, +0.069) hunted +0.016 (-0.054, +0.081) shade_bites +0.043 (-0.093, +0.170) shades_killed +0.005 (-0.007, +0.018) snake_bites -0.160 (-0.322, -0.007) monitor_bites -0.026 (-0.094, +0.031)
+   survival, run by run: +0.000 +0.054 +0.006 +0.054 +0.051 +0.058
+practiced - v3: alive +0.197 (+0.158, +0.235) hunted +0.272 (+0.194, +0.348) shade_bites +0.691 (+0.527, +0.847) shades_killed -0.513 (-0.576, -0.450) snake_bites -0.225 (-0.473, -0.003) monitor_bites +0.057 (-0.040, +0.155)
+   survival, run by run: +0.221 +0.188 +0.194 +0.200 +0.183 +0.194
+
+== without the shadowbeast: 24 room sets
+                   alive        hunted   shade_bites shades_killed   snake_bites monitor_bites  bites_spider   empty_bites         turns        hunger
+start              0.881         1.524         0.000         0.000         1.529         0.546         0.031         0.859       188.834         0.266
+control            0.915         1.561         0.000         0.000         1.337         0.552         0.031         0.857       191.849         0.214
+practiced          0.916         1.559         0.000         0.000         1.329         0.547         0.031         0.772       192.298         0.212
+coach              0.757         1.423         0.000         0.000         1.932         0.507         0.000         0.000       178.307         0.409
+v3                 0.749         1.358         0.000         0.000         1.593         0.478         0.000         0.000       179.843         0.528
+practiced - control: alive +0.002 (-0.017, +0.021) hunted -0.002 (-0.048, +0.044) shade_bites +0.000 (+0.000, +0.000) shades_killed +0.000 (+0.000, +0.000) snake_bites -0.008 (-0.211, +0.183) monitor_bites -0.005 (-0.060, +0.053)
+   survival, run by run: +0.001 -0.021 +0.008 +0.000 +0.010 +0.012
+practiced - start: alive +0.036 (+0.010, +0.061) hunted +0.035 (-0.023, +0.090) shade_bites +0.000 (+0.000, +0.000) shades_killed +0.000 (+0.000, +0.000) snake_bites -0.200 (-0.357, -0.024) monitor_bites +0.001 (-0.058, +0.059)
+   survival, run by run: +0.003 +0.036 +0.032 +0.051 +0.057 +0.035
+control - start: alive +0.034 (+0.006, +0.060) hunted +0.037 (-0.023, +0.093) shade_bites +0.000 (+0.000, +0.000) shades_killed +0.000 (+0.000, +0.000) snake_bites -0.191 (-0.341, -0.048) monitor_bites +0.006 (-0.055, +0.067)
+   survival, run by run: +0.001 +0.057 +0.024 +0.051 +0.047 +0.022
+practiced - v3: alive +0.168 (+0.129, +0.208) hunted +0.200 (+0.113, +0.283) shade_bites +0.000 (+0.000, +0.000) shades_killed +0.000 (+0.000, +0.000) snake_bites -0.264 (-0.479, -0.064) monitor_bites +0.069 (-0.021, +0.156)
+   survival, run by run: +0.174 +0.157 +0.172 +0.165 +0.157 +0.182
