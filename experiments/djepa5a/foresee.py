@@ -7,6 +7,9 @@ forward, several times with different dice, with the unchanged brain driving aft
 takes the choice with the best average result. No learned model can foresee better than this, so the gain
 here is about the most that this kind of looking ahead can give.
 
+With `--share` below 1 only some moments are tried this way, and --sure inf keeps the brain's own choice throughout.
+That records choices side by side, from the same moment, for `learn_compare.py`.
+
 Each imagined future runs in a forked copy of the process, so it cannot touch the real cavern.
 """
 
@@ -25,6 +28,7 @@ from pathlib import Path
 import numpy as np
 
 from .earn import DEATH, GAMMA, HURT, PARTS
+from .record_ahead import beside
 
 
 def options(scores, dice, many, warm):
@@ -52,7 +56,7 @@ def options(scores, dice, many, warm):
 
 
 def episode(job):
-    out, path, name, level, layout, seed, turns, ahead, many, draws, warm, paint, sure = job
+    out, path, name, level, layout, seed, turns, ahead, many, draws, warm, paint, sure, share = job
     folder = out / f"{name}-{level}-{layout}-{seed}"
     folder.mkdir()
     os.environ["DRIFTMOOR_WORLD_DB"] = str(folder / "world.sqlite3")
@@ -76,11 +80,13 @@ def episode(job):
     class Seer(VisualPolicy):
         def decide(self, scores):
             first = super().decide(scores)
-            if dream or not ahead:
+            if dream or not ahead or (share < 1 and dice.random() >= share):
                 return first
             choices = options(scores, dice, many, warm)
             if len(choices) == 1:
                 return first
+            # The imagined turns overwrite both, but only in their own copies.
+            fused, ring = now["fused"].numpy()[0], now["ring"].numpy()[0, 0]
             streams = [x for x in gc.get_objects() if issubclass(type(x), random.Random)]
             worth = np.zeros((len(choices), draws))
             for j in range(draws):
@@ -101,7 +107,10 @@ def episode(job):
                     if len(data) != 8:
                         raise RuntimeError("An imagined future failed")
                     worth[i, j] = struct.unpack("d", data)[0]
-            kept.append((r.round, self.hidden.numpy()[0, 0], [[c[k] for k in PARTS] for c in choices], worth))
+            pick = np.array([[c[k] for k in PARTS] for c in choices])
+            ring = np.broadcast_to(ring, (len(pick), *ring.shape))
+            kept.append((r.round, self.hidden.numpy()[0, 0], pick, worth, fused,
+                         *(beside(ring, pick[:, i]).astype(np.float16) for i in (2, 3))))
             gain = worth - worth[0]
             mean = gain.mean(1)
             # Leave the brain's choice only for a gain that stands out from the dice.
@@ -111,7 +120,16 @@ def episode(job):
             n["hoped"] += mean[best]
             return choices[best]
 
-    install(r, Seer(r, ACTOR, path))
+    player, now = Seer(r, ACTOR, path), {}
+    player.net.fuse.register_forward_hook(lambda m, i, o: now.update(fused=o))
+    see = player.net.see_ring
+
+    def see_ring(*x):
+        now["ring"] = see(*x)
+        return now["ring"]
+
+    player.net.see_ring = see_ring
+    install(r, player)
     try:
         while dream or n["turns"] < turns:  # A copy goes on to its own end, even past the last turn.
             if ACTOR not in w.active:
@@ -140,10 +158,11 @@ def episode(job):
             os._exit(1)
         raise
     if kept:
-        turn, memory, choice, worth = zip(*kept)
+        turn, memory, choice, worth, fused, travel, aim = zip(*kept)
         many = [len(x) for x in choice]
         np.savez_compressed(out / f"{folder.name}.npz", turn=turn, memory=np.array(memory), many=many,
-                            choice=np.concatenate(choice), worth=np.concatenate(worth))
+                            choice=np.concatenate(choice), worth=np.concatenate(worth), fused=np.array(fused),
+                            travel=np.concatenate(travel), aim=np.concatenate(aim))
     shutil.rmtree(folder)  # Its world is used up, and large.
     for beast in r.beasts:
         for _, victim, damage in beast.bites:
@@ -164,6 +183,7 @@ def main():
     p.add_argument("--draws", type=int, default=4)
     p.add_argument("--warm", type=float, default=1.0)
     p.add_argument("--sure", type=float, default=1.0)
+    p.add_argument("--share", type=float, default=1.0, help="Share of moments to try choices at")
     p.add_argument("--level", nargs="+", default=["g31"])
     p.add_argument("--first-seed", type=int, required=True)
     p.add_argument("--seeds", type=int, default=1)
@@ -172,7 +192,7 @@ def main():
     a = p.parse_args()
     out = a.out.resolve()
     out.mkdir(parents=True)
-    jobs = [(out, b.resolve(), f"{b.stem}-{h}", place, g, s, a.turns, h, a.choices, a.draws, a.warm, a.paint, a.sure)
+    jobs = [(out, b.resolve(), f"{b.stem}-{h}", place, g, s, a.turns, h, a.choices, a.draws, a.warm, a.paint, a.sure, a.share)
             for s in range(a.first_seed, a.first_seed + a.seeds) for place in a.level for g in "ABC"
             for b in a.brains for h in a.turns_ahead]
     rows = []
