@@ -5,7 +5,39 @@ never receives creature positions, names or tags. The plan is in
 [VISUAL_BRAIN.md](../../VISUAL_BRAIN.md) and the test rules, fixed beforehand, in
 [PROTOCOL.md](PROTOCOL.md).
 
-## Latest result: practice with the shadowbeast does not help, but the brain already copes better than v3
+## Latest result: smell did not pass, though it may help a little when colors are unfamiliar
+
+A sense of smell ([sense](scent.py), [rule](PROTOCOL_SCENT.md), [full output](results/scent/report.txt)). Six pairs of training runs, 60 rounds, with smell or with the
+same network and every smell reading zero. One test in 24 unseen sets of rooms, 720 episodes per brain and condition, with snakes, the lizard and the shadowbeast.
+
+| | Alive, normal colors | All food | Alive, new colors | All food |
+|---|---:|---:|---:|---:|
+| With smell | 90.9% | 2.23 | 81.3% | 2.03 |
+| **Same practice without it** | **90.2%** | 2.22 | **78.3%** | 1.97 |
+| Smell brains with the nose switched off | 89.9% | 2.20 | 77.2% | 1.94 |
+| The brains they started from | 87.7% | 2.14 | 73.7% | 1.85 |
+| v3 (told what each animal is, so colors do not matter) | 67.8% | 1.65 | 67.8% | 1.65 |
+
+**By the rule: not passed.** Smell minus control, with the 98.75% intervals the rule asks for:
+
+| | Survival, points | All food, meals |
+|---|---:|---:|
+| Normal colors | +0.7 (−2.5 to +3.7) | +0.01 (−0.05 to +0.07) |
+| New colors | +3.0 (−1.3 to +7.6) | +0.05 (−0.04 to +0.15) |
+
+None is clear of zero, so the first condition fails. The second holds: smell does no harm. Even the ordinary 95% interval for survival in new colors just includes
+zero (−0.3 to +6.5). Five of those six pairs favor smell, one by 8.5 points and the rest by 1.5 to 4.4, so a small gain there is possible but not shown.
+
+**The brains do use it.** Switching the nose off costs them 4.1 points of survival in new colors (95% +1.3 to +6.8) and 0.08 meals. That shows they lean on it, not that they are
+better for having it: the control, which never had a nose, does about as well as they do without theirs.
+
+**More practice helped again** (not part of the rule): the control gained 2.5 points over its start (+0.5 to +4.8) in normal colors and 4.5 (+2.0 to +7.2) in new ones.
+
+**Limits.** One design of the sense, lit caverns, and most food in sight. It says nothing about the dark. Best brains now: `results/scent/control-1..6.pt`.
+The smell brains are kept beside them, so a second look would not need new training. A rerun of 72 episodes from the saved brains matched exactly
+(the brains with the nose off are the smell brains with `nose` set to `off`).
+
+## Earlier result: practice with the shadowbeast does not help, but the brain already copes better than v3
 
 A shadowbeast that hunts ([animal](shade.py), [rule](PROTOCOL_SHADE.md), [full output](results/shade/report.txt)). Six pairs of training runs, 40 rounds,
 with it in every other cavern or without it. One test in 24 unseen sets of rooms, 720 episodes per brain.
@@ -40,7 +72,7 @@ here, and it does not get to learn from its own results.
 and 3.4 (+0.6 to +6.0) without.
 
 **Limits.** One design of the animal, one amount of practice, one reward. A gain under about 3 points would go unseen. Killing it earns no food, so the reward gives
-little reason to fight it. Best brains now: `results/shade/control-1..6.pt`. The six practiced brains are not in the repo because of their size; `earn.py --shade` remakes them.
+little reason to fight it. Best brains then: `results/shade/control-1..6.pt`. The six practiced brains are not in the repo because of their size; `earn.py --shade` remakes them.
 A rerun of 72 episodes from the saved brains matched exactly.
 
 ## Earlier result: remembering being hurt does not help, but more practice does

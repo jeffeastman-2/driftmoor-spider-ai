@@ -242,6 +242,8 @@ Neither Driftmoor nor v3 says anything about smell. **These are Claude's picks, 
 
 The rule for keeping it is in `PROTOCOL_SCENT.md`. A cheap check beforehand suggests little to gain: a perfect guide to hidden food added no meals.
 
+**Result:** not passed, so it stays switched off. See the [results](experiments/djepa5a/README.md).
+
 ## Does body chemistry help? (tested 2026-12-30: the hurt trace does not)
 
 Jeff agreed on 2026-12-30 to test this after the hunting lizard. The idea is the developer's, in Driftmoor's
@@ -354,6 +356,8 @@ export DRIFTMOOR_WORLD_DB="$(mktemp -d)/world.sqlite3"
   same practice without it (difference +0.3 points, −2.5 to +3.1). v3 is at 66.1%. The brains already move away from it, and bite back once hurt.
   Best brains: `experiments/djepa5a/results/shade/control-1..6.pt`.
 - **For Jeff:** are the shadowbeast design picks above right? Is the lizard dangerous enough? It bites the spider less than once every two runs.
-- 2026-12-31, **smell built**, see its design above. Practice and the test are next.
-- **After that:** the world model (step 8). Jeff's creature order is finished. Level 1 is still the only authored map unseen.
+- 2026-12-31, **smell built and tested: not passed, so it stays off.** In 24 unseen sets of rooms, 90.9% survive with it and 90.2% with the same practice without it
+  (+0.7 points, 98.75% −2.5 to +3.7). With colors never seen before, 81.3% against 78.3% (+3.0, −1.3 to +7.6): a small gain is possible there, but not shown.
+  Best brains: `experiments/djepa5a/results/scent/control-1..6.pt`.
+- **Next, suggested:** the world model (step 8). Jeff's creature order is finished. Level 1 is still the only authored map unseen.
 - **Later:** other creatures, once Jeff has chosen from [this list](experiments/djepa5a/CREATURES.md).
