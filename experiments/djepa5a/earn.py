@@ -46,8 +46,11 @@ def advantages(reward, value, died):
     return out
 
 
-def play(job):
-    """One episode with sampled choices. Returns everything the learner needs."""
+def play(job, often=1.0):
+    """One episode with sampled choices. Returns everything the learner needs.
+
+    With `often` below 1, only that share of the choices is sampled and the rest are the brain's own.
+    """
     folder, path, place, layout, seed, turns, warm, paint, shade = job
     folder = folder / f"{place}-{layout}-{seed}"
     folder.mkdir()
@@ -69,7 +72,7 @@ def play(job):
 
     class Player(VisualPolicy):
         def decide(self, scores):
-            if not warm:
+            if not warm or (often < 1 and dice.random() >= often):
                 pick = super().decide(scores)
             else:
                 pick = {}
