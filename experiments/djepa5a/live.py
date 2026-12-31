@@ -4,7 +4,8 @@ python -m experiments.djepa5a.live OUT v3 NAME=CHECKPOINT ... [--turns 200] [--s
 
 The visual spider is the founding female. Every other spider stays v3. The same
 seeds and layouts are used for every arm. NAME=coach runs v3 on only the creatures its retina
-can see, and NAME=feeling-coach adds the ones whose steps it can feel.
+can see, and NAME=feeling-coach adds the ones whose steps it can feel. NAME=BRAIN.pt+AHEAD.pt@0.05
+looks ahead with a world model, and leaves the brain's choice for a gain above 0.05 meals.
 """
 
 import argparse
@@ -142,6 +143,12 @@ def trial(job):
         from .practise import SeeingCoach
 
         install(r, SeeingCoach(r, ACTOR, feel=path == "feeling-coach"))
+    elif "+" in path:
+        from .ahead import LookingPolicy
+
+        brain, _, rest = path.partition("+")
+        model, _, margin = rest.partition("@")
+        install(r, LookingPolicy(r, ACTOR, brain, model, float(margin), seed))
     elif path:
         install(r, VisualPolicy(r, ACTOR, path))
     n = Counter()
@@ -170,10 +177,11 @@ def trial(job):
         for _, victim, damage in beast.bites:
             n[f"{beast.kind}_bites"] += victim == ACTOR
             n[f"{beast.kind}_damage"] += damage * (victim == ACTOR)
+    n["changed"] = getattr(r.policies.get(ACTOR), "changed", 0)
     return dict(arm=name, layout=layout, seed=seed, alive=int(ACTOR in w.active),
                 hunger=round(w.hunger[ACTOR], 3),
                 **{k: round(n[k], 3) for k in ("turns", "move", "attack", "empty_bites",
-                   "bites_prey", "bites_spider", "kills", "wrap", "feed", "food",
+                   "bites_prey", "bites_spider", "kills", "wrap", "feed", "food", "changed",
                    "snakes_killed", "snake_bites", "snake_damage",
                    "monitors_killed", "monitor_bites", "monitor_damage",
                    *(("shades_killed", "shade_bites", "shade_damage") if shade else ()),
