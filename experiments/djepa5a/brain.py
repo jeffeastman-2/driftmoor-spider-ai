@@ -10,6 +10,7 @@ import torch.nn.functional as F
 
 from .aim import rays
 from .record import INNER, KINDS, THINGS
+from .scent import KINDS as SMELLS, SIZE as NOSE
 from .tremor import FEET, SIZE
 
 COLUMNS = 90
@@ -69,10 +70,11 @@ class Brain(nn.Module):
     brain has the same size. `senses` keeps brains trained before a sense was added working.
     `level` adds one signal to the memory before every decision: "trace" jumps to 1 when the spider
     is hurt and fades, "now" is 1 only on the turn it is hurt. It is not fed back into the memory.
+    `nose` adds smell: "on" reads it, and "off" has the same parts but smells nothing.
     """
 
     def __init__(self, size=64, memory=160, see=True, paint=False, color=False, senses=28,
-                 touch=False, feel=False, level=None):
+                 touch=False, feel=False, level=None, nose=None):
         super().__init__()
         self.see = see
         self.config = dict(size=size, memory=memory, see=see, paint=paint, color=color,
@@ -81,11 +83,15 @@ class Brain(nn.Module):
         self.level = level
         if level:
             self.config["level"] = level
+        assert nose in (None, "on", "off") and (touch or not nose)
+        self.nose = nose
+        if nose:
+            self.config["nose"] = nose
         self.touch, self.feel = touch, feel
         self.paint, self.color, self.senses = paint, color, senses
         self.forward_eye = Eye(30, 30, size, 6 + 3 * paint)
         self.rear_eye = Eye(20, 20, size, 6 + 3 * paint)
-        self.inner = nn.Sequential(nn.Linear(senses + SIZE * touch, 64), nn.ReLU())
+        self.inner = nn.Sequential(nn.Linear(senses + SIZE * touch + NOSE * bool(nose), 64), nn.ReLU())
         self.where = nn.Linear(size, 8)  # Keeps coarse layout for fusion.
         self.fuse = nn.Sequential(
             nn.Linear(2 * size + 8 * COLUMNS + 64, memory), nn.ReLU()
@@ -113,6 +119,11 @@ class Brain(nn.Module):
             self.shake = nn.Linear(6, size, bias=False)
             self.heed = nn.Linear(memory, 6)
             for x in (self.shake.weight, self.heed.weight, self.heed.bias):
+                nn.init.zeros_(x)
+        if nose:  # Starts with no effect.
+            self.sniff = nn.Linear(len(SMELLS), size, bias=False)
+            self.track = nn.Linear(memory, len(SMELLS))
+            for x in (self.sniff.weight, self.track.weight, self.track.bias):
                 nn.init.zeros_(x)
         self.recall = nn.Linear(memory, (3 + len(THINGS)) * COLUMNS)  # Directions not in view now.
         if level:  # Starts with no effect.
@@ -157,6 +168,9 @@ class Brain(nn.Module):
         """From the eyes' output and the other senses to memory and decisions."""
         b, t = ring.shape[:2]
         ring = ring.flatten(0, 1)
+        if self.nose:
+            scent = inner[..., -NOSE:].flatten(0, 1) * float(self.nose == "on")
+            inner = inner[..., :-NOSE]
         if self.touch:
             felt = inner[..., -SIZE:] * float(self.feel)
         inner = inner[..., :self.senses]
@@ -167,6 +181,11 @@ class Brain(nn.Module):
             ground_ring = torch.cat((self.near @ legs, self.side @ legs), -1)
             ring = ring + self.shake(ground_ring)
             body = torch.cat((body, felt.flatten(0, 1)), -1)
+        if self.nose:  # Which side smells stronger goes on the same ring.
+            sides = scent.view(b * t, len(SMELLS), -1)[..., :-1].transpose(1, 2)
+            smell_ring = self.near @ sides
+            ring = ring + self.sniff(smell_ring)
+            body = torch.cat((body, scent), -1)
         x = torch.cat((
             ring.mean(1), ring.amax(1), self.where(ring).flatten(1),
             self.inner(body),
@@ -188,6 +207,9 @@ class Brain(nn.Module):
         if self.touch:  # "Walk toward the shaking" is one gate away as well.
             pull = torch.einsum("btcn,btn->btc", ground_ring.view(b, t, COLUMNS, -1), self.heed(state))
             steer = steer + torch.stack((pull, torch.zeros_like(pull)), -1)
+        if self.nose:
+            pull = torch.einsum("btcn,btn->btc", smell_ring.view(b, t, COLUMNS, -1), self.track(state))
+            steer = steer + torch.stack((pull, torch.zeros_like(pull)), -1)
         gaze = maps[..., 2].softmax(-1).unsqueeze(-1)
         look = self.look((gaze * ring.view(b, t, COLUMNS, -1)).sum(2))
         act, step = look.split((len(ACTIONS), len(STEPS)), -1)
@@ -204,6 +226,18 @@ def add_level(saved, level):
     net = Brain(**dict(saved["config"], level=level))
     left = net.load_state_dict(saved["state"], strict=False)
     assert not left.unexpected_keys and left.missing_keys == ["tell.weight"]
+    return dict(config=net.config, frame=saved["frame"], state=net.state_dict())
+
+
+def add_nose(saved, nose):
+    """A trained brain with smell added. It behaves as before until it is trained on."""
+    net, old = Brain(**dict(saved["config"], nose=nose)), dict(saved["state"])
+    wide = torch.zeros_like(net.state_dict()["inner.0.weight"])
+    wide[:, :-NOSE] = old["inner.0.weight"]
+    old["inner.0.weight"] = wide
+    left = net.load_state_dict(old, strict=False)
+    assert not left.unexpected_keys
+    assert all(k.startswith(("sniff", "track")) for k in left.missing_keys)
     return dict(config=net.config, frame=saved["frame"], state=net.state_dict())
 
 

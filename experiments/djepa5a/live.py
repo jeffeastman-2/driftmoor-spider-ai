@@ -61,6 +61,14 @@ class VisualPolicy:
         w = self.run.world
         view = View(w, self.run.visible_positions(), self.actor)
         senses = [*inner(w, view, obs, self.pose), *tremor(self.run).feel(self.actor)[0]]
+        if self.net.nose == "on":
+            from .scent import air
+
+            senses += [*air(self.run).smell(self.actor)]
+        elif self.net.nose:
+            from .scent import SIZE
+
+            senses += [0.0] * SIZE
         paint = None
         if self.net.color:
             paint = torch.tensor(colors(w, view), dtype=torch.float32)[None, None] / 255

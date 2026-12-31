@@ -226,6 +226,22 @@ The first animal here that is more danger than dinner. **These are Claude's pick
 
 **In v3 colonies:** 31 of 36 survive it, against all 36 without it. The lizard cost nothing by the same measure.
 
+## Design: smell (built 2026-12-31, `scent.py`)
+
+Neither Driftmoor nor v3 says anything about smell. **These are Claude's picks, made while Jeff was away. Any of them is easy to change.**
+
+| Choice | Picked | Why, and the alternative |
+|---|---|---|
+| How it travels | Through open air, around corners and through doorways, never through rock. No wind | Vibration already goes through rock, so this adds something different |
+| How far | A dead rat or cricket is noticeable to about 30 ft, and larger bodies farther | Similar to sight, but it also works out of view |
+| How long | A tenth fades every turn, so a walker leaves a trail about ten turns long | Long enough to follow, short enough to stay current |
+| Kinds | Fur (rats), shell (crickets), scale (snakes and lizards), spider, meat (anything killed and not yet eaten) | Broad groups, not exact species. Fewer kinds would tell it less |
+| Where | Eight feet, as for vibration. Each is compared with the average, so the spider can tell which side is stronger | Real spiders smell with hairs on their legs |
+| Own smell | Left out | It would drown the rest |
+| Shadowbeast | No smell alive, because it is made of shadow. The courier's carcass smells of meat | Its sheet says it is silent but does not mention smell |
+
+The rule for keeping it is in `PROTOCOL_SCENT.md`. A cheap check beforehand suggests little to gain: a perfect guide to hidden food added no meals.
+
 ## Does body chemistry help? (tested 2026-12-30: the hurt trace does not)
 
 Jeff agreed on 2026-12-30 to test this after the hunting lizard. The idea is the developer's, in Driftmoor's
@@ -338,5 +354,6 @@ export DRIFTMOOR_WORLD_DB="$(mktemp -d)/world.sqlite3"
   same practice without it (difference +0.3 points, −2.5 to +3.1). v3 is at 66.1%. The brains already move away from it, and bite back once hurt.
   Best brains: `experiments/djepa5a/results/shade/control-1..6.pt`.
 - **For Jeff:** are the shadowbeast design picks above right? Is the lizard dangerous enough? It bites the spider less than once every two runs.
-- **Next, suggested:** scent. That finishes Jeff's creature order (rats and crickets, snakes, lizard, shadowbeast). Level 1 is still the only authored map unseen.
+- 2026-12-31, **smell built**, see its design above. Practice and the test are next.
+- **After that:** the world model (step 8). Jeff's creature order is finished. Level 1 is still the only authored map unseen.
 - **Later:** other creatures, once Jeff has chosen from [this list](experiments/djepa5a/CREATURES.md).

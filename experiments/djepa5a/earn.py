@@ -151,6 +151,7 @@ def main():
     p.add_argument("--paint", default="mostly-new")
     p.add_argument("--shade", action="store_true", help="A hunting shadowbeast in every other cavern")
     p.add_argument("--level", choices=("trace", "now"), help="Add one signal, see brain.py")
+    p.add_argument("--nose", choices=("on", "off"), help="Add smell, see brain.py and scent.py")
     p.add_argument("--first-seed", type=int, default=210000)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--workers", type=int, default=8)
@@ -158,9 +159,10 @@ def main():
     import torch
     from torch import nn
 
-    from .brain import Brain, add_level
+    from .brain import Brain, add_level, add_nose
     from .learn import DEVICE
     from .record import WIDE
+    from .scent import SIZE as NOSE
 
     out = a.out.resolve()
     out.mkdir(parents=True)
@@ -169,12 +171,14 @@ def main():
     saved = torch.load(a.start, weights_only=True)
     if a.level:
         saved = add_level(saved, a.level)
+    if a.nose:
+        saved = add_nose(saved, a.nose)
     net, first = (Brain(**saved["config"]).to(DEVICE) for _ in range(2))
     for x in (net, first):
         x.load_state_dict(saved["state"])
     for x in (*first.parameters(), *net.forward_eye.parameters(), *net.rear_eye.parameters()):
         x.requires_grad_(False)
-    width = saved["config"]["memory"] + 54
+    width = saved["config"]["memory"] + 54 + NOSE * bool(a.nose or saved["config"].get("nose"))
     torch.manual_seed(a.seed)  # Every version gets the same critic to start with.
     judge = nn.Sequential(nn.Linear(width, 128), nn.Tanh(), nn.Linear(128, 1)).to(DEVICE)
     opt = torch.optim.Adam([x for x in net.parameters() if x.requires_grad], a.rate)
