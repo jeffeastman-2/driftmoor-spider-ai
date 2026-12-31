@@ -14,6 +14,7 @@ from unittest.mock import patch
 from spider_sim.torso import radius
 
 from .record import world_run
+from .world_copy import prepare
 
 # As on Level 2, layout B uses the first half of each list and C uses all of it.
 LEVELS = {
@@ -243,6 +244,7 @@ def run_in(folder, layout, seed, place="2", moving=False, mouth=None, cricket=No
     `snakes` adds rattlesnakes, see `snakes.py`. `monitor` adds a hunting lizard, see `monitor.py`.
     `shade` adds a hunting shadowbeast, see `shade.py`.
     """
+    prepare()
     r = _run_in(folder, layout, seed, place, moving, snakes, monitor, shade)
     r.beasts = []
     if snakes:
