@@ -5,7 +5,38 @@ never receives creature positions, names or tags. The plan is in
 [VISUAL_BRAIN.md](../../VISUAL_BRAIN.md) and the test rules, fixed beforehand, in
 [PROTOCOL.md](PROTOCOL.md).
 
-## Latest result: smell did not pass, though it may help a little when colors are unfamiliar
+## Latest result: the world model predicts well, but choosing by it makes the spider worse
+
+A learned world model that looks 25 turns ahead ([model](ahead.py), [rule](PROTOCOL_AHEAD.md), [forecast errors and development runs](results/ahead)). One for each of the
+six best brains, which stay frozen.
+
+**Step 1, does it predict? Passed for all six.** Average error in the predicted memory state, in rooms kept out of training (lower is better):
+
+| Turns ahead | 1 | 5 | 10 | 25 |
+|---|---:|---:|---:|---:|
+| World model | 0.21 | 0.54 | 0.70 | 0.81 |
+| Trained on shuffled choices | 0.26 | 0.56 | 0.70 | 0.82 |
+| "Nothing changes" | 0.47 | 1.20 | 1.37 | 1.57 |
+
+Knowing the choice helps for the first few turns. By 10 turns it makes almost no difference to the forecast.
+
+**Step 2, is it worth testing? No.** Development rooms, 432 episodes per version. Differences are from the same brains without looking ahead, with 95% ranges over room and seed:
+
+| Leaves the brain's choice for a gain above | Alive | All food | Choices changed per run |
+|---|---:|---:|---:|
+| Never (today's brain) | 90.5% | 2.25 | 0 |
+| 0.1 meals | 81.9% (−8.6 points, −13.9 to −3.5) | 2.07 | 13 |
+| 0.05 meals | 78.5% (−12.0, −18.7 to −6.0) | 1.98 | 32 |
+| 0.02 meals | 71.3% (−19.2, −28.5 to −10.9) | 1.83 | 72 |
+| 0 | 53.9% (−36.6, −45.8 to −27.8) | 1.48 | 118 |
+
+Every margin does harm, so by the rule the work stops here and the unseen rooms (g161–g172, w161–w172) were not used.
+
+**Likely reason** (not tested): the simulator says the real difference between two sensible choices is small, usually about 0.03 meals, and the forecast of what a choice is worth is much
+rougher than that. Picking the best-looking forecast then mostly picks its mistakes. The recorded play also never shows two choices tried from the same moment. This says nothing
+against a better-trained one: with the true cavern as its model, looking ahead took survival from 88.0% to 94.4% ([check](results/foresee)).
+
+## Earlier result: smell did not pass, though it may help a little when colors are unfamiliar
 
 A sense of smell ([sense](scent.py), [rule](PROTOCOL_SCENT.md), [full output](results/scent/report.txt)). Six pairs of training runs, 60 rounds, with smell or with the
 same network and every smell reading zero. One test in 24 unseen sets of rooms, 720 episodes per brain and condition, with snakes, the lizard and the shadowbeast.

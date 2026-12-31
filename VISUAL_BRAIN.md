@@ -276,6 +276,8 @@ the direction of each choice, so it does not settle the question. The design bel
 - **Limit:** the final score Jeff agreed on is surviving descendants. The visual spider doesn't mate or build webs yet, so for now the score is food and survival.
 - **Open:** comparing with features from a pretrained V-JEPA is only a suggestion, and waits for Jeff.
 
+**Result:** the forecasts pass, but choosing by them makes the spider worse, so looking ahead stays off. See the [results](experiments/djepa5a/README.md).
+
 ## Does body chemistry help? (tested 2026-12-30: the hurt trace does not)
 
 Jeff agreed on 2026-12-30 to test this after the hunting lizard. The idea is the developer's, in Driftmoor's
@@ -393,4 +395,7 @@ export DRIFTMOOR_WORLD_DB="$(mktemp -d)/world.sqlite3"
   Best brains: `experiments/djepa5a/results/scent/control-1..6.pt`.
 - 2026-12-31, **looking ahead, first check:** with the true cavern as its world model, looking 25 turns ahead takes survival from 88.0% to 94.4% in development
   rooms (+6.5 points, +1.9 to +11.1). Ten turns ahead shows no clear gain. The learned model (step 8) comes next. Level 1 is still the only authored map unseen.
+- 2026-12-31, **world model built: it predicts well, but choosing by it does harm.** Its error is about half that of "nothing changes". In development rooms the best margin still
+  lowers survival from 90.5% to 81.9%, so by the rule it was not taken to the unseen rooms. It stays off. See the README.
+- **Next, suggested:** one more try at the weak half. Teach the costs from choices tried side by side in the simulator, from the same moment, which recorded play never shows.
 - **Later:** other creatures, once Jeff has chosen from [this list](experiments/djepa5a/CREATURES.md).
