@@ -5,7 +5,36 @@ never receives creature positions, names or tags. The plan is in
 [VISUAL_BRAIN.md](../../VISUAL_BRAIN.md) and the test rules, fixed beforehand, in
 [PROTOCOL.md](PROTOCOL.md).
 
-## Latest result: learning from its own results closed the gap to v3
+## Latest result: remembering being hurt does not help, but more practice does
+
+The body-chemistry test, in its simplest form ([rule](PROTOCOL_TRACE.md), [full output](results/trace/report.txt)). A fading "recently hurt" signal,
+a signal only on the turn it is hurt, and no signal. Six training runs of each, 40 rounds, from the brains below. One test in 24
+unseen sets of rooms, 360 episodes per brain.
+
+| With snakes and the lizard | Alive at turn 200 | Food hunted | All food | Bites a run |
+|---|---:|---:|---:|---:|
+| Fading trace | 90.1% | 1.56 | 2.14 | 2.08 |
+| Current hurt only | 89.7% | 1.56 | 2.14 | 2.11 |
+| **No signal** | **89.4%** | 1.54 | 2.13 | 2.14 |
+| The brains they started from | 84.6% | 1.51 | 2.02 | 2.51 |
+| v3 | 80.6% | 1.44 | 1.85 | 1.94 |
+
+**By the rule: drop the idea.** Trace against none: +0.7 points of survival (95% −2.5 to +4.0). It does not clear zero, and a gain of 5
+points is out of range. Trace against current hurt: +0.4 (−2.5 to +3.3), so nothing suggests that remembering matters. Without enemies there is no
+difference either.
+
+The brains did learn to use the signal a little: it nudges them away from wrapping and feeding. It just did not pay. Of the 229 deaths
+with no signal, 62 (27%) came without a single bite, so at most about 8 of the 11 points of deaths were within its reach.
+
+**More practice helped.** This was not part of the rule ([numbers](results/trace/more-practice.txt)). Forty more rounds with no signal raised survival by
+4.8 points (+1.2 to +8.5) with enemies and 6.2 (+1.9 to +10.7) without, in all six runs. Against v3 that is 8.8 points
+more survival (+4.8 to +12.6) with enemies and 10.1 (+5.0 to +15.7) without. Food hunted is not clearly above v3's. v3 has not been retrained in these
+rooms, so this says the visual brain now does better here, not that seeing beats being told.
+
+**Limits.** This covers one signal, one way of training, these enemies, and brains that were already good. It does not test the other three levels. Best
+brains now: `results/trace/none-1..6.pt`. The 12 brains with a signal are not in the repo because of their size; `earn.py --level` remakes them.
+
+## Earlier result: learning from its own results closed the gap to v3
 
 The brain now learns from what happens to it: food, injury and death ([method](earn.py), [rule](PROTOCOL_EARN.md)). 60 rounds of 192
 episodes for each of three brains, about an hour in all. Then one test in twelve unseen sets of rooms, 360 episodes per brain.

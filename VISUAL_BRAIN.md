@@ -206,7 +206,7 @@ v3 colonies survive in most of 24 seeds, or the numbers are tuned until they do.
 **Why it matters later.** "Attack it, avoid it or hide?" depends on its hunger, which the spider
 cannot see directly but could infer from how it moves. That is a fair test of the world model.
 
-## Planned: does body chemistry help? (not built)
+## Does body chemistry help? (tested 2026-12-30: the hurt trace does not)
 
 Jeff agreed on 2026-12-30 to test this after the hunting lizard. The idea is the developer's, in Driftmoor's
 `docs/neurotransmitters/SPIDER_AI_NEUROMODULATION_DESIGN.md`: four levels that rise with events and fade
@@ -312,7 +312,9 @@ export DRIFTMOOR_WORLD_DB="$(mktemp -d)/world.sqlite3"
 - 2026-12-30, **memory check done:** the brain does not keep track of recent attacks and hardly reacts to being hurt.
 - 2026-12-30, **learning from its own results: passed.** In unseen rooms with snakes and the lizard, 84% alive against 63% before and 78% for
   v3; food hunted 1.47 against 1.17 and 1.44. Brains: `experiments/djepa5a/results/earn/earned-1..3.pt`.
-- **Next, recommended:** the hurt-trace test, planned above, trained this way. Its memory still does not track attacks.
+- 2026-12-30, **hurt-trace test: drop the idea.** A fading "recently hurt" signal added 0.7 points of survival (−2.5 to +4.0) in 24 unseen sets of rooms.
+  Forty more rounds of practice without it added about 5, to 89% alive against 81% for v3. Best brains: `experiments/djepa5a/results/trace/none-1..6.pt`.
+- **Next, recommended:** the shadowbeast, which was next in Jeff's order. Waiting for Jeff.
 - **Known gap:** the coach has the same senses and does better (1.34 hunted and 80% alive, against 1.04 and 61%). Three tests now
   show that more of the same practice does not help, so closing it needs a different way of learning, such as
   learning from its own results instead of only copying.

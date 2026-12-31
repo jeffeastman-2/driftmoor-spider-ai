@@ -1,0 +1,402 @@
+[
+ {
+  "round": 1.0,
+  "food": 1.971,
+  "hunted": 1.568,
+  "alive": 0.839,
+  "reward": 1.519,
+  "judged": 0.362,
+  "far": 0.0,
+  "clipped": 0.0
+ },
+ {
+  "round": 2.0,
+  "food": 1.981,
+  "hunted": 1.542,
+  "alive": 0.844,
+  "reward": 1.564,
+  "judged": 0.513,
+  "far": 0.025,
+  "clipped": 0.316
+ },
+ {
+  "round": 3.0,
+  "food": 1.998,
+  "hunted": 1.631,
+  "alive": 0.844,
+  "reward": 1.57,
+  "judged": 0.438,
+  "far": 0.024,
+  "clipped": 0.221
+ },
+ {
+  "round": 4.0,
+  "food": 1.927,
+  "hunted": 1.538,
+  "alive": 0.792,
+  "reward": 1.425,
+  "judged": 0.274,
+  "far": 0.034,
+  "clipped": 0.216
+ },
+ {
+  "round": 5.0,
+  "food": 1.952,
+  "hunted": 1.53,
+  "alive": 0.786,
+  "reward": 1.431,
+  "judged": 0.456,
+  "far": 0.046,
+  "clipped": 0.225
+ },
+ {
+  "round": 6.0,
+  "food": 1.985,
+  "hunted": 1.565,
+  "alive": 0.823,
+  "reward": 1.524,
+  "judged": 0.6,
+  "far": 0.06,
+  "clipped": 0.223
+ },
+ {
+  "round": 7.0,
+  "food": 2.021,
+  "hunted": 1.512,
+  "alive": 0.828,
+  "reward": 1.586,
+  "judged": 0.535,
+  "far": 0.069,
+  "clipped": 0.196
+ },
+ {
+  "round": 8.0,
+  "food": 1.944,
+  "hunted": 1.5,
+  "alive": 0.812,
+  "reward": 1.465,
+  "judged": 0.521,
+  "far": 0.078,
+  "clipped": 0.204
+ },
+ {
+  "round": 9.0,
+  "food": 1.94,
+  "hunted": 1.573,
+  "alive": 0.818,
+  "reward": 1.435,
+  "judged": 0.514,
+  "far": 0.089,
+  "clipped": 0.213
+ },
+ {
+  "round": 10.0,
+  "food": 1.977,
+  "hunted": 1.545,
+  "alive": 0.828,
+  "reward": 1.546,
+  "judged": 0.402,
+  "far": 0.098,
+  "clipped": 0.215
+ },
+ {
+  "round": 11.0,
+  "food": 1.927,
+  "hunted": 1.48,
+  "alive": 0.797,
+  "reward": 1.429,
+  "judged": 0.568,
+  "far": 0.109,
+  "clipped": 0.216
+ },
+ {
+  "round": 12.0,
+  "food": 1.943,
+  "hunted": 1.477,
+  "alive": 0.812,
+  "reward": 1.462,
+  "judged": 0.428,
+  "far": 0.107,
+  "clipped": 0.21
+ },
+ {
+  "round": 13.0,
+  "food": 2.013,
+  "hunted": 1.54,
+  "alive": 0.849,
+  "reward": 1.576,
+  "judged": 0.529,
+  "far": 0.114,
+  "clipped": 0.211
+ },
+ {
+  "round": 14.0,
+  "food": 2.019,
+  "hunted": 1.622,
+  "alive": 0.818,
+  "reward": 1.549,
+  "judged": 0.436,
+  "far": 0.119,
+  "clipped": 0.214
+ },
+ {
+  "round": 15.0,
+  "food": 1.981,
+  "hunted": 1.571,
+  "alive": 0.849,
+  "reward": 1.55,
+  "judged": 0.553,
+  "far": 0.122,
+  "clipped": 0.204
+ },
+ {
+  "round": 16.0,
+  "food": 2.056,
+  "hunted": 1.603,
+  "alive": 0.849,
+  "reward": 1.615,
+  "judged": 0.4,
+  "far": 0.129,
+  "clipped": 0.214
+ },
+ {
+  "round": 17.0,
+  "food": 2.03,
+  "hunted": 1.593,
+  "alive": 0.854,
+  "reward": 1.604,
+  "judged": 0.039,
+  "far": 0.137,
+  "clipped": 0.206
+ },
+ {
+  "round": 18.0,
+  "food": 2.062,
+  "hunted": 1.662,
+  "alive": 0.854,
+  "reward": 1.655,
+  "judged": 0.224,
+  "far": 0.139,
+  "clipped": 0.225
+ },
+ {
+  "round": 19.0,
+  "food": 2.04,
+  "hunted": 1.622,
+  "alive": 0.859,
+  "reward": 1.626,
+  "judged": 0.382,
+  "far": 0.155,
+  "clipped": 0.208
+ },
+ {
+  "round": 20.0,
+  "food": 2.077,
+  "hunted": 1.611,
+  "alive": 0.88,
+  "reward": 1.703,
+  "judged": 0.411,
+  "far": 0.169,
+  "clipped": 0.221
+ },
+ {
+  "round": 21.0,
+  "food": 1.942,
+  "hunted": 1.556,
+  "alive": 0.797,
+  "reward": 1.45,
+  "judged": 0.491,
+  "far": 0.16,
+  "clipped": 0.215
+ },
+ {
+  "round": 22.0,
+  "food": 2.032,
+  "hunted": 1.586,
+  "alive": 0.839,
+  "reward": 1.586,
+  "judged": 0.302,
+  "far": 0.169,
+  "clipped": 0.233
+ },
+ {
+  "round": 23.0,
+  "food": 2.069,
+  "hunted": 1.544,
+  "alive": 0.885,
+  "reward": 1.726,
+  "judged": 0.059,
+  "far": 0.167,
+  "clipped": 0.213
+ },
+ {
+  "round": 24.0,
+  "food": 1.977,
+  "hunted": 1.559,
+  "alive": 0.818,
+  "reward": 1.532,
+  "judged": 0.571,
+  "far": 0.191,
+  "clipped": 0.226
+ },
+ {
+  "round": 25.0,
+  "food": 2.115,
+  "hunted": 1.622,
+  "alive": 0.906,
+  "reward": 1.794,
+  "judged": 0.534,
+  "far": 0.185,
+  "clipped": 0.208
+ },
+ {
+  "round": 26.0,
+  "food": 2.086,
+  "hunted": 1.635,
+  "alive": 0.865,
+  "reward": 1.696,
+  "judged": 0.449,
+  "far": 0.187,
+  "clipped": 0.21
+ },
+ {
+  "round": 27.0,
+  "food": 2.084,
+  "hunted": 1.671,
+  "alive": 0.885,
+  "reward": 1.717,
+  "judged": 0.552,
+  "far": 0.201,
+  "clipped": 0.216
+ },
+ {
+  "round": 28.0,
+  "food": 2.048,
+  "hunted": 1.59,
+  "alive": 0.865,
+  "reward": 1.654,
+  "judged": 0.584,
+  "far": 0.194,
+  "clipped": 0.222
+ },
+ {
+  "round": 29.0,
+  "food": 2.027,
+  "hunted": 1.601,
+  "alive": 0.833,
+  "reward": 1.595,
+  "judged": 0.587,
+  "far": 0.208,
+  "clipped": 0.22
+ },
+ {
+  "round": 30.0,
+  "food": 2.067,
+  "hunted": 1.721,
+  "alive": 0.865,
+  "reward": 1.671,
+  "judged": 0.268,
+  "far": 0.209,
+  "clipped": 0.229
+ },
+ {
+  "round": 31.0,
+  "food": 2.008,
+  "hunted": 1.602,
+  "alive": 0.823,
+  "reward": 1.564,
+  "judged": 0.67,
+  "far": 0.238,
+  "clipped": 0.222
+ },
+ {
+  "round": 32.0,
+  "food": 2.052,
+  "hunted": 1.692,
+  "alive": 0.849,
+  "reward": 1.638,
+  "judged": 0.525,
+  "far": 0.221,
+  "clipped": 0.228
+ },
+ {
+  "round": 33.0,
+  "food": 2.044,
+  "hunted": 1.621,
+  "alive": 0.854,
+  "reward": 1.62,
+  "judged": 0.511,
+  "far": 0.223,
+  "clipped": 0.218
+ },
+ {
+  "round": 34.0,
+  "food": 2.083,
+  "hunted": 1.688,
+  "alive": 0.865,
+  "reward": 1.717,
+  "judged": 0.63,
+  "far": 0.228,
+  "clipped": 0.226
+ },
+ {
+  "round": 35.0,
+  "food": 2.083,
+  "hunted": 1.604,
+  "alive": 0.88,
+  "reward": 1.71,
+  "judged": 0.519,
+  "far": 0.235,
+  "clipped": 0.208
+ },
+ {
+  "round": 36.0,
+  "food": 2.003,
+  "hunted": 1.597,
+  "alive": 0.839,
+  "reward": 1.592,
+  "judged": 0.459,
+  "far": 0.245,
+  "clipped": 0.237
+ },
+ {
+  "round": 37.0,
+  "food": 2.068,
+  "hunted": 1.587,
+  "alive": 0.88,
+  "reward": 1.703,
+  "judged": 0.573,
+  "far": 0.251,
+  "clipped": 0.225
+ },
+ {
+  "round": 38.0,
+  "food": 1.952,
+  "hunted": 1.54,
+  "alive": 0.797,
+  "reward": 1.476,
+  "judged": 0.473,
+  "far": 0.266,
+  "clipped": 0.233
+ },
+ {
+  "round": 39.0,
+  "food": 2.018,
+  "hunted": 1.514,
+  "alive": 0.818,
+  "reward": 1.566,
+  "judged": 0.251,
+  "far": 0.27,
+  "clipped": 0.231
+ },
+ {
+  "round": 40.0,
+  "food": 2.059,
+  "hunted": 1.519,
+  "alive": 0.849,
+  "reward": 1.666,
+  "judged": 0.641,
+  "far": 0.264,
+  "clipped": 0.222
+ }
+]

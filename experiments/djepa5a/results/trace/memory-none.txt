@@ -1,0 +1,71 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+432 episodes, 83051 turns, 853 with a bite
+
+attack: senses 0.32 memory 0.21 random 0.26
+  memory: 95% +0.18 to +0.23
+  memory - senses: 95% -0.15 to -0.08
+  memory - random: 95% -0.08 to -0.03
+
+food_drive: senses 0.79 memory 0.86 random 0.85
+  memory: 95% +0.85 to +0.87
+  memory - senses: 95% +0.05 to +0.08
+  memory - random: 95% -0.00 to +0.02
+
+danger: senses 0.76 memory 0.23 random 0.62
+  memory: 95% +0.19 to +0.28
+  memory - senses: 95% -0.56 to -0.49
+  memory - random: 95% -0.42 to -0.35
+
+sudden: senses 0.29 memory 0.47 random 0.33
+  memory: 95% +0.45 to +0.49
+  memory - senses: 95% +0.17 to +0.19
+  memory - random: 95% +0.12 to +0.14
+
+comfort: senses 0.88 memory 0.58 random 0.82
+  memory: 95% +0.55 to +0.61
+  memory - senses: 95% -0.32 to -0.27
+  memory - random: 95% -0.27 to -0.21
+
+each brain, attack from memory: 0.25 0.15 0.18 0.28 0.17 0.19
+
+bitten exactly k turns ago, against never or over 30 turns ago (0.5 is guessing)
+   1: senses 0.98 memory 0.95 random 0.94
+   2: senses 0.97 memory 0.95 random 0.95
+   3: senses 0.96 memory 0.95 random 0.95
+   4: senses 0.96 memory 0.93 random 0.94
+   6: senses 0.95 memory 0.90 random 0.90
+   8: senses 0.88 memory 0.80 random 0.86
+  10: senses 0.86 memory 0.76 random 0.83
+  15: senses 0.79 memory 0.69 random 0.76
+  20: senses 0.73 memory 0.63 random 0.68
+
+erased bites: 430. Share of actions that differ, 0 to 10 turns later: 0.08 0.03 0.02 0.00 0.00 0.00 0.00 0.00 0.00 0.01 0.00
+
+playing with a sense silenced: food hunted, bites from snakes and lizard, alive
+  normal           1.54 1.95 0.91
+  hurt             1.55 1.99 0.92
+  hurt and health  1.54 2.06 0.91
+  hurt - normal: +0.01 (-0.01 to +0.02) +0.03 (-0.02 to +0.12) +0.01 (-0.01 to +0.04)
+  hurt and health - normal: -0.01 (-0.03 to +0.03) +0.10 (+0.03 to +0.17) +0.01 (-0.01 to +0.03)

@@ -1,0 +1,6 @@
+Not part of the rule: 40 more rounds with no signal, against the brain each run started from, and v3
+danger none - start alive +0.048 (+0.012, +0.085) hunted +0.027 (-0.030, +0.087) food +0.115 (+0.061, +0.177) bites -0.370 (-0.610, -0.117) runs +0.072 +0.053 +0.033 +0.044 +0.044 +0.039
+danger none - v3 alive +0.088 (+0.048, +0.126) hunted +0.096 (-0.001, +0.190) food +0.283 (+0.201, +0.360) bites +0.197 (-0.183, +0.582) runs +0.114 +0.064 +0.103 +0.086 +0.056 +0.108
+calm none - start alive +0.062 (+0.019, +0.107) hunted +0.048 (-0.027, +0.124) food +0.170 (+0.081, +0.263) bites +0.000 (+0.000, +0.000) runs +0.089 +0.031 +0.083 +0.061 +0.058 +0.047
+calm none - v3 alive +0.101 (+0.050, +0.157) hunted +0.055 (-0.051, +0.164) food +0.292 (+0.194, +0.387) bites +0.000 (+0.000, +0.000) runs +0.133 +0.064 +0.125 +0.106 +0.092 +0.089
+deaths, no signal, with enemies: 229 without any bite: 62 at full hunger: 93

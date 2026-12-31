@@ -1,0 +1,42 @@
+
+== danger: 24 room sets
+            alive   hunted     food    bites bites_100 snake_bites monitor_bites bites_spider empty_bites    turns   hunger
+start       0.846    1.513    2.016    2.509    2.007    1.965    0.544    0.025    1.814  185.670    0.319
+v3          0.806    1.444    1.849    1.942    1.377    1.503    0.439    0.000    0.000  185.650    0.490
+none        0.894    1.540    2.131    2.139    1.429    1.618    0.521    0.035    0.974  190.961    0.264
+now         0.897    1.557    2.136    2.106    1.485    1.594    0.512    0.042    0.943  190.838    0.259
+trace       0.901    1.560    2.139    2.084    1.496    1.563    0.521    0.025    1.009  191.392    0.263
+trace - none: alive +0.007 (-0.025, +0.040) hunted +0.020 (-0.049, +0.091) food +0.007 (-0.045, +0.063) bites -0.055 (-0.316, +0.206) bites_100 +0.067 (-0.296, +0.466)
+   survival, run by run: -0.025 +0.019 +0.000 +0.017 +0.042 -0.011
+trace - now: alive +0.004 (-0.025, +0.033) hunted +0.003 (-0.067, +0.075) food +0.002 (-0.043, +0.051) bites -0.023 (-0.241, +0.186) bites_100 +0.011 (-0.393, +0.408)
+   survival, run by run: -0.008 -0.000 -0.006 +0.031 +0.028 -0.019
+now - none: alive +0.003 (-0.026, +0.032) hunted +0.017 (-0.040, +0.077) food +0.005 (-0.043, +0.052) bites -0.032 (-0.278, +0.172) bites_100 +0.056 (-0.266, +0.529)
+   survival, run by run: -0.017 +0.019 +0.006 -0.014 +0.014 +0.008
+
+== calm: 24 room sets
+            alive   hunted     food    bites bites_100 snake_bites monitor_bites bites_spider empty_bites    turns   hunger
+start       0.815    1.050    1.832    0.000    0.000    0.000    0.000    0.036    1.782  183.631    0.446
+v3          0.775    1.043    1.710    0.000    0.000    0.000    0.000    0.000    0.000  183.028    0.558
+none        0.876    1.098    2.002    0.000    0.000    0.000    0.000    0.034    0.448  188.550    0.344
+now         0.881    1.092    1.997    0.000    0.000    0.000    0.000    0.035    0.720  189.044    0.356
+trace       0.870    1.091    1.969    0.000    0.000    0.000    0.000    0.045    0.728  187.926    0.369
+trace - none: alive -0.006 (-0.040, +0.027) hunted -0.006 (-0.080, +0.060) food -0.033 (-0.117, +0.051) bites +0.000 (+0.000, +0.000) bites_100 +0.000 (+0.000, +0.000)
+   survival, run by run: -0.033 +0.050 -0.025 +0.006 -0.019 -0.014
+trace - now: alive -0.010 (-0.044, +0.024) hunted -0.001 (-0.067, +0.068) food -0.028 (-0.107, +0.049) bites +0.000 (+0.000, +0.000) bites_100 +0.000 (+0.000, +0.000)
+   survival, run by run: -0.031 +0.042 +0.017 -0.019 -0.031 -0.039
+now - none: alive +0.004 (-0.028, +0.034) hunted -0.006 (-0.081, +0.065) food -0.005 (-0.071, +0.052) bites +0.000 (+0.000, +0.000) bites_100 +0.000 (+0.000, +0.000)
+   survival, run by run: -0.003 +0.008 -0.042 +0.025 +0.011 +0.025
+
+learned signal: size, and the size of a typical memory-to-action weight for scale
+  now-1: 0.21, pushes action scores by +0.07 +0.15 +0.16 -0.25 -0.15
+  now-2: 0.21, pushes action scores by +0.08 +0.12 +0.23 -0.32 -0.05
+  now-3: 0.17, pushes action scores by +0.00 +0.14 +0.14 -0.13 -0.16
+  now-4: 0.21, pushes action scores by +0.05 +0.15 +0.16 -0.23 -0.16
+  now-5: 0.20, pushes action scores by +0.08 +0.16 +0.16 -0.23 -0.16
+  now-6: 0.22, pushes action scores by +0.08 +0.17 +0.20 -0.24 -0.17
+  trace-1: 0.20, pushes action scores by +0.06 +0.23 +0.15 -0.26 -0.24
+  trace-2: 0.19, pushes action scores by +0.10 +0.17 +0.16 -0.11 -0.26
+  trace-3: 0.14, pushes action scores by +0.04 +0.11 +0.12 -0.08 -0.18
+  trace-4: 0.18, pushes action scores by +0.04 +0.07 +0.18 -0.27 -0.01
+  trace-5: 0.20, pushes action scores by +0.10 +0.17 +0.18 -0.18 -0.22
+  trace-6: 0.13, pushes action scores by +0.04 +0.11 +0.07 -0.13 -0.07
