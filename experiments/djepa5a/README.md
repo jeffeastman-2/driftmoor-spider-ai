@@ -5,6 +5,43 @@ never receives creature positions, names or tags. The plan is in
 [VISUAL_BRAIN.md](../../VISUAL_BRAIN.md) and the test rules, fixed beforehand, in
 [PROTOCOL.md](PROTOCOL.md).
 
+## Latest result: learning from its own results closed the gap to v3
+
+The brain now learns from what happens to it: food, injury and death ([method](earn.py), [rule](PROTOCOL_EARN.md)). 60 rounds of 192
+episodes for each of three brains, about an hour in all. Then one test in twelve unseen sets of rooms, 360 episodes per brain.
+
+| With snakes and the lizard | Food hunted | All food | Alive at turn 200 | Snake bites | Lizard bites |
+|---|---:|---:|---:|---:|---:|
+| **Learned from its own results** | **1.47** | **1.99** | **84%** | 1.89 | 0.56 |
+| Before (copied v3) | 1.17 | 1.58 | 63% | 2.11 | 0.38 |
+| Coach: v3 with the brain's senses | 1.43 | 1.85 | 76% | 1.91 | 0.53 |
+| v3 | 1.44 | 1.83 | 78% | 1.48 | 0.42 |
+
+| Without snakes or lizard | Food hunted | All food | Alive at turn 200 |
+|---|---:|---:|---:|
+| **Learned from its own results** | **1.08** | **1.84** | **81%** |
+| Before | 0.88 | 1.50 | 65% |
+| Coach | 1.23 | 1.82 | 81% |
+| v3 | 1.14 | 1.75 | 80% |
+
+**All three conditions passed.** Against before: survival +21 points (95% +15 to +26), food hunted +0.30 (+0.22 to +0.39), and without
+enemies food hunted +0.21 (+0.14 to +0.28; allowed −0.10). With enemies, survival rose 19 to 24 points in every brain. Nine rerun episodes from
+the saved files were identical.
+
+**Against v3.** With enemies, survival is 6 points higher (+0.5 to +12) and food hunted is level (+0.02, −0.12 to +0.17). Read this as
+"level with v3, perhaps a little better", not a win: it was not one of the conditions, the interval only just clears zero, and v3 never
+practiced with snakes or this lizard. Without enemies it hunts less than the coach (−0.15, −0.27 to −0.04).
+
+**How.** It bites empty air less (1.9 times a run, from 4.3), moves more and kills more of everything. It attacks nestmates no more than
+before (0.03 bites a run). It takes more lizard bites, partly because it hunts lizards more and lives longer.
+
+**Does it notice being hurt now?** Slightly. Without the feeling of being hurt it is bitten more (+0.24 a run, +0.06 to +0.44) and
+survives a little less (−3 points, −6 to −0). Its memory still does not track attacks (0.24, against 0.30 from its
+current senses), so the hurt trace would still tell it something new. These checks used development rooms.
+
+**Limits.** Three training runs, and the intervals leave out variation between them. "Before" had less play in total, though three
+earlier tests found more copying practice adds nothing. Training was still improving slowly at the end.
+
 ## Memory check: the brain does not keep track of recent attacks
 
 The cheap check before the body-chemistry test ([rule](PROTOCOL_MEMORY.md), [full output](results/memory/report.txt)). 216
@@ -35,7 +72,7 @@ survival.
 "$PY" -m experiments.djepa5a.memory_check OUT monitor-1=experiments/djepa5a/results/monitor/monitor-1.pt   # and 2, 3
 ```
 
-## Latest result: it learned to hunt the lizard that hunts
+## Earlier result: it learned to hunt the lizard that hunts
 
 The cave monitor ([monitor.py](monitor.py)) roams, hunts when hungry, rests when full and runs when badly hurt. The brains
 practised ten rounds with it, and a control had the same practice without it. Twelve unused sets of rooms, 360

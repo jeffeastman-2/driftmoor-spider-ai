@@ -310,7 +310,9 @@ export DRIFTMOOR_WORLD_DB="$(mktemp -d)/world.sqlite3"
 - 2026-12-30, **hunting lizard added.** After practice the brain kills 0.41 a run, as many as v3 (0.39), where the same practice
   without lizards gives 0.24. Food hunted rose to 1.04 (0.94 for that control, v3 1.36). Nothing else got worse.
 - 2026-12-30, **memory check done:** the brain does not keep track of recent attacks and hardly reacts to being hurt.
-- **Next, recommended:** let the brain learn from its own results, then run the body-chemistry test that way. Waiting for Jeff.
+- 2026-12-30, **learning from its own results: passed.** In unseen rooms with snakes and the lizard, 84% alive against 63% before and 78% for
+  v3; food hunted 1.47 against 1.17 and 1.44. Brains: `experiments/djepa5a/results/earn/earned-1..3.pt`.
+- **Next, recommended:** the hurt-trace test, planned above, trained this way. Its memory still does not track attacks.
 - **Known gap:** the coach has the same senses and does better (1.34 hunted and 80% alive, against 1.04 and 61%). Three tests now
   show that more of the same practice does not help, so closing it needs a different way of learning, such as
   learning from its own results instead of only copying.
