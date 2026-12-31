@@ -244,6 +244,38 @@ The rule for keeping it is in `PROTOCOL_SCENT.md`. A cheap check beforehand sugg
 
 **Result:** not passed, so it stays switched off. See the [results](experiments/djepa5a/README.md).
 
+## Design: looking ahead (started 2026-12-31)
+
+**How much it could gain at most** (`foresee.py`, development rooms, `results/foresee/`). Before every decision the spider tried up to six
+choices in the real simulator, four dice draws each, with the unchanged brain driving after the first one. It left its own choice only for a gain
+that stood out from the dice. Two brains, 108 runs each way, 95% ranges over room and seed:
+
+| Turns tried ahead | Alive | All food |
+|---|---:|---:|
+| None (today's brain) | 88.0% | 2.18 |
+| 10 | 90.7% (+2.8 points, -3.7 to +8.3) | 2.23 (+0.05, -0.04 to +0.13) |
+| 25 | 94.4% (+6.5 points, +1.9 to +11.1) | 2.29 (+0.11, +0.05 to +0.17) |
+
+So looking ahead can help, but there is little room: today's brain already survives most runs. Nearly all of the 25-turn gain came from one of the two
+brains. These numbers use the true cavern, hidden animals included, so a learned model should be expected to gain less. This is not the
+unseen-room test.
+
+A first quick try at learning which choice turns out better, from the memory alone, did not beat the brain's own choice. It could not see what lay in
+the direction of each choice, so it does not settle the question. The design below can.
+
+**Design picks, all Claude's, made while Jeff was away. Any of them is easy to change:**
+
+- **What it predicts:** the next fused state (what the senses add up to), not the picture. The spider's own memory then carries it forward.
+- **Actions:** the first choice is given, with its direction and what the eyes show there. Later turns are left to the spider's usual habits.
+- **How far:** 25 turns, since 10 gained little even with the true cavern.
+- **Costs:** the same as in practice from its own results: meals, less half for a whole body's health lost, less one for dying. What lies past the
+  last turn comes from a learned estimate.
+- **Choosing:** the brain suggests up to six choices. It keeps its own unless another is better by a margin fixed in development rooms.
+- **The brain itself stays frozen,** so any difference comes from looking ahead.
+- **Checks before the cavern test:** it must predict better than "nothing changes", and better than the same model given shuffled actions.
+- **Limit:** the final score Jeff agreed on is surviving descendants. The visual spider doesn't mate or build webs yet, so for now the score is food and survival.
+- **Open:** comparing with features from a pretrained V-JEPA is only a suggestion, and waits for Jeff.
+
 ## Does body chemistry help? (tested 2026-12-30: the hurt trace does not)
 
 Jeff agreed on 2026-12-30 to test this after the hunting lizard. The idea is the developer's, in Driftmoor's
@@ -359,5 +391,6 @@ export DRIFTMOOR_WORLD_DB="$(mktemp -d)/world.sqlite3"
 - 2026-12-31, **smell built and tested: not passed, so it stays off.** In 24 unseen sets of rooms, 90.9% survive with it and 90.2% with the same practice without it
   (+0.7 points, 98.75% −2.5 to +3.7). With colors never seen before, 81.3% against 78.3% (+3.0, −1.3 to +7.6): a small gain is possible there, but not shown.
   Best brains: `experiments/djepa5a/results/scent/control-1..6.pt`.
-- **Next, suggested:** the world model (step 8). Jeff's creature order is finished. Level 1 is still the only authored map unseen.
+- 2026-12-31, **looking ahead, first check:** with the true cavern as its world model, looking 25 turns ahead takes survival from 88.0% to 94.4% in development
+  rooms (+6.5 points, +1.9 to +11.1). Ten turns ahead shows no clear gain. The learned model (step 8) comes next. Level 1 is still the only authored map unseen.
 - **Later:** other creatures, once Jeff has chosen from [this list](experiments/djepa5a/CREATURES.md).
